@@ -530,7 +530,7 @@ textarea { display: block; width: 100%; min-height: 76px; margin: 12px 0; resize
 const $ = (id) => document.getElementById(id);
 let ws = null, lastStatus = null, lostOnce = false;
 // The robot's own numbers, sent with every status (hmi.py LIMITS); these stand in until the first one.
-const LIM = { vx: 0.5, wz: 0.8, stop: 0.6, rear: 0.5, refuse: 20, warn: 30, lying: [1, 8, 98], gone: 3 };
+const LIM = { vx: 0.5, wz: 0.8, stop: 0.6, rear: 0.5, refuse: 20, warn: 30, lying: [1, 8, 98] };
 
 function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
@@ -570,7 +570,7 @@ function notice() {
   const s = lastStatus;
   const [cls, text] = lostOnce && document.body.classList.contains('offline')
     ? ['bad', 'No connection. Nothing pressed here reaches him, not even E-STOP. ' +
-              `Hold-to-drive has stopped, and a Go under way is cancelled after ${LIM.gone} s. Retrying.`]
+              'Hold-to-drive has stopped; a Go under way carries on (stop it with the handheld). Retrying.']
     : s && s.estopped ? ['stop', 'E-STOP pressed: halted, Nav2 killed. The next move or system command releases it.']
     : s && s.battery != null && s.battery < LIM.refuse ? ['warn', `Battery ${s.battery} %. Below ${LIM.refuse} % he refuses to stand or move.`]
     : ['', ''];

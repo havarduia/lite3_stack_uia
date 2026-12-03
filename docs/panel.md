@@ -61,9 +61,9 @@ robot at a time; talking has its own pool so it can happen alongside. On
 shutdown it sits the robot down before dropping the heartbeat.
 
 The timings: the drive halts 0.3 s after the last stick message (`DEADMAN_S`);
-a silent page is noticed within about 7.5 s (`PING_S` × 1.5); a Go is cancelled
-10 s after the last page went (`GONE_S`, the page itself reconnects in 1.5 s)
-and becomes an E-STOP if Nav2 has not let go 2 s later (`LET_GO_S`). A
+a silent page is noticed within about 7.5 s (`PING_S` × 1.5) and reconnects in 1.5 s. A Go
+carries on with no page open: the page timeout that cancelled it was removed 2026-12-03 (every
+Wi-Fi gap outdoors stopped a walk), so the handheld is the stop. A
 malformed message from a page is logged and ignored. A browser button is not
 a hardware stop: keep the handheld at hand. For HTTPS, run
 `sudo tailscale serve --bg 8080` once and open

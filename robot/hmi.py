@@ -48,8 +48,6 @@ REAR_STOP_M = 0.6      # rear sonar reading
 DRIVE_MAX_VX = 0.5     # m/s, the page's speed slider tops out here
 DRIVE_MAX_WZ = 0.8     # rad/s
 RS_LINGER_S = 10.0     # rs_stream.py keeps running this long after the last viewer
-GONE_S = 10.0          # no page for this long: a Go is cancelled. Rides out short campus Wi-Fi gaps (user's choice, 2026-11-09)
-LET_GO_S = 2.0         # Nav2 gets this long to act on that cancel before it is an E-STOP
 PING_S = 5.0           # a page that has gone silent is noticed within about 1.5 x this
 MODEL_HZ = 10.0        # joint angles to pages showing the 3D model; /joint_states comes at 10
 LEGS = ('LF', 'RF', 'LB', 'RB')    # the order the page gets the joints in, three per leg
@@ -58,7 +56,7 @@ PLAN_POINTS = 40       # Nav2's path goes to the page thinned to about this many
 # What the page needs to know to draw and warn with the same numbers as here.
 LIMITS = {'vx': DRIVE_MAX_VX, 'wz': DRIVE_MAX_WZ, 'stop': FORWARD_STOP_M,
           'rear': REAR_STOP_M, 'refuse': BATTERY_REFUSE, 'warn': BATTERY_WARN,
-          'lying': LYING, 'gone': GONE_S,
+          'lying': LYING,
           # for the 3D model: each sonar's x on the body, heading, longest reading; beam width
           'sonars': {name: [x, yaw, top] for name, (_, x, yaw, top) in SONARS.items()},
           'fov': FOV}
@@ -227,14 +225,6 @@ class Robot:
         if going:
             self.log('cancelled ' + why, 'warn')
         return going
-
-    def abandoned(self):
-        """No page is open, so nobody can press E-STOP: a Go must not carry on
-        alone. (Driving stops by itself, DEADMAN_S.)"""
-        if self.cancel('- no panel connected'):
-            time.sleep(LET_GO_S)
-            if self.bot.goto_cancel():          # still there: Nav2 has not let go
-                self.estop()
 
     def goto(self, metres, degrees):
         return status_text(self.bot.goto(metres, heading_deg=degrees or None, timeout=90))
@@ -506,9 +496,8 @@ class Server:
             self.rs_pages.discard(ws)
             self.model_pages.discard(ws)
             self.rs_update()
-            self.robot.drive_cmd = (0.0, 0.0, 0.0)  # a closed page never drives
-            if not self.pages:
-                self.loop.call_later(GONE_S, self.gone)
+            # a closed page never drives; a Go carries on (the handheld is the stop: no page timeout, user 2026-12-03)
+            self.robot.drive_cmd = (0.0, 0.0, 0.0)
         return ws
 
     async def command(self, ws, c):
@@ -581,10 +570,6 @@ class Server:
                                     headers={'Cache-Control': 'no-cache'})
         except Lite3Error:
             return web.Response(status=404)
-
-    def gone(self):
-        if not self.pages:                      # nobody came back
-            self.loop.run_in_executor(None, self.robot.abandoned)
 
     async def stream_front(self, request):
         """The front camera as MJPEG, for a page whose WebRTC did not connect."""

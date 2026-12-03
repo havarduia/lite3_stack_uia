@@ -2000,11 +2000,11 @@ an emergency stop sent six seconds into a navigation goal, the robot coasted no 
 (Chapter~\ref{sec:results}).
 
 The panel also stops the robot when its operator disappears. The hand-driving joystick stops the robot
-0.3~seconds after the last message, as described in Subsection~\ref{sec:panel-controls}. A navigation goal is
-cancelled ten seconds after the last page has gone away, and turned into an emergency stop if Nav2 has not let
-go two seconds later. The ten seconds are a compromise: a laptop carried along a long corridor can lose Wi-Fi
-for a few seconds between access points, and during that time Nav2 and the collision monitor still stop the
-robot for obstacles. The link between the two computers has its own rules for silence, described in
+0.3~seconds after the last message, as described in Subsection~\ref{sec:panel-controls}. A navigation goal,
+however, carries on when the page goes away: a laptop or phone carried along a long walk loses Wi-Fi between
+access points, and a goal that ends at every gap cannot finish a long route. While the page is gone, Nav2 and
+the collision monitor still stop the robot for obstacles, and the operator stops it with the handheld, which is
+the robot's real stop; a button in a browser is not. The link between the two computers has its own rules for silence, described in
 Section~\ref{sec:nav-link}.
 
 All of these except the first two are software. A button in a browser is not a hardware stop, so the person
@@ -2436,9 +2436,7 @@ stall and no MPPI failures. On the long route, the stretch between railings outd
 median speed of 0.48~metres per second; the depth camera marked a false point there three times, and each was gone
 within half a second. With nothing in front of the robot, the collision monitor slowed it twice on a free stretch
 of 27~metres. On a separate day around the lab and a large hall with many people in the way, all seven goals were
-reached, with new routes planned and some turning on the spot while the robot waited for one. The panel cancels a
-goal when the operator's laptop is out of contact for more than ten seconds (Section~\ref{sec:estop}), which
-happened in a long corridor where the laptop lost Wi-Fi.
+reached, with new routes planned and some turning on the spot while the robot waited for one.
 
 \begin{table}[htbp]
 \centering
@@ -2633,10 +2631,6 @@ robot is a real trade-off: remembering everything within 1.5~metres keeps the ob
 up close, but also keeps people who have left. A better solution would clear the memory using what the lidar sees
 through, as the depth camera's layer does, rather than by distance alone. The gaps in the lidar's scans were rare,
 but each one makes all lidar data late at once, and the cause was not found.
-
-The panel's rule of cancelling a goal ten seconds after its operator's page disappears cancelled goals on the long
-walks when the operator's laptop lost Wi-Fi. The rule was kept, since a goal that nobody can stop should end, but
-it means that long walks are best watched from the robot's own Wi-Fi, which travels with the robot.
 
 \section{Walking on Multiple Floors}
 \label{sec:disc-floors}
