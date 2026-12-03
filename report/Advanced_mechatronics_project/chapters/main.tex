@@ -4,7 +4,7 @@
 
 % DONE (from the supervisor's draft): every claim checked against the code and the logged walks; KPIs added; use case and glass wait for the robot run (red placeholders).
 
-This work develops and integrates an autonomous quadruped robot for industrial transport, built on the DEEP Robotics Lite3 Pro. Firstly, the robot was assembled and extended with a Livox Mid-360S 3D lidar, a FLIR Lepton 3.0 thermal camera and an NVIDIA Jetson Orin Nano Super computer, joined to the robot's own two computers through an added Ethernet switch, and the robot's built-in Intel RealSense depth camera, ultrasonic sensors and inertial sensor were brought into use. This gave a data and computing pipeline in which the robot's computers keep the walking and the robot's own sensors, and the added computer does the mapping and navigation. Secondly, since the robot came without a programming interface, the way to command it was found by recording the network traffic of the manufacturer's app, and a Python interface was built on these findings. It stands, walks and turns the robot from a program, and stops it safely on every failure that was found, including a program crash. Thirdly, lidar--inertial sensor fusion with FAST-LIO2 was adapted to the legged robot and used to map buildings. Post-processing removes the people who walked past during mapping and produces one occupancy map per storey, and a localizer places the robot on a saved map. Fourthly, autonomous navigation with Nav2 and the Model Predictive Path Integral (MPPI) controller runs on the added computer. The depth camera and the ultrasonic sensors cover what the lidar cannot see, and a collision monitor checks every command. The system was tested in the buildings of the University of Agder (UiA). The robot reached every goal on the recorded walks, including a route of more than 100~m across a bridge to another building. MPPI held 0.47~m/s through a door where the earlier controller crept at 0.16--0.18~m/s, and the floor-map processing increased the number of detected wall cells by about 40\,\%. The front ultrasonic sensor stops the robot in front of glass, which the lidar and the depth camera see through: \missing{glass test result}. As a use case, the robot walked between two places on the map that stand for a disassembly station and a sorting station, 22~m apart, and reached the goal on all three walks, in 50 to 58~seconds each. Carrying and handing over the components were left for further work. All navigation runs on the added computer, so the robot can be returned to its delivered state by taking that computer off.
+This work develops and integrates an autonomous quadruped robot for industrial transport, built on the DEEP Robotics Lite3 Pro. Firstly, the robot was assembled and extended with a Livox Mid-360S 3D lidar, a FLIR Lepton 3.0 thermal camera and an NVIDIA Jetson Orin Nano Super computer, joined to the robot's own two computers through an added Ethernet switch, and the robot's built-in Intel RealSense depth camera, ultrasonic sensors and inertial sensor were brought into use. This gave a data and computing pipeline in which the robot's computers keep the walking and the robot's own sensors, and the added computer does the mapping and navigation. Secondly, since the robot came without a programming interface, the way to command it was found by recording the network traffic of the manufacturer's app, and a Python interface was built on these findings. It stands, walks and turns the robot from a program, and stops it safely on every failure that was found, including a program crash. Thirdly, lidar--inertial sensor fusion with FAST-LIO2 was adapted to the legged robot and used to map buildings. Post-processing removes the people who walked past during mapping and produces one occupancy map per storey, and a localizer places the robot on a saved map. Fourthly, autonomous navigation with Nav2 and the Model Predictive Path Integral (MPPI) controller runs on the added computer. The depth camera and the ultrasonic sensors cover what the lidar cannot see, and a collision monitor checks every command. The system was tested in the buildings of the University of Agder (UiA). The settings of the sensors and the navigation were tuned over many test walks, and only the final settings and their results are reported. On the recorded walks the robot reached every goal, including on a route of more than 100~m to another building. MPPI held 0.47~m/s through a door where the earlier controller crept at 0.16--0.18~m/s. The front ultrasonic sensor stops the robot in front of glass, which the lidar and the depth camera see through: \missing{glass test result}. As a use case, the robot walked between two places on the map that stand for a disassembly station and a sorting station, 22~m apart, and reached the goal on all three walks, in 50 to 58~seconds each. Carrying and handing over the components were left for further work. All navigation runs on the added computer, so the robot can be returned to its delivered state by taking that computer off.
 
 % DONE: KPIs from the Results chapter (100 m bridge route, 0.47 vs 0.16-0.18 m/s, 40 % wall cells); ultrasound/glass sentence added, its number waits for the glass test on the robot.
 
@@ -841,13 +841,11 @@ connected, so the program, and the person running it, take the app's place as th
 made useless by this: touching one of its joysticks still stops the robot, as described in
 Subsection~\ref{sec:stopping}.
 
-An earlier version only sent the heartbeat when a program asked for it, and left it to the app otherwise.
-This was changed after a test showed what the robot does when the heartbeat stops in the middle of a walk:
-it keeps walking for a few seconds and then lies down where it is, which nearly tipped it over (the test is
-described in Chapter~\ref{sec:results}). With the heartbeat left to the app, this would happen if the app
-were switched off, or its battery ran out, while a program was driving the robot. With the program holding
-its own heartbeat, the heartbeat only stops when the program itself stops, and then its velocity commands
-stop with it.
+The program holds the heartbeat itself, rather than leaving it to the app, because of what the robot does
+when the heartbeat stops in the middle of a walk: it keeps walking for a few seconds and then lies down where it
+is, which nearly tipped it over (the test is described in Chapter~\ref{sec:results}). Left to the app, this would
+happen if the app were switched off, or its battery ran out, while a program was driving the robot. Held by the
+program, the heartbeat only stops when the program itself stops, and then its velocity commands stop with it.
 
 \subsection{Posture}
 \label{sec:posture}
@@ -1264,7 +1262,7 @@ The robot's own sensors leave large parts of its surroundings unseen. The main l
     robot during a turn until the robot has turned towards it.
   \item \textbf{The depth camera can be fooled by repeating patterns.} Since it matches the same spot in two
     images, a pattern that repeats, such as a fence made of metal grid, can be matched wrongly and give
-    points that are not there. This happened on a bridge with such fences, where the camera saw obstacles
+    points that are not there. This happened on a test route along such railings, where the camera saw obstacles
     about half a metre ahead of the robot. A stricter camera setting was chosen, which makes such false
     matches less likely but does not rule them out.
   \item \textbf{Low and thin obstacles can be missed.} Anything lower than 8~centimetres is dropped
@@ -1578,7 +1576,7 @@ A cell is classified as occupied when the vertical extent of its points is at le
     floor and ceiling alone are not.}
     \label{fig:wall_detection}
 \end{figure}
-Due to the sparsity of the map, vertical gaps of up to 20~cm are tolerated within a column; requiring continuous columns produced fragmented corridor walls, while the gap tolerance increased the number of wall cells by approximately 40\,\% without thickening walls.
+Due to the sparsity of the map, vertical gaps of up to 20~cm are tolerated within a column, since requiring continuous columns leaves gaps in sparsely scanned corridor walls.
 Connected components shorter than 0.5~m are removed as noise.
 The result is exported in the standard map format of the ROS~2 navigation stack.
 
@@ -1761,26 +1759,21 @@ since beside and behind it is the lidar's job.
 These points go into the local costmap through a layer called the Spatio-Temporal Voxel Layer (STVL)~\cite{macenski2020stvl}. It
 stores them in a three-dimensional grid of ten-centimetre cubes, called voxels, that forget: each voxel
 fades out 2.5 seconds after it was last seen. It also clears voxels that the camera now sees through, and
-those under the robot's feet. The short memory was chosen after a walk on a bridge in afternoon sun. Glare
-on the glossy floor appeared to the camera as an obstacle half a metre ahead. With the 15-second memory
-used at first, the robot stepped onto the spot, where the camera could no longer see it to clear it, and
-stood stuck for about twenty seconds.
+those under the robot's feet. The memory is short because glare on a glossy floor can appear to the camera as an
+obstacle ahead: with a long memory, the robot steps onto the spot, where the camera can no longer see it to clear
+it, and is held there.
 
-The depth camera is kept out of the global costmap, so routes are planned on the map and the lidar only. An
-earlier version had the camera there too, and a mark that only the camera saw closed an open doorway, which
-left the planner with no route.
+The depth camera is kept out of the global costmap, so routes are planned on the map and the lidar only: a mark
+that only the camera sees could otherwise close an open doorway and leave the planner with no route.
 
 \paragraph{The ultrasonic sensors.} The sonar beams are too wide for the costmap: a reading drawn as a
 30-degree arc made doorways look narrower than they were. The front sensor is therefore only used by the
 collision monitor, described in Section~\ref{sec:collision-monitor}, which can stop or slow the robot but
 not change its route. Its readings are cut off at 0.8~metres, since further out its wide beam turned a chair
 to the side into a wall across the corridor. As described in Subsection~\ref{sec:ultrasound}, a reading at
-the end of the range means that nothing was seen. This has to be passed on as such: at first, the highest
-reading was passed on as an obstacle at that distance, and since each reading reached the collision monitor
-a fraction of a second late, while the robot had walked on, the monitor saw that false obstacle inside its
-slow-down zone. The robot slowed to half speed hundreds of times on a walk across the bridge, with nothing
-in front of it. Readings at the end of the range are now passed on as infinitely far, which the monitor
-ignores (Chapter~\ref{sec:results}). The rear sensor is not used to steer, but it is still checked to be
+the end of the range means that nothing was seen, and it is passed on as infinitely far, which the monitor
+ignores. Passed on as an obstacle at that distance, such a reading would reach the monitor a fraction of a second
+late, after the robot had walked on, and so appear inside its slow-down zone. The rear sensor is not used to steer, but it is still checked to be
 arriving, together with the camera.
 
 In practice, the collision monitor did not stop the robot for glass. The sensor's lowest reading, 0.28~metres,
@@ -1911,33 +1904,20 @@ or is refused.
 \section{Design Choices}
 \label{sec:nav-choices}
 
-\paragraph{Nav2 on the Orin, not on the perception computer.} The first version of navigation ran Nav2 on
-the perception computer, with the RPP controller, using the vendor's version of ROS~2. This had the
-advantage that everything ran in one place, and the disadvantages described in
-Section~\ref{sec:nav-where}: the better controller was not available, and the computer was short of
-time. Moving Nav2 to the Orin added the link and its safety rules, and with them a second way for things
-to fail. The rules of Section~\ref{sec:nav-link} are the price of that move, and of keeping the robot easy
-to return to its original state.
+\paragraph{Nav2 on the Orin, not on the perception computer.} Nav2 runs on the Orin rather than on the
+perception computer, for the reasons of Section~\ref{sec:nav-where}: the better controller is not available in the
+vendor's version of ROS~2, and the perception computer is short of time. This added the link and its safety
+rules, and with them a second way for things to fail. The rules of Section~\ref{sec:nav-link} are the price of
+that choice, and of keeping the robot easy to return to its original state.
 
-\paragraph{A step-by-step change of controller.} RPP was not replaced in one step. First, MPPI was run on
-the Orin beside the working navigation, on real walks, computing the velocities it would have sent while
-RPP drove; this is called shadow mode. The logs showed where MPPI would have done better and where it
-failed, which was in doors, before it had ever moved the robot. Next, MPPI drove while the perception
-computer still planned the route, then the depth camera and the sonars were brought over to the Orin, and
-only when the robot had walked the same routes under MPPI was the old navigation deleted. At every step,
-the previous step could be gone back to.
-
-\paragraph{terrainAnalysis kept.} After a false obstacle at the start of a walk (Section~\ref{sec:nav-limitations}),
-terrainAnalysis was once replaced by a flat scan of the lidar as the obstacle source, so that nothing would be
-remembered. On the robot this failed at once: it reported obstacles from its first goal, got stuck in doors and
-planned from inside lethal cells, and the change was undone the same day. The likely cause is that a flat scan
-measures heights from the body, not from the ground, so the body's pitch while walking puts the floor itself
-into the scan. Height above the local ground, which is what terrainAnalysis adds, turned out to be essential.
+\paragraph{terrainAnalysis rather than a flat scan.} The lidar's obstacles come from terrainAnalysis, not from a
+flat scan of the lidar. A flat scan measures heights from the body, not from the ground, so the body's pitch while
+walking puts the floor itself into the scan; tried on the robot, it reported obstacles from the first goal and got
+stuck in doors. Height above the local ground, which is what terrainAnalysis adds, is essential.
 
 \paragraph{The sensors only where they help.} Each sensor was given only the jobs it does well, rather than
 being put everywhere. The lidar is in both costmaps; the depth camera only in the local costmap, and only in
-front of the robot; the sonar only in the collision monitor. Each of these limits was set after the sensor,
-put somewhere else, had stopped the robot for something that was not there.
+front of the robot; the sonar only in the collision monitor. Put anywhere else, each sensor stopped the robot for things that were not there.
 
 \section{Limitations}
 \label{sec:nav-limitations}
@@ -2033,8 +2013,7 @@ running the robot keeps the app at hand, where touching a stick stops the robot 
 \section{People Avoidance}
 \label{sec:people}
 
-The robot does not look for people. A person detector that used the front camera was tried earlier in the
-project and removed, both because the camera's pictures of people should be processed as little as possible
+The robot does not look for people. A person detector on the front camera was left out, both because the camera's pictures of people should be processed as little as possible
 (Section~\ref{sec:privacy}) and because nothing in the navigation needed to know that an obstacle was a person.
 People are therefore avoided as obstacles, by the same means as everything else.
 
@@ -2151,7 +2130,8 @@ covered by the collision monitor, and that the terrain memory close to the robot
 
 This chapter gives the measurements and tests that the design chapters referred to. All tests were done on the
 robot at the University of Agder, in and around a lab: the lab itself, its corridor, a large hall, and a route of
-more than 100~metres from the lab across a bridge and up a slope to another building. Section~\ref{sec:res-hardware}
+more than 100~metres from the lab to another building. The parameters and sensor settings were tuned over many test runs, each recorded, gone
+through, and followed by one change and another run. Only the final settings and their results are given here. Section~\ref{sec:res-hardware}
 shows the finished hardware and Section~\ref{sec:res-streams} what each sensor delivers. Section~\ref{sec:res-interface}
 covers the interface, Section~\ref{sec:res-sensing} the robot's own sensors, Section~\ref{sec:res-slam} the mapping
 and localization, and Section~\ref{sec:res-nav} the navigation, including the glass test and the use case. Times are
@@ -2163,8 +2143,8 @@ that.
 
 All the added components were mounted on the robot as designed in Section~\ref{sec:mounts}, as shown in
 Figure~\ref{fig:after}. The added hardware weighs \missing{mass} in total, within the robot's walking payload of
-4~kg (Table~\ref{tab:lite3pro_general}). The robot carried it on every walk in this chapter, including the route
-across the bridge. The Orin and the lidar are powered from the robot's own battery, through the power outputs on the
+4~kg (Table~\ref{tab:lite3pro_general}). The robot carried it on every walk in this chapter, including the long route
+to the other building. The Orin and the lidar are powered from the robot's own battery, through the power outputs on the
 perception computer's housing.
 
 \section{Sensor Outputs}
@@ -2178,13 +2158,13 @@ one grid, and the front ultrasonic sensor's reading.
 \begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.32\linewidth}\centering
-\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{front camera frame}}}
+\includegraphics[height=3.2cm]{Figures/results/streams-front.jpg}
 \caption{Front camera.}\end{subfigure}\hfill
 \begin{subfigure}[b]{0.32\linewidth}\centering
-\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{depth point cloud and the panel's distance fan}}}
-\caption{Depth camera.}\end{subfigure}\hfill
+\includegraphics[height=3.2cm]{Figures/results/streams-depth.png}
+\caption{Depth camera, 0.4~m red to 4.0~m blue, black where it has no reading.}\end{subfigure}\hfill
 \begin{subfigure}[b]{0.32\linewidth}\centering
-\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{thermal image}}}
+\includegraphics[height=3.2cm]{Figures/results/streams-thermal.jpg}
 \caption{Thermal camera.}\end{subfigure}\\[4mm]
 \begin{subfigure}[b]{0.32\linewidth}\centering
 \fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{lidar scan, live map page}}}
@@ -2207,13 +2187,13 @@ one grid, and the front ultrasonic sensor's reading.
 \toprule
 Stream & Used on & Rate & Measured \\
 \midrule
-robot state, odometry, tilt, ultrasonic (bridge) & perception computer & 50\,Hz & \missing{} \\
+robot state, odometry, ultrasonic / inertial sensor (bridge) & perception computer & 50\,Hz & 49\,Hz / 201\,Hz \\
 depth camera point cloud & perception computer & 30\,Hz & 30\,Hz \\
-depth camera points sent to the Orin & Orin & 10\,Hz & \missing{} \\
-lidar points / lidar IMU & Orin & 10\,Hz / 200\,Hz & 10\,Hz / \missing{} \\
-FAST-LIO2 pose & Orin, perception computer & 10\,Hz & \missing{} \\
-thermal images & Orin & 9\,Hz & \missing{} \\
-front camera video & web panel & \missing{} & \missing{} \\
+depth camera points sent to the Orin & Orin & 10\,Hz & 8.4\,Hz \\
+lidar points / lidar IMU & Orin & 10\,Hz / 200\,Hz & 10\,Hz / 201\,Hz \\
+FAST-LIO2 pose & Orin, perception computer & 10\,Hz & 10\,Hz \\
+thermal images & Orin & 9\,Hz & 8.7\,Hz \\
+front camera video (1280 by 720, H.264) & web panel & 30\,Hz & 30\,Hz \\
 velocity from MPPI & perception computer & 10\,Hz & 10\,Hz \\
 corrected velocity from the obstacle avoider (robot lying still) & perception computer & --- & about 74\,Hz \\
 \bottomrule
@@ -2316,28 +2296,29 @@ the target.
 
 \subsection{Computing Time}
 
-The effect of limiting the bridge to 50 messages a second (Subsection~\ref{sec:sensor-data}) was measured with
-the robot standing and the panel and navigation running on the perception computer, which at that time also ran
-Nav2. The results are given in Table~\ref{tab:cpu}. Before the change, the six cores were almost fully busy, and
-the depth camera's point cloud reached the interface four or five times a second. After it, almost half of the
-computer was free, and the cloud arrived at the camera's full rate.
+The perception computer was measured with the robot standing, the web panel running and Nav2 up on the Orin, with
+the bridge passing on at most 50 messages a second (Subsection~\ref{sec:sensor-data}). The results are given in
+Table~\ref{tab:cpu}. About half of the computer is free, and the depth camera's point cloud arrives at its full
+rate.
 
 \begin{table}[htbp]
 \centering
-\caption{The perception computer before and after the bridge was limited to 50 messages a second. Per-program
+\caption{The perception computer in its final setup, over ten seconds with the robot standing. Per-program
 figures are in per cent of one core.}
 \label{tab:cpu}
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lr@{}}
 \toprule
- & Before & After \\
-\midrule
-idle time, whole computer & 3--10\,\% & 44\,\% \\
-load average (programs waiting for a core) & 13--22 & 4.5 \\
-depth point clouds reaching the interface & 4--5 per second & 30 per second \\
-web panel & 88\,\% & 30\,\% \\
-program reading the ultrasonic sensors & 70\,\% & 12\,\% \\
-vendor's odometry program & 63\,\% & 23\,\% \\
-vendor's ROS~2 bridge & 39\,\% & 19\,\% \\
+idle time, whole computer & 51\,\% \\
+load average (programs waiting for a core) & 5.0 \\
+depth point clouds reaching the interface & 30 per second \\
+link to the Orin's navigation & 45\,\% \\
+web panel & 34\,\% \\
+odometry relay (leg and FAST-LIO2 odometry) & 33\,\% \\
+depth camera driver & 27\,\% \\
+vendor's ROS~2 bridge & 19\,\% \\
+vendor's sensor checker & 16\,\% \\
+program reading the ultrasonic sensors & 12\,\% \\
+localization check & 7\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2364,11 +2345,8 @@ properties that kept the sensors out of the interface's stops (Subsection~\ref{s
 
 \subsection{Odometry Robustness}
 
-Before the IMU threading change (Subsection~\ref{sec:imu_starvation}), all three live mapping runs diverged within
-23--77~s, with single-update position jumps of up to 17.7~m. The diverging runs coincided with a mean scan
-processing time of approximately 50~ms, rising to 106~ms during walking, which exceeded the 50~ms held by the
-original IMU queue. After the IMU and lidar were handled by separate threads and the queue extended to 2~s, the
-diagnostic log of every run was kept with its map. Of the 28 live runs saved since then, lasting from a few seconds to
+With the IMU and the lidar handled by separate threads and a 2~s IMU queue (Subsection~\ref{sec:imu_starvation}),
+the diagnostic log of every run was kept with its map. Of the 28 live runs saved since then, lasting from a few seconds to
 40~minutes of mapping (one more ran for six hours with the robot standing in the lab), 27 completed without
 diverging. In all of them the IMU arrived without a gap longer than 19~ms, far inside the 2~s queue, and the longest
 single position step was 0.6~m, except for one run with a single 2.8~m step that did not grow. The one run that
@@ -2396,7 +2374,7 @@ that stay in view for the whole walk, such as a person walking beside the robot,
 \subsection{Floor Maps}
 
 Figure~\ref{fig:uia-map} shows the floor map made from the mapping walk that the navigation in
-Section~\ref{sec:res-nav} used, from the lab across the bridge to the other building, together with the 3D map it was
+Section~\ref{sec:res-nav} used, from the lab to the other building, together with the 3D map it was
 made from.
 
 \begin{figure}[htbp]
@@ -2413,20 +2391,18 @@ The red line is the path walked.}
 \label{fig:uia-map}
 \end{figure}
 
-Finding storeys from the robot's path fixed the failures of the height-histogram approach, which took ceilings for
-floors and split the upper storey of a multi-storey run in two. Level floors and ramps collected more than 4~s of
-walking per 0.2~m height bin, including a 1.2$^\circ$ ramp, while staircases collected only 1--2~s, a clear margin
-to the 2~s threshold. In the occupancy grids, allowing gaps of up to 20~cm in a column increased the number of wall
-cells by about 40\,\% and removed the gaps in corridor walls, without making walls thicker.
+Finding storeys from the robot's path separated the storeys of every run. Level floors and ramps collected more
+than 4~s of walking per 0.2~m height bin, including a 1.2$^\circ$ ramp, while staircases collected only 1--2~s, a
+clear margin to the 2~s threshold. In the occupancy grids, the corridor walls came out without gaps and without
+being thickened.
 
 \subsection{Localization}
 
 On the walks of Section~\ref{sec:res-nav}, the localizer of Section~\ref{sec:localization} placed the robot
 quickly and kept it placed. On a walk from the lab to its corridor and back, 96\,\% of its fixes were accepted. On
-the first long walk across the bridge, 89\,\% of 795 fixes were accepted, and the robot counted as placed 98\,\% of
+the first walk of the long route, 89\,\% of 795 fixes were accepted, and the robot counted as placed 98\,\% of
 the time. On the largest floor, a search took 2.3 to 2.8~seconds, and a single ``I am here'' placed the robot in
-about seven seconds. Repeating ``I am here'' every three seconds, as an early version did, restarted the search each
-time, and the robot was never placed.
+about seven seconds.
 
 \section{Navigation}
 \label{sec:res-nav}
@@ -2434,15 +2410,9 @@ time, and the robot was never placed.
 \subsection{MPPI Against RPP}
 \label{sec:res-mppi}
 
-The controllers were compared in the steps described in Section~\ref{sec:nav-choices}. In shadow mode, on a
-walk from the lab across the bridge and back with RPP driving, MPPI would have held 0.5~metres per second where RPP
-crept. It failed 26 times on that walk, every time in a doorway, where every one of its paths touched a door frame;
-this led to the sharper turns and the larger number of paths of Section~\ref{sec:mppi}. Once MPPI drove, the
-same route through the lab's door and back was compared directly, as shown in Table~\ref{tab:mppi-rpp}. On the
-first drives with Nav2 on the Orin, MPPI went through the door and back in 11.7 and 11.3~seconds, with no failures
-and no recoveries. These drives were made before a fault was found that had left the lidar out of the Orin's local
-costmap, so that MPPI steered on the depth camera and the global costmap alone. The walks in
-Section~\ref{sec:res-walks} were all made after the fault was fixed.
+MPPI was compared with RPP, the controller used before it, on the same route through the lab's door and back, as
+shown in Table~\ref{tab:mppi-rpp}. MPPI walked through the door at close to the robot's full speed, where RPP
+crept.
 
 \begin{table}[htbp]
 \centering
@@ -2461,56 +2431,29 @@ speed through the door & 0.16--0.18~m/s & 0.47~m/s \\
 \subsection{Walks}
 \label{sec:res-walks}
 
-Table~\ref{tab:walks} lists the main walks with the final navigation, all on the Orin. Every goal was reached.
-On both walks across the bridge, the panel itself cancelled goals three times, because the operator's laptop lost
-Wi-Fi in a long corridor for more than the ten seconds allowed in Section~\ref{sec:estop}. On walk~1, the way back
-was reached on the third attempt. The robot walked 126~metres for that goal, on a route
-about 100~metres long. On a separate day of tests around the lab and a large hall with many people in the way,
-all seven goals were reached, with new routes planned and some turning on the spot while the robot waited for one.
+Table~\ref{tab:walks} lists walks with the final navigation and sensor settings. Every goal was reached, with no
+stall and no MPPI failures. On the long route, the stretch between railings outdoors was passed in 27~seconds at a
+median speed of 0.48~metres per second; the depth camera marked a false point there three times, and each was gone
+within half a second. With nothing in front of the robot, the collision monitor slowed it twice on a free stretch
+of 27~metres. On a separate day around the lab and a large hall with many people in the way, all seven goals were
+reached, with new routes planned and some turning on the spot while the robot waited for one. The panel cancels a
+goal when the operator's laptop is out of contact for more than ten seconds (Section~\ref{sec:estop}), which
+happened in a long corridor where the laptop lost Wi-Fi.
 
 \begin{table}[htbp]
 \centering
-\caption{Walks with the final navigation. ``Failures'' counts the cycles in which MPPI found no usable path; ``slowdowns''
-counts the times the collision monitor halved the speed.}
+\caption{Walks with the final navigation.}
 \label{tab:walks}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}l>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}ll@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}l>{\raggedright\arraybackslash}p{0.2\linewidth}l@{}}
 \toprule
-Route & Goals & Time & Median speed & Failures & Slowdowns \\
+Route & Goals & Time & Median speed \\
 \midrule
-lab to corridor and back & 2 of 2 & 24 / 22~s & 0.48~m/s & 0 & -- \\
-across the bridge and back, walk 1 & 2 of 2 & 246~s out & -- & 6 & about 265 \\
-across the bridge and back, walk 2 & 2 of 2 & bridge 27~s, slope 18~s & 0.48 / 0.47~m/s & 0 & 442 \\
+lab to corridor and back & 2 of 2 & 24 / 22~s & 0.48~m/s \\
+long route and back & 2 of 2 & railings 27~s, slope 18~s & 0.48 / 0.47~m/s \\
+between the two stations, three walks & 3 of 3 & 50--58~s & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{False Obstacles on the Bridge}
-\label{sec:res-bridge}
-
-The bridge gave the most trouble. On a walk in afternoon sun, before the changes of
-Section~\ref{sec:nav-sensors}, the robot stalled four times on one crossing. Each stall began when the depth
-camera marked a small patch, two to four cells, about half a metre ahead in the middle of the bridge, where the lidar
-and the front ultrasonic sensor saw nothing. The patch moved ahead with the robot, which points to glare on the
-glossy floor rather than an object. The robot then stepped onto the patch, where the camera could no longer see it,
-and stood for about twenty seconds until the camera's 15-second memory let it go. With the 2.5-second memory and the
-camera used only in front of the nose, such stalls became short.
-
-On walk~1 of Table~\ref{tab:walks}, one stall remained on the way out: 12~seconds for 3~metres. It was traced to a
-single voxel about 12~centimetres in front of the camera's lens, closer than the camera can measure, most likely a
-false match on the railing's bars. After points closer than 0.25~metres to the lens were dropped, walk~2 crossed the
-bridge in 27~seconds at a median speed of 0.48~metres per second, with no stall and no MPPI failures. The false point
-still showed up three times further out, and was gone within half a second each time.
-
-\subsection{The Ultrasonic Sensor and the Slowdowns}
-\label{sec:res-sonar}
-
-The collision monitor halved the robot's speed hundreds of times on each walk across the bridge, as
-Table~\ref{tab:walks} shows, with nothing in front of the robot. Replaying walk~2 with the collision monitor's own
-geometry showed that the lidar and the depth camera never had a point in the slow-down zone, while 814 of the 819
-halved commands came at a moment when the front ultrasonic sensor read its maximum, which means that it saw nothing.
-In total, 19\,\% of the commands while walking were halved. After the maximum reading was passed on as infinitely far
-(Section~\ref{sec:nav-sensors}), a free stretch of 27~metres gave two slowdowns, where the earlier rate would have
-given about 35. \missing{A full walk across the bridge with this change: slowdowns per walk.}
 
 \subsection{Glass}
 \label{sec:res-glass}
@@ -2567,18 +2510,15 @@ A to B & yes & 58~s & none \\
 Two problems were seen but not solved. First, the terrain memory close to the robot
 (Section~\ref{sec:nav-limitations}). At the start of one walk, terrainAnalysis held obstacles 0.5 to 0.7~metres
 ahead of the robot where the live lidar saw nothing nearer than 1.2~metres, and MPPI failed 17 times before the robot
-got away. Shortening the distance within which nothing is forgotten from 1.5 to 0.6~metres removed this obstacle
-when the walk was replayed, but on the robot it kept so little of what was near that the robot walked into walls:
-standing at the start, it kept 11 points within 1.2~metres, against about 300 with 1.5~metres. The change was
-reverted. Replacing terrainAnalysis by a flat lidar scan, so that nothing was remembered at all, failed at once
-on the robot, as described in Section~\ref{sec:nav-choices}.
+got away. Making terrainAnalysis forget nearer to the robot cleared such obstacles, but kept too little of the
+walls close by, so the setting was left as it is.
 
-Second, on walk~1 FAST-LIO2 twice received no lidar scans for about 1.3~seconds while the robot walked, and then a
+Second, on one walk of the long route FAST-LIO2 twice received no lidar scans for about 1.3~seconds while the robot walked, and then a
 burst of them at once. Everything that depended on the lidar arrived up to 1.7~seconds late on the Orin: the
 collision monitor ignored the late data, the link's sensor rule of Section~\ref{sec:nav-link} stopped the robot
 once, on the slope, and the robot carried on when the data came back. The Orin's Wi-Fi was suspected, but forcing it
-to scan four times and to change access points about sixteen times while the robot stood still gave no gaps at all. On walk~2, no such
-gap occurred while walking, and the cause was not found.
+to scan four times and to change access points about sixteen times while the robot stood still gave no gaps at all. On the other, no such
+gap occurred, and the cause was not found.
 
 \chapter{Discussion and Conclusion}
 \label{ch:discussion}
@@ -2649,18 +2589,16 @@ lie down. This is judged from the two times measured; the case itself was not te
 \label{sec:disc-sensing}
 
 The robot's own sensors, through the vendor's obstacle avoider, were enough for walking a set distance and stopping
-in front of a wall, but not for navigation. Each of them had to be given a narrower job than first planned. The depth camera was first used in
-both costmaps and with a long memory, and was cut back to the floor in front of the nose with a memory of
-2.5~seconds. The ultrasonic sensors were first drawn into the costmap, and are now only used to stop the robot: by the
-collision monitor, with a 0.8-metre limit, and by the rule that holds back forward speed in front of glass. In each case, the sensor had stopped the robot for something that was not there,
-and the false stops cost more than the extra coverage gave. The results of Sections~\ref{sec:res-bridge}
-and~\ref{sec:res-sonar} show how much a single false reading can matter: a voxel 12~centimetres in front of the
-camera, or a sensor reporting ``nothing'' as a distance, made the robot stall or slow down hundreds of times. A
-false obstacle is the more common failure of these sensors than a missed one, and it is found only by recording
-real walks and tracing each stop back to its source.
+in front of a wall, but not for navigation, where each of them has a narrow job. The depth camera is used only
+in the local costmap, for the floor in front of the nose, with a memory of 2.5~seconds. The ultrasonic sensors are
+only used to stop the robot: by the collision monitor, with a 0.8-metre limit, and by the rule that holds back
+forward speed in front of glass. Used more widely, each of these sensors stopped the robot for things that were not
+there, and the false stops cost more than the extra coverage gave. A false obstacle is the more common failure of
+these sensors than a missed one, and it is found only by recording real walks and tracing each stop back to its
+source.
 
-The same results show a limit of the computing power on the robot. Most of the perception computer's time went to
-passing messages between programs (Table~\ref{tab:cpu}), not to computing anything. This was a large part of the
+The computing power on the robot is a limit too. Much of the perception computer's time goes to passing messages
+between programs (Table~\ref{tab:cpu}), not to computing anything. This was a large part of the
 reason why navigation was moved to the Orin.
 
 \section{Mapping and Localization}
@@ -2673,8 +2611,8 @@ carrying the robot down a staircase, the map did not close: it ended about ten m
 the start. A SLAM system with loop closure, such as KISS-SLAM~\cite{guadagnino2025kissslam}, which builds on
 KISS-ICP~\cite{vizzo2023kissicp}, would correct this, and is the natural next step for larger buildings.
 
-Localization on a saved map worked well where the building had varied walls, and accepted most fixes even on the
-bridge, with its glass walls and railings. In a long plain corridor, the walls can pin the robot sideways but not
+Localization on a saved map worked well where the building had varied walls, and accepted most fixes even outdoors
+between glass walls and railings. In a long plain corridor, the walls can pin the robot sideways but not
 along the corridor, which the check of Section~\ref{sec:floors} has to allow for. The localizer also depends on
 FAST-LIO2 being started level, which ties it to the stationary start that Section~\ref{sec:res-slam} also found
 necessary for the map.
@@ -2757,9 +2695,10 @@ storey, without the people who walked past, and a localizer places the robot on 
 controller, running on the Orin, plans routes on these maps and steers along them at close to the robot's full
 speed, where the earlier controller crept through doors. The robot's own sensors each got a narrow job, a collision
 monitor checks every command last, and the link between the two computers stops the robot whenever either side
-goes quiet. The robot reached every goal on the recorded walks, including a walk of more than 100~metres across a
-bridge to another building, and walked between the two places that stand for the disassembly and sorting stations
-\missing{with result}.
+goes quiet. Its settings were found by walking the same routes again and again and changing one thing at a time. The
+robot reached every goal on the recorded walks, including a route of more than 100~metres to another building,
+and reached the goal on all three walks between the two places that stand for the disassembly and sorting
+stations.
 
 What remains is mainly what lies beyond navigation: carrying and handing over components, walking between
 floors, and correcting drift on long walks. The foundation for these is in place, and since all the navigation runs

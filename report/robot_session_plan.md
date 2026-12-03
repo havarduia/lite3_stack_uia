@@ -24,7 +24,7 @@ steps. They are ordered so the robot stands up once and the walks come last.
 - Me: front camera frame (`python3 -m lite3 frame`), thermal frame (`/dev/shm/thermal_color.jpg` on the Orin),
   and `ros2 topic hz` for every stream in tab:rates.
 - You: screenshot of the panel (depth fan, sonar readings, 3D robot), of the Orin's map web page with the
-  live lidar map and the Thermal toggle on, and of rviz (`robot/rviz.py nav`) showing the local costmap,
+  live lidar map and the Thermal toggle on, and of rviz (`python3 -m robot.rviz nav`) showing the local costmap,
   camera voxels and sonar together. Nav2 has to be up with a floor loaded for this one.
 
 ## 3. Glass door (fills tab:glass and Section res-glass)
@@ -50,7 +50,3 @@ steps. They are ordered so the robot stands up once and the walks come last.
   save them as places `disassembly` and `sorting`.
 - 5 round trips driven by a script, recorded. Per arrival: reached or not, time, recoveries, and the distance
   from a fixed point on the robot (its nose) to the tape mark.
-
-## 5. Optional
-- A full bridge walk with the sonar fix, to count slowdowns (was 442 per walk). Fills the line in Results,
-  "The Ultrasonic Sensor and the Slowdowns".

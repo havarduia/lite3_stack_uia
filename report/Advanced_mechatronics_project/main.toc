@@ -80,57 +80,54 @@
 \contentsline {paragraph}{The ultrasonic sensors.}{40}{section*.47}%
 \contentsline {section}{\numberline {5.6}The Collision Monitor}{40}{section.5.6}%
 \contentsline {section}{\numberline {5.7}The Link and Its Safety Rules}{41}{section.5.7}%
-\contentsline {section}{\numberline {5.8}Floors and Places}{42}{section.5.8}%
+\contentsline {section}{\numberline {5.8}Floors and Places}{41}{section.5.8}%
 \contentsline {section}{\numberline {5.9}Using Navigation}{42}{section.5.9}%
-\contentsline {section}{\numberline {5.10}Design Choices}{43}{section.5.10}%
-\contentsline {paragraph}{Nav2 on the Orin, not on the perception computer.}{43}{section*.50}%
-\contentsline {paragraph}{A step-by-step change of controller.}{43}{section*.51}%
-\contentsline {paragraph}{terrainAnalysis kept.}{43}{section*.52}%
-\contentsline {paragraph}{The sensors only where they help.}{43}{section*.53}%
+\contentsline {section}{\numberline {5.10}Design Choices}{42}{section.5.10}%
+\contentsline {paragraph}{Nav2 on the Orin, not on the perception computer.}{42}{section*.50}%
+\contentsline {paragraph}{terrainAnalysis rather than a flat scan.}{43}{section*.51}%
+\contentsline {paragraph}{The sensors only where they help.}{43}{section*.52}%
 \contentsline {section}{\numberline {5.11}Limitations}{43}{section.5.11}%
-\contentsline {section}{\numberline {5.12}Summary}{44}{section.5.12}%
-\contentsline {chapter}{\numberline {6}Safety}{45}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Emergency Stop}{45}{section.6.1}%
-\contentsline {section}{\numberline {6.2}People Avoidance}{46}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Collision Monitoring}{46}{section.6.3}%
-\contentsline {section}{\numberline {6.4}Robot Safety Measures}{46}{section.6.4}%
-\contentsline {subsection}{\numberline {6.4.1}Robot Pickup}{47}{subsection.6.4.1}%
-\contentsline {section}{\numberline {6.5}Privacy}{47}{section.6.5}%
-\contentsline {section}{\numberline {6.6}Summary}{48}{section.6.6}%
-\contentsline {chapter}{\numberline {7}Results}{49}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Hardware}{49}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Sensor Outputs}{49}{section.7.2}%
-\contentsline {section}{\numberline {7.3}The Interface}{50}{section.7.3}%
-\contentsline {subsection}{\numberline {7.3.1}Stopping}{50}{subsection.7.3.1}%
-\contentsline {paragraph}{The obstacle avoider.}{50}{section*.59}%
-\contentsline {subsection}{\numberline {7.3.2}Losing the Heartbeat}{51}{subsection.7.3.2}%
-\contentsline {subsection}{\numberline {7.3.3}Commands and Turning}{51}{subsection.7.3.3}%
-\contentsline {section}{\numberline {7.4}Sensing}{52}{section.7.4}%
-\contentsline {subsection}{\numberline {7.4.1}Computing Time}{52}{subsection.7.4.1}%
-\contentsline {subsection}{\numberline {7.4.2}Odometry and Ultrasonic Sensors}{52}{subsection.7.4.2}%
-\contentsline {section}{\numberline {7.5}Mapping and Localization}{52}{section.7.5}%
-\contentsline {subsection}{\numberline {7.5.1}Odometry Robustness}{52}{subsection.7.5.1}%
-\contentsline {subsection}{\numberline {7.5.2}Map Alignment}{53}{subsection.7.5.2}%
-\contentsline {subsection}{\numberline {7.5.3}Removing People}{53}{subsection.7.5.3}%
-\contentsline {subsection}{\numberline {7.5.4}Floor Maps}{53}{subsection.7.5.4}%
-\contentsline {subsection}{\numberline {7.5.5}Localization}{53}{subsection.7.5.5}%
-\contentsline {section}{\numberline {7.6}Navigation}{53}{section.7.6}%
-\contentsline {subsection}{\numberline {7.6.1}MPPI Against RPP}{53}{subsection.7.6.1}%
-\contentsline {subsection}{\numberline {7.6.2}Walks}{55}{subsection.7.6.2}%
-\contentsline {subsection}{\numberline {7.6.3}False Obstacles on the Bridge}{55}{subsection.7.6.3}%
-\contentsline {subsection}{\numberline {7.6.4}The Ultrasonic Sensor and the Slowdowns}{55}{subsection.7.6.4}%
-\contentsline {subsection}{\numberline {7.6.5}Glass}{56}{subsection.7.6.5}%
-\contentsline {subsection}{\numberline {7.6.6}Use Case: Between Two Stations}{56}{subsection.7.6.6}%
-\contentsline {subsection}{\numberline {7.6.7}Open Problems}{56}{subsection.7.6.7}%
-\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{57}{chapter.8}%
-\contentsline {section}{\numberline {8.1}The Objectives}{57}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Commanding the Robot}{57}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Sensing}{58}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Mapping and Localization}{58}{section.8.4}%
-\contentsline {section}{\numberline {8.5}Navigation}{59}{section.8.5}%
-\contentsline {section}{\numberline {8.6}Walking on Multiple Floors}{59}{section.8.6}%
-\contentsline {section}{\numberline {8.7}Added but Not Used}{59}{section.8.7}%
-\contentsline {section}{\numberline {8.8}Further Work}{59}{section.8.8}%
-\contentsline {section}{\numberline {8.9}Conclusion}{60}{section.8.9}%
-\contentsline {chapter}{\numberline {A}Datasheet A}{61}{appendix.A}%
-\contentsline {chapter}{Bibliography}{62}{appendix*.68}%
+\contentsline {section}{\numberline {5.12}Summary}{43}{section.5.12}%
+\contentsline {chapter}{\numberline {6}Safety}{44}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Emergency Stop}{44}{section.6.1}%
+\contentsline {section}{\numberline {6.2}People Avoidance}{45}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Collision Monitoring}{45}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Robot Safety Measures}{45}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Robot Pickup}{46}{subsection.6.4.1}%
+\contentsline {section}{\numberline {6.5}Privacy}{46}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Summary}{47}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Results}{48}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Hardware}{48}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Sensor Outputs}{48}{section.7.2}%
+\contentsline {section}{\numberline {7.3}The Interface}{48}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Stopping}{48}{subsection.7.3.1}%
+\contentsline {paragraph}{The obstacle avoider.}{48}{section*.58}%
+\contentsline {subsection}{\numberline {7.3.2}Losing the Heartbeat}{50}{subsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.3.3}Commands and Turning}{50}{subsection.7.3.3}%
+\contentsline {section}{\numberline {7.4}Sensing}{51}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Computing Time}{51}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Odometry and Ultrasonic Sensors}{51}{subsection.7.4.2}%
+\contentsline {section}{\numberline {7.5}Mapping and Localization}{51}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}Odometry Robustness}{51}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Map Alignment}{52}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Removing People}{52}{subsection.7.5.3}%
+\contentsline {subsection}{\numberline {7.5.4}Floor Maps}{52}{subsection.7.5.4}%
+\contentsline {subsection}{\numberline {7.5.5}Localization}{52}{subsection.7.5.5}%
+\contentsline {section}{\numberline {7.6}Navigation}{52}{section.7.6}%
+\contentsline {subsection}{\numberline {7.6.1}MPPI Against RPP}{52}{subsection.7.6.1}%
+\contentsline {subsection}{\numberline {7.6.2}Walks}{52}{subsection.7.6.2}%
+\contentsline {subsection}{\numberline {7.6.3}Glass}{54}{subsection.7.6.3}%
+\contentsline {subsection}{\numberline {7.6.4}Use Case: Between Two Stations}{54}{subsection.7.6.4}%
+\contentsline {subsection}{\numberline {7.6.5}Open Problems}{54}{subsection.7.6.5}%
+\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{56}{chapter.8}%
+\contentsline {section}{\numberline {8.1}The Objectives}{56}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Commanding the Robot}{56}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Sensing}{57}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Mapping and Localization}{57}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Navigation}{58}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Walking on Multiple Floors}{58}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Added but Not Used}{58}{section.8.7}%
+\contentsline {section}{\numberline {8.8}Further Work}{58}{section.8.8}%
+\contentsline {section}{\numberline {8.9}Conclusion}{59}{section.8.9}%
+\contentsline {chapter}{\numberline {A}Datasheet A}{60}{appendix.A}%
+\contentsline {chapter}{Bibliography}{61}{appendix*.67}%

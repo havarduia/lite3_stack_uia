@@ -1,12 +1,12 @@
 # Fdb version 4
-["biber main"] 1796294222.88392 "main.bcf" "main.bbl" "main" 1796301220.24687 0
+["biber main"] 1796294222.88392 "main.bcf" "main.bbl" "main" 1796304408.7102 0
   "bibliography.bib" 1796293857.1555 9424 f9050cc4cac872b85f1622eaad2bae8e ""
-  "main.bcf" 1796301219.50105 111064 4d227768157cd26b78652f3ee2c53af4 "pdflatex"
+  "main.bcf" 1796304408.41892 111064 4d227768157cd26b78652f3ee2c53af4 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796301211.14077 "main.tex" "main.pdf" "main" 1796301220.24822 0
+["pdflatex"] 1796304404.39858 "main.tex" "main.pdf" "main" 1796304408.71069 0
   "/etc/texmf/web2c/texmf.cnf" 1794051496.99468 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/havard/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1095.600pk" 1794139975.2902 28952 31e1030addef744ba82abfe77f072c79 ""
   "/home/havard/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1200.600pk" 1794139974.35182 31928 f81f50b3498af32abec9f43a7125b250 ""
@@ -273,6 +273,9 @@
   "Figures/mppi.eps" 1796288516 119632 e8fcb5c37ea6ffeea20e158f074ecf12 ""
   "Figures/nav-where.eps" 1796288516 288223 076f90f35e63deaa8635718c4af767cd ""
   "Figures/results/frontisomentric.png" 1796288514 1194786 be27a7646b0741e371e576b1acdf4e14 ""
+  "Figures/results/streams-depth.png" 1796302978.67716 18698 3114e5f779173ea0190b3c5985be0aed ""
+  "Figures/results/streams-front.jpg" 1796302978.92621 60960 24a7562ec329ec6ffec7afd2ff11acc0 ""
+  "Figures/results/streams-thermal.jpg" 1796302979.12025 7951 5d2b5b7a8f4372f9ea0a8baeac40e9c3 ""
   "Figures/results/uia-3d.png" 1796296411.79202 517190 83486e11e2139039a644a3de16c37563 ""
   "Figures/results/uia-floor.png" 1796296411.79158 112519 291a445e0bc8f2af809559ae734a42a9 ""
   "Figures/sdk-demo.eps" 1796288516 129677 66d9fd8ebdc8f86931ad4cd0162520ef ""
@@ -287,15 +290,15 @@
   "Figures/system-overview.eps" 1796293915.37979 254998 bbd11798aa485ab7966ed9d7c838ad34 ""
   "Figures/zones.eps" 1796288514 69777 43bbcc9a29b58bcfc819d02d849f99c5 ""
   "appendices/appendix.tex" 1796288514 32 97a33af79499ead33c2e2962e85b0bbe ""
-  "chapters/main.tex" 1796301210.81928 182703 fd73cff276135dea07c0be404e4c1913 ""
-  "main.aux" 1796301219.48205 53456 cddb592a4bb0f4e639b4fc5b5608a848 "pdflatex"
+  "chapters/main.tex" 1796304399.91178 176801 98c6f1cf768e248d36bfea76ef856920 ""
+  "main.aux" 1796304408.40592 52589 df88094d910ab1a217105d63d449355e "pdflatex"
   "main.bbl" 1796294223.88631 35073 821dc67df403621dcbfd30e465765bba "biber main"
-  "main.lof" 1796301219.50305 6670 3b17d20fdf51f6477466e9994acb15ab "pdflatex"
-  "main.lot" 1796301219.50305 3618 3026ff1e4cb42993419b9ebed3ac0800 "pdflatex"
-  "main.out" 1796301219.49805 18406 9a9f79ab3a8a7219f87721a36b791347 "pdflatex"
-  "main.run.xml" 1796301219.50305 2372 6f5589f4b696108d4b969ae8fa130b9b "pdflatex"
+  "main.lof" 1796304408.42092 6670 ecc45d9f3b4d9fef1e4f148d2087c3d2 "pdflatex"
+  "main.lot" 1796304408.42092 3477 67439f142ecb86a61ee1d141a5feea58 "pdflatex"
+  "main.out" 1796304408.41692 17913 df1ae210e195a9e4f5f95ca54822133f "pdflatex"
+  "main.run.xml" 1796304408.42092 2372 6f5589f4b696108d4b969ae8fa130b9b "pdflatex"
   "main.tex" 1796288516 944 66eb09839b34f83f953c2eb06b5c32cd ""
-  "main.toc" 1796301219.50305 11100 f80adde9791aff9e44e2774fd7aef2ff "pdflatex"
+  "main.toc" 1796304408.42092 10827 42e5a7223e78fcd2c10d167a9d8ad882 "pdflatex"
   "mcode.sty" 1796288516 11416 3a99b3131ab9bd3e65289e8867f7262e ""
   "titlepage.tex" 1796288516 2078 ddeaa8dc9278d8fbf3a8682431cdcfbd ""
   "usepackages.tex" 1796293987.41915 3379 c1b212598f360843e14005ac1fde6ab5 ""
