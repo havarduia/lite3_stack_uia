@@ -1,0 +1,51 @@
+\section{The Web Panel}
+\label{sec:panel}
+
+The sections above describe programs that move the robot. This section describes the web panel, the page from
+which a person operates the robot in a browser on a phone or a laptop. It was introduced briefly in
+Subsection~\ref{sec:stopping}. Subsection~\ref{sec:panel-reach} describes how the panel is reached,
+Subsection~\ref{sec:panel-shows} what it shows, and Subsection~\ref{sec:panel-controls} what it controls. How
+the panel stops the robot is part of Chapter~\ref{ch:safety}.
+
+\subsection{Reaching the Panel}
+\label{sec:panel-reach}
+
+The panel is a program on the perception computer, built on the interface of Section~\ref{sec:interface} and on
+the navigation of Section~\ref{sec:navigation}. It serves a single page, which carries everything it needs with
+it, down to its typeface, so that it also works where there is no internet. It can be opened in two ways. The
+first is over a VPN (virtual private network), which links the robot and the operator's laptop or phone over the
+internet with encryption, as if they were on the same local network. The second is the robot's own Wi-Fi
+hotspot, the network the app uses, which works anywhere the robot is, also with no internet. Only one command
+reaches the robot at a time: commands from the page are queued and carried out one after the other, so that two
+buttons pressed at once cannot send the robot conflicting commands.
+
+\subsection{What the Panel Shows}
+\label{sec:panel-shows}
+
+The page is updated twice a second with the robot's state: battery, posture, whether navigation is running,
+whether the camera and the heartbeat are running, both ultrasonic readings, the body's tilt and its pose. The
+distances from the depth camera (Subsection~\ref{sec:depth}) are drawn as a fan seen from above, and the robot
+itself is drawn in 3D from the angles of its twelve joints, so that its posture can be seen from anywhere. The
+front camera and the depth camera's colour picture can be watched as live video. A video stream only runs
+while someone is watching it, since it costs computing time on a computer that has little to spare
+(Subsection~\ref{sec:sensor-data}), and since the pictures show people (Section~\ref{sec:privacy}).
+
+On a loaded floor, the page shows the floor's map with the robot on it, the saved places, the goal and the route
+that Nav2 has planned, as described in Subsection~\ref{sec:nav-use}.
+
+\subsection{What the Panel Controls}
+\label{sec:panel-controls}
+
+The panel offers the calls of the interface as buttons: standing up, lying down and walking a set distance. The
+robot can also be driven by hand with an on-screen joystick that has to be held: the page sends the stick's
+position about ten times a second, and the robot is stopped 0.3~seconds after the last message arrives. Letting
+go, closing the page or losing the network therefore all stop the robot. Driving forward stops at the depth
+camera's stop distance of 0.6~metres. Driving backward stops when the rear ultrasonic sensor reads less than
+0.5~metres. Unlike the interface, the panel uses the rear sensor to stop, since driving backward is otherwise
+blind, and a false reading only stops the drive.
+
+For navigation, a floor is loaded, the robot is told where it stands by pressing the spot on the map, and it is
+sent to a place by pressing a point on the map or the button of a saved place. A goal under way can be ended with
+Cancel, which leaves navigation running. A text typed into the panel is spoken aloud by the robot, in a voice
+made by a speech synthesizer that runs on the Orin without the internet. Finally, an emergency stop button is
+always visible, as described in Section~\ref{sec:estop}.

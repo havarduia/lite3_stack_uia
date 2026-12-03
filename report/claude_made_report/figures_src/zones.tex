@@ -1,0 +1,35 @@
+% Source of Figures/zones.eps. Rebuild: pdflatex zones.tex && pdftops -eps zones.pdf ../Figures/zones.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\definecolor{orin}{HTML}{F6EBD9}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[scale=7, font=\footnotesize]
+  \fill[accent!35] (0.30,-0.2) rectangle (0.42,0.2);
+  \fill[accent!12] (0.42,-0.2) rectangle (0.75,0.2);
+  \draw[thick, fill=white] (-0.3,-0.2) rectangle (0.3,0.2);
+  \node at (-0.12,0.08) {robot (footprint)};
+  \draw (0.30,-0.2) rectangle (0.75,0.2);
+  \draw (0.42,-0.2) -- (0.42,0.2);
+  \node[align=center] at (0.36,0) {stop};
+  \node[align=center] at (0.585,0) {half\\ speed};
+  \draw[-{Stealth}] (0.8,0) -- (0.95,0) node[right] {forward};
+  \draw (0,-0.27) -- (0.75,-0.27);
+  \foreach \x/\t in {0/0, 0.30/0.30, 0.42/0.42, 0.75/0.75\,m} \draw (\x,-0.25) -- (\x,-0.29) node[below] {\t};
+  \fill (0,0.0) circle (0.25pt);
+  \draw[|-|] (-0.36,-0.2) -- node[left] {0.40\,m} (-0.36,0.2);
+\end{tikzpicture}
+\end{document}

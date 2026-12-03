@@ -1,0 +1,58 @@
+% Source of Figures/depth.eps. Rebuild: pdflatex depth.tex && pdftops -eps depth.pdf ../Figures/depth.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, lab/.style={fill=white, inner sep=1pt}]
+  % ---- (a) side view, true scale: 1 m = 2.6 cm; camera 0.40 m up, 20 deg down ----
+  \begin{scope}[scale=2.6]
+    \fill[percep] (0.05,0.08) rectangle (2.3,0.60);
+    \draw[thick] (-0.55,0) -- (2.3,0);
+    \draw[thick, fill=white, rounded corners=1pt] (-0.5,0.27) rectangle (0.0,0.40);
+    \draw[thick] (-0.42,0.27) -- (-0.46,0); \draw[thick] (-0.08,0.27) -- (-0.04,0);
+    \fill (0.0,0.40) circle (0.6pt);
+    \draw[gray] (0.0,0.40) -- ++(9:2.3);
+    \draw[gray] (0.0,0.40) -- (0.35,0);
+    \draw[dashed] (0.0,0.40) -- (1.10,0);
+    \draw[->] (0.45,0.40) arc (0:-20:0.45);
+    \node[anchor=west] at (0.47,0.33) {20$^\circ$};
+    \draw[thick] (1.7,0) -- (1.7,0.85) node[above] {wall};
+    \foreach \y in {0.12,0.24,0.36,0.48} \fill[accent] (1.7,\y) circle (0.7pt);
+    \foreach \x in {0.45,0.7,0.95,1.2,1.45} \fill[gray] (\x,0) circle (0.6pt);
+    \draw[decorate, decoration={brace, amplitude=3pt}] (2.33,0.60) -- (2.33,0.08)
+      node[midway, right=3pt, align=left] {kept:\\ 8--60\,cm\\ above floor};
+    \node[gray, anchor=north] at (0.95,-0.03) {floor points: dropped};
+    
+  \end{scope}
+  % ---- (b) top view: 1 m = 1.7 cm; strip 0.45 m wide ----
+  \begin{scope}[shift={(9.3,0.9)}, scale=1.45]
+    \foreach \a in {-40,-35,...,40} \draw[gray!50] (0,0) -- (\a:2.3);
+    \draw (0,0) -- (45:2.3); \draw (0,0) -- (-45:2.3);
+    \fill[percep, opacity=0.85] (0,-0.225) rectangle (2.3,0.225);
+    \draw[dashed] (0,0.225) -- (2.3,0.225); \draw[dashed] (0,-0.225) -- (2.3,-0.225);
+    \draw[thick, fill=white, rounded corners=1pt] (-0.7,-0.2) rectangle (0.0,0.2);
+    \fill[accent] (1.5,0.05) circle (0.9pt);
+    \fill (1.1,0.85) circle (0.9pt);
+    \node[lab, anchor=west] at (1.17,0.9) {to one side: not ahead};
+    \node[lab, anchor=west, align=left] at (2.35,0) {ahead:\\ \texttt{clearance()}};
+    \draw[->] (0.6,0) arc (0:45:0.6); \node[lab] at (0.78,0.3) {45$^\circ$};
+    \node[anchor=north] at (1.6,-1.7) {left and right halves: \texttt{side\_clear()}};
+    
+  \end{scope}
+  \node[anchor=west] at (-1.43,3.6) {\small\bfseries (a) From the side};
+  \node[anchor=west] at (8.3,3.6) {\small\bfseries (b) From above};
+\end{tikzpicture}
+\end{document}

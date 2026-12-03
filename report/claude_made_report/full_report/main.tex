@@ -1,0 +1,85 @@
+% Alternative Options:
+%	Paper Size: a4paper / a5paper / b5paper / letterpaper / legalpaper / executivepaper
+% Duplex: oneside / twoside
+% Base Font Size: 10pt / 11pt / 12pt
+\documentclass[a4paper, twoside, 11pt]{report}
+
+
+\input{usepackages.tex}
+
+\addbibresource{bibliography.bib}
+
+\begin{document}
+%\rmfamily
+
+
+
+
+\pagestyle{empty} %No headings for the first pages.
+
+
+\input{titlepage}
+  
+\clearpage
+
+\pagenumbering{gobble}
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+The DEEP Robotics Lite3 Pro is a four-legged robot that walks well but, as delivered, can only be controlled by
+hand from the manufacturer's app. This report describes how it was made to walk by itself to a named place on a map
+of a building. No program interface came with the robot, so how to command it was found by trial and error, ending
+with a recording of the app's network traffic that revealed a heartbeat the robot needs in order to obey anything
+but the app. On these findings, a Python interface was built that turns the robot's silent failures into automatic
+fixes or clear errors, and that ends every motion with the robot stopped, also after a crash. A 3D lidar, an NVIDIA
+Jetson Orin Nano computer, a network switch and a thermal camera were mounted on the robot within its footprint.
+With the lidar, FAST-LIO2 and post-processing that removes people and splits the map into storeys, a walk through a
+building gives floor maps for navigation, and a localizer places the robot on a saved map. Navigation uses Nav2 with
+the MPPI controller on the added computer, with the robot's own depth camera and ultrasonic sensors in limited roles
+and a collision monitor as the last check on every command. Tests on the robot confirmed the stop guarantees, and
+showed that losing the heartbeat while walking can make the robot fall. MPPI kept a median speed of 0.47--0.48~m/s
+through doors where the earlier controller crept at 0.16--0.18~m/s, and the robot reached every goal on the recorded
+walks, including walks of more than 100~m across a bridge to another building. The main limitations are that
+navigation works on one floor at a time, that the lidar odometry has no loop closure, and that the transport task
+that motivated the project was not yet tried.
+\clearpage
+
+\clearpage
+
+\tableofcontents
+\pagestyle{plain} %Now display headings: headings / fancy / ...
+
+%List of Figures
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\clearpage
+\textcolor{white}{.}
+\thispagestyle{empty}
+\newpage
+
+%List of Tables
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\clearpage
+\pagenumbering{arabic}
+
+
+
+
+
+
+
+\input{chapters/main.tex}
+
+
+\input{appendices/appendix.tex}
+
+
+\printbibliography[
+heading=bibintoc,
+title={Bibliography}
+]
+
+\end{document}
+

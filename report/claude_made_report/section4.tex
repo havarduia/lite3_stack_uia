@@ -1,0 +1,374 @@
+% Section 4 of the report, standalone so it compiles on its own (same preamble as section3.tex).
+% To move it into the report: everything between \begin{document} and \end{document}.
+% The lidar, FAST-LIO2, mapping and the 3D localizer are explained in another part of the report;
+% here they are only mentioned. Labels from Sections 2 and 3 (sec:interface, sec:stopping, sec:choices,
+% sec:limitations, sec:sensing, sec:depth, sec:ultrasound, sec:tilt-odom, sec:sensor-data) and Results
+% (sec:results) show as ?? here.
+% Figures are EPS files in Figures/ (made from TikZ); on Overleaf, upload them to a folder called Figures
+% next to the main .tex. pdflatex converts them itself.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,array,amssymb,caption,listings,xcolor,url,amsmath}
+\numberwithin{figure}{section}\numberwithin{table}{section}
+\AtBeginDocument{\numberwithin{lstlisting}{section}}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\definecolor{orin}{HTML}{F6EBD9}
+
+
+\lstset{language=Python, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  commentstyle=\color{gray}\itshape, keywordstyle=\bfseries, frame=lines, xleftmargin=1em,
+  showstringspaces=false}
+
+\begin{document}
+\setcounter{section}{3}
+
+\section{Navigation}
+\label{sec:navigation}
+
+This section describes how the robot was made to walk by itself to a place on a map. Subsection~\ref{sec:nav-goal}
+states what navigation had to add to the robot, and Subsection~\ref{sec:nav-where} shows where its parts
+run. Subsection~\ref{sec:nav2} introduces Nav2, the navigation software used, and Subsection~\ref{sec:mppi}
+the controller that steers the robot. Subsections~\ref{sec:nav-sensors} to~\ref{sec:nav-link} describe how
+the robot's sensors are brought into navigation, the last check every command passes, and the link between
+the two computers. Subsection~\ref{sec:floors} covers maps and named places, and
+Subsection~\ref{sec:nav-use} how a program and the web panel use them. Subsection~\ref{sec:nav-choices}
+discusses the main design choices, Subsection~\ref{sec:nav-limitations} the limitations, and
+Subsection~\ref{sec:nav-summary} sums up.
+
+\subsection{What Navigation Adds}
+\label{sec:nav-goal}
+
+Section~\ref{sec:sensing} ended with what the robot's own sensors cannot do: they do not tell the robot
+where it is in a building, and they hardly see beside or behind it. The interface of
+Section~\ref{sec:interface} can walk the robot a given distance and stop in front of a wall, but it cannot
+take it to the other end of a corridor, through a door and round the people in the way.
+
+The goal of navigation was to let a program, or a person using the web panel, name a place on a map of a
+floor and have the robot walk there by itself. On the way it should choose a route, keep to it, walk round
+things that are not on the map, and stop safely when it cannot go on. Two requirements came from the rest of
+the project. Navigation had to be built on the interface without changing it, as stated at the end of
+Section~\ref{sec:interface}. And it had to run on the computer that was added to the robot, an NVIDIA Jetson
+Orin together with the lidar, so that taking the Orin off would leave a robot that works as it came from the
+manufacturer.
+
+\subsection{What Runs Where}
+\label{sec:nav-where}
+
+Figure~\ref{fig:nav-where} shows how navigation is split between the perception computer and the Orin.
+Everything that plans and steers runs on the Orin: Nav2, the processing of the lidar into obstacles, and the
+lidar odometry from FAST-LIO2 together with the localizer that places the robot on the map. The perception
+computer keeps the interface, the web panel, and the robot's own sensors, which are connected to it or to
+the motion computer. A small program on each computer joins the two over the network.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/nav-where.eps}
+\caption{Where navigation runs. The Orin plans and steers; the perception computer keeps the interface and
+the robot's own sensors, and sends the Orin's velocity on to the walking controller. The link program on each
+side joins the two over UDP. FAST-LIO2 and the localizer are shown grey, since they are described elsewhere.}
+\label{fig:nav-where}
+\end{figure}
+
+There were three reasons to run Nav2 on the Orin rather than on the perception computer. First, the
+controller chosen for the robot, described in Subsection~\ref{sec:mppi}, only exists in a newer version of
+Nav2 than the one the perception computer can run: its operating system and ROS~2 version are the
+vendor's, and Nav2 Humble needs both to be newer. Second, the perception computer was already short of
+computing time, as described in Subsection~\ref{sec:sensor-data}. Third, all navigation on the Orin means
+that the robot can be put back to its original state by taking the Orin off.
+
+\subsection{Nav2 in Brief}
+\label{sec:nav2}
+
+Nav2 is the standard navigation software for ROS~2. It is not a single program but a set of servers, each
+with one job, held together by a behaviour tree: a description of the steps of a navigation task and what
+to do when one of them fails. With the tree that comes with Nav2, a goal is handled as follows. The route
+planner finds a route from the robot to the goal on the map, and plans it again once a second. The
+controller then steers the robot along that route, ten times a second. If the controller cannot go on, the
+tree tries recoveries, such as turning on the spot, backing up a little or waiting, and then plans again.
+Only when these fail too is the goal given up.
+
+Both the planner and the controller see the world as a costmap: a grid of five-centimetre cells, each
+holding a cost from free to lethal, where lethal means that the robot's centre cannot be there without it
+touching something. Cells near an obstacle are given a cost that falls off with the distance, called
+inflation, so that routes keep away from walls rather than graze them. Two costmaps are kept. The global
+costmap covers the whole floor and is used for planning the route. It holds the floor's map and what the
+lidar sees. The local costmap is a six by six metre window that moves with the robot and is used for
+steering. It holds what the lidar and the depth camera see right now, and is updated ten times a second.
+
+The lidar's points are not put into the costmaps as they come. They first pass through terrainAnalysis, a
+program from Carnegie Mellon University, which gives each point its height above the ground around it,
+rather than above a flat floor. A ramp is then ground and not a wall, and a step or a box shows up as a
+height. Points between 15~centimetres and 2~metres above the ground are obstacles. terrainAnalysis was set
+up for the robot's size: anything higher than 0.7~metres above the ground is treated as something the robot
+can walk under, since the original setting of 1.5~metres made the tops of door frames into obstacles.
+
+The route planner is Smac~2D, which looks for the cheapest route through the global costmap. It was chosen
+over Nav2's simplest planner because it can be told to count cost as distance: a route through the middle
+of a door is then cheaper than one that grazes its frame. With the simplest planner, routes cut the corners
+of doors, and the controller got stuck at the frame. For the same reason, the inflation in the global
+costmap reaches further, 0.7~metres, than in the local costmap, where it is 0.45~metres; a shorter
+inflation made the planner fail next to the corners of boxes.
+
+\subsection{The MPPI Controller}
+\label{sec:mppi}
+
+The controller decides, ten times a second, which velocity to send to the robot. The one used is MPPI, which
+stands for Model Predictive Path Integral. It works by trying many futures and choosing among them, as
+shown in Figure~\ref{fig:mppi}. In every cycle it draws 2000 random variations of the velocity it sent last,
+each a sequence of velocities for the next three seconds. For each sequence it works out where the robot
+would walk, and scores that path with a set of rules, called critics. Then it blends the sequences
+together, giving the best-scoring ones by far the most weight, and sends the first velocity of the blend.
+The next cycle starts again from there.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/mppi.eps}
+\caption{The idea behind MPPI, drawn with nine sampled paths instead of 2000. Each path is scored by the
+critics; the velocity sent is a weighted blend of all of them, dominated by the cheapest.}
+\label{fig:mppi}
+\end{figure}
+
+The critics are what make the robot behave as wanted. One gives a high cost to paths that touch lethal
+cells in the local costmap, and a rising cost to paths near them. Three keep the robot on the planned route,
+along it and pointed the same way. Two pull it towards the goal and its final heading once it is close, one
+makes it prefer walking forward over backward, and one keeps the velocities within the robot's limits.
+These limits are 0.5~metres per second forward, 0.2 backward and 0.8~radians per second of turning. The
+robot is treated as one that cannot walk sideways, although it can, so that it always walks towards where
+it is going and the depth camera, which only looks ahead, sees the way.
+
+MPPI replaced an earlier controller, Regulated Pure Pursuit (RPP), which follows a point a short distance
+ahead on the route and slows down as the costmap cost around it rises. With the robot's costmaps, RPP was a
+poor fit. It stopped dead whenever a lethal cell came onto its path, and it crept at its lowest speed
+wherever there was some cost, which in narrow places was almost everywhere. MPPI, which only cares whether
+a whole path is clear, kept its speed through the same places and steered round what RPP stopped for. The
+comparison is given in Section~\ref{sec:results}, and how the change was made is described in
+Subsection~\ref{sec:nav-choices}.
+
+MPPI has one failure of its own. When every one of its 2000 paths touches something, which happened at
+some door frames, it has nothing to choose, and fails that cycle. It tries again in the next cycle, and only
+after half a second of failed cycles does it hand the problem to the behaviour tree's recoveries. After a walk on which
+no path turned sharply enough to get round a door frame, the paths were allowed to turn more sharply, and
+2000 were drawn instead of 1000.
+
+\subsection{The Robot's Sensors in Navigation}
+\label{sec:nav-sensors}
+
+The lidar is the main sensor for navigation. It sees all round the robot, but it is mounted on top of the
+body and cannot see the floor just in front of the robot's nose. The depth camera of
+Subsection~\ref{sec:depth} covers that gap, and the front ultrasonic sensor covers glass, which both the
+lidar and the camera see through.
+
+\paragraph{The depth camera.} The perception computer turns ten of the camera's thirty point clouds a
+second into points around the robot's body, using the same mounting angle as in Subsection~\ref{sec:depth},
+and sends them to the Orin. Only points between 0.25 and 3~metres from the lens are sent, since the camera
+cannot measure closer, and a false match on the bars of a railing once put a point 12~centimetres in front
+of the lens, which stopped the robot. On the Orin, only the points in front of the robot's nose are kept,
+since beside and behind it is the lidar's job.
+
+These points go into the local costmap through a layer called the Spatio-Temporal Voxel Layer (STVL). It
+stores them in a three-dimensional grid of ten-centimetre cubes, called voxels, that forget: each voxel
+fades out 2.5 seconds after it was last seen. It also clears voxels that the camera now sees through, and
+those under the robot's feet. The short memory was chosen after a walk on a bridge in afternoon sun. Glare
+on the glossy floor appeared to the camera as an obstacle half a metre ahead. With the 15-second memory
+used at first, the robot stepped onto the spot, where the camera could no longer see it to clear it, and
+stood stuck for about twenty seconds.
+
+The depth camera is kept out of the global costmap, so routes are planned on the map and the lidar only. An
+earlier version had the camera there too, and a mark that only the camera saw closed an open doorway, which
+left the planner with no route.
+
+\paragraph{The ultrasonic sensors.} The sonar beams are too wide for the costmap: a reading drawn as a
+30-degree arc made doorways look narrower than they were. The front sensor is therefore only used by the
+collision monitor, described in Subsection~\ref{sec:collision-monitor}, which can stop or slow the robot but
+not change its route. Its readings are cut off at 0.8~metres, since further out its wide beam turned a chair
+to the side into a wall across the corridor. As described in Subsection~\ref{sec:ultrasound}, a reading at
+the end of the range means that nothing was seen. This has to be passed on as such: at first, the highest
+reading was passed on as an obstacle at that distance, and since each reading reached the collision monitor
+a fraction of a second late, while the robot had walked on, the monitor saw that false obstacle inside its
+slow-down zone. The robot slowed to half speed hundreds of times on a walk across the bridge, with nothing
+in front of it. Readings at the end of the range are now passed on as infinitely far, which the monitor
+ignores (Section~\ref{sec:results}). The rear sensor is not used to steer, but it is still checked to be
+arriving, together with the camera.
+
+\subsection{The Collision Monitor}
+\label{sec:collision-monitor}
+
+Every velocity MPPI computes passes through Nav2's collision monitor before it leaves the Orin. The monitor
+looks only at the raw points from the lidar, the depth camera's voxels and the front sonar, not at the
+costmaps, and it has two zones in front of the robot, shown in Figure~\ref{fig:zones}. If anything is in the
+stop zone, the velocity is replaced by zero. If anything is in the slow-down zone, it is halved.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/zones.eps}
+\caption{The collision monitor's two zones, seen from above, measured from the centre of the robot. They are
+only as wide as the body and only in front of it.}
+\label{fig:zones}
+\end{figure}
+
+The zones are deliberately narrow. Door frames pass five to twenty centimetres beside the robot, and a wider
+zone would stop it in every door. And the zones are only in front: the monitor in this version of Nav2 does
+not look at which way the robot is going, so a zone behind it would stop it from walking away from a wall it
+had backed up to. The monitor's job is not to steer round anything, which is MPPI's, but to catch what MPPI
+missed, such as something that appeared too late for the costmap, or a glass door that only the sonar sees.
+
+\subsection{The Link and Its Safety Rules}
+\label{sec:nav-link}
+
+The two computers are joined by a pair of small programs, both called \texttt{orin\_nav}, which exchange
+short UDP messages. On the perception computer, the link offers the same ROS~2 action that Nav2 itself
+offers, so that a program sends a goal there exactly as it would to a local Nav2, and the link passes the goal
+on. The Orin sends back how the goal stands twice a second, the planned route, its local costmap, and the
+velocity MPPI wants. The perception computer then publishes that velocity to the walking controller, the
+same way the interface does.
+
+Since a robot steered from another computer can be left walking when that computer stops talking, both
+sides follow a set of rules:
+
+\begin{itemize}
+  \item \textbf{Velocity is only passed on while a goal runs.} When the goal ends, is cancelled, or an
+    emergency stop is called, the perception computer sends zero velocity a few times and then nothing, so
+    that the panel's own motions are not overridden.
+  \item \textbf{The velocity is checked again on arrival.} It is held within the same limits that MPPI
+    uses, and sideways velocity is dropped.
+  \item \textbf{Silence means stop.} If no velocity has come from the Orin for 0.3~seconds, three of MPPI's
+    cycles, the perception computer sends zero.
+  \item \textbf{Each side lets go of the other.} The Orin cancels its goal after one second without hearing
+    from the perception computer, and the perception computer ends its goal after two seconds without hearing
+    from the Orin.
+  \item \textbf{No sensors, no commands.} If the depth camera, either sonar or the lidar's terrain data
+    stops for one second, the Orin sends no velocity, and the rule above stops the robot.
+  \item \textbf{A goal with no route is refused at once.} Before the behaviour tree gets a goal, the Orin
+    plans a route to it once. If there is none, it clears the global costmap, since a door seen shut earlier
+    may be open now, and tries again. If there is still no route, the goal is refused with that reason,
+    instead of the tree spending a minute on recoveries that cannot help.
+\end{itemize}
+
+The Orin's Nav2 is started from the perception computer over SSH, and lives as long as that SSH connection.
+Stopping navigation on the perception computer, or the perception computer losing the network, therefore
+stops it on the Orin too. Navigation also refuses to start until the robot is standing and its odometry has
+settled, for the reason given in Subsection~\ref{sec:tilt-odom}: a costmap built across the jump in the
+odometry at stand-up shows a clear way straight into a real wall.
+
+\subsection{Floors and Places}
+\label{sec:floors}
+
+A floor is the map of one level of a building, made from a walk with the lidar. The map is a grid of the
+same kind as a costmap, in which each cell is free, a wall, or never seen. Three changes are made to a map
+before it is used for navigation. First, never-seen cells count as walls, so that routes only lead over floor
+that has actually been mapped as free. Second, the cells within 0.6~metres of the path walked while mapping
+are made free, since the mapping leaves the start of the walk and cluttered rooms partly unseen, and the
+robot has been there. Third, where the walked path crosses a wall, the wall must be a door, open at the time
+or with its door leaf mapped as wall, and a 0.8-metre gap is opened there. One long walk crossed sixteen such
+cells, and had no route past its first door without this step. Nav2 cannot plan a route from one map to
+another, so a walk that goes up or down a ramp is flattened into a single floor.
+
+A place is a named point on a floor, such as ``lab door'', saved as a file next to the floor's map. A place
+can be saved where the robot stands, or at a point picked on the map. A place, or a point given as a goal, is
+refused if it lies in a wall or closer to one than half the robot's width, since the planner could not plan
+a route there.
+
+Starting navigation on a floor takes two steps. Loading the floor starts Nav2 on the Orin with that map. At
+that point the robot is not yet placed on it: there is no route to plan until the localizer has found where
+the robot is. The second step is to tell the robot roughly where it stands, ``I am here'', after which the
+localizer searches around that point. A separate check on the perception computer then decides whether the
+robot is placed, from how recently the localizer has matched the lidar to the map and how well the walls fit.
+A goal is refused while the robot is not placed, and a walk stops if the robot loses its place on the way.
+
+\subsection{Using Navigation}
+\label{sec:nav-use}
+
+Navigation is used through \texttt{StackRobot}, a class built on the interface's \texttt{Lite3}, which adds
+floors, places and goals without changing what it inherits. Listing~\ref{lst:nav} shows a program that walks
+the robot to a place.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:nav,
+  caption={A program that walks the robot to a named place. The calls wait, like the interface's own, and return how the goal ended.}]
+with StackRobot() as bot:
+    bot.stand()
+    bot.load_floor('lab2')                 # Nav2 on the Orin, on this map
+    bot.set_pose(-0.2, 0.0, 0)             # "I am here": waits until placed
+    status = bot.go_to('lab door')         # or go_to_point(x, y)
+    if status != SUCCEEDED:
+        print('did not get there:', bot.lost_why() or status)
+    bot.sit()
+\end{lstlisting}
+
+The calls follow the design of the interface (Subsection~\ref{sec:choices}): they wait until the goal is
+reached or given up, and they refuse with a message when something is missing, such as a floor that is not
+loaded or a robot that is not placed. A goal can be ended from another thread with \texttt{goto\_cancel()}, which
+leaves Nav2 running, or with the emergency stop, which also stops Nav2. Both leave the robot standing still.
+
+The web panel offers the same through a map of the loaded floor. A person places the robot by clicking
+where it stands, and sends it somewhere by clicking a point or a saved place. The panel draws the planned
+route and the local costmap on the map while the robot walks, and the robot says what it is doing: ``On my
+way'' when the goal is sent, ``I'm here'' when it arrives, and ``I couldn't get there'' when the goal fails
+or is refused.
+
+\subsection{Design Choices}
+\label{sec:nav-choices}
+
+\paragraph{Nav2 on the Orin, not on the perception computer.} The first version of navigation ran Nav2 on
+the perception computer, with the RPP controller, using the vendor's version of ROS~2. This had the
+advantage that everything ran in one place, and the disadvantages described in
+Subsection~\ref{sec:nav-where}: the better controller was not available, and the computer was short of
+time. Moving Nav2 to the Orin added the link and its safety rules, and with them a second way for things
+to fail. The rules of Subsection~\ref{sec:nav-link} are the price of that move, and of keeping the robot easy
+to return to its original state.
+
+\paragraph{A step-by-step change of controller.} RPP was not replaced in one step. First, MPPI was run on
+the Orin beside the working navigation, on real walks, computing the velocities it would have sent while
+RPP drove; this is called shadow mode. The logs showed where MPPI would have done better and where it
+failed, which was in doors, before it had ever moved the robot. Next, MPPI drove while the perception
+computer still planned the route, then the depth camera and the sonars were brought over to the Orin, and
+only when the robot had walked the same routes under MPPI was the old navigation deleted. At every step,
+the previous step could be gone back to.
+
+\paragraph{The sensors only where they help.} Each sensor was given only the jobs it does well, rather than
+being put everywhere. The lidar is in both costmaps; the depth camera only in the local costmap, and only in
+front of the robot; the sonar only in the collision monitor. Each of these limits was set after the sensor,
+put somewhere else, had stopped the robot for something that was not there.
+
+\subsection{Limitations}
+\label{sec:nav-limitations}
+
+\begin{itemize}
+  \item \textbf{The terrain memory close to the robot cannot forget.} terrainAnalysis forgets lidar points
+    after two seconds, except within 1.5~metres of the robot, where it keeps them. Once, a person standing
+    behind the robot as it turned left a patch that stayed for as long as the robot was near it, after the
+    person had gone, and boxed the robot in. A shorter distance removed the patch, but made the robot walk into
+    things. Until this is solved, nobody should stand within 1.5~metres of the robot when a walk starts.
+  \item \textbf{One floor at a time.} Nav2 cannot plan from one map to another, so the robot cannot be sent
+    to a place on another floor, and a ramp has to be flattened into a single map.
+  \item \textbf{Only mapped floor is walked on.} Since never-seen cells count as walls, a place that was not
+    covered by the mapping walk cannot be reached, even if it is open.
+  \item \textbf{Doors are tight.} Door frames pass close to the robot, and MPPI can still fail at a frame and
+    fall back on the behaviour tree's recoveries, which turn or back the robot up before it tries again.
+  \item \textbf{False obstacles still stop the robot for a moment.} Glare and false stereo matches can still
+    put an obstacle in front of the robot. With the short memory, this costs a few seconds rather than a
+    stuck robot.
+  \item \textbf{Navigation needs the Orin and a placed robot.} Without the Orin, its lidar and a placed
+    robot, there is no navigation: the robot is left with the interface's own walks and turns.
+\end{itemize}
+
+\subsection{Summary}
+\label{sec:nav-summary}
+
+Navigation lets a program or a person send the robot to a named place on a floor map. It runs on the Orin,
+so that the robot can be returned to its original state, and is joined to the perception computer by a
+link that stops the robot whenever either side goes quiet. Nav2 plans the route on the floor map with the
+lidar, and the MPPI controller steers along it by trying thousands of possible paths ten times a second and
+blending the best, which kept the robot at speed where the earlier controller crept or stopped. The robot's
+own sensors each have a limited job: the depth camera covers the floor in front of the nose for a few
+seconds at a time, and the front sonar can only stop or slow the robot. Every command passes a collision
+monitor last. The main limitations are the terrain memory near the robot, that only one floor can be used
+at a time, and that only floor seen during mapping is walked on.
+
+\end{document}

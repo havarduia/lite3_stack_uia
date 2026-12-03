@@ -1,0 +1,30 @@
+% Source of Figures/network.eps. Rebuild: pdflatex network.tex && pdftops -eps network.pdf ../Figures/network.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{added}{HTML}{FBEBD9}
+\tikzset{
+  box/.style={draw, rounded corners=3pt, thick, font=\small, align=center, minimum height=11mm, inner sep=5pt, text width=34mm},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 22mm]
+  \node[box, fill=motion] (mc) {Motion computer\\ \footnotesize walking controller};
+  \node[box, fill=percep, right=of mc] (pc) {Perception computer\\ \footnotesize interface, web panel};
+  \node[box, fill=white, below=of mc] (rs) {RealSense D435i\\ \footnotesize depth camera};
+  \node[box, fill=added, below=22mm of pc] (sw) {Ethernet switch\\ \footnotesize TP-Link, 5 ports};
+  \node[box, fill=added, below left=12mm and -8mm of sw] (lidar) {Lidar\\ \footnotesize Livox Mid-360S};
+  \node[box, fill=added, below right=12mm and -8mm of sw] (orin) {Orin\\ \footnotesize mapping, navigation};
+  \draw[wire] (mc) -- node[lbl, below=1mm] {Ethernet} (pc);
+  \draw[wire, dashed] (rs.east) -- node[lbl, below right=-1mm] {USB} (pc.south west);
+  \draw[wire] (pc) -- node[lbl, right] {port 1} (sw);
+  \draw[wire] (sw) -- node[lbl, left] {port 4} (lidar);
+  \draw[wire] (sw) -- node[lbl, right] {port 5} (orin);
+  \begin{scope}[on background layer]
+    \node[draw, dashed, rounded corners=6pt, fit=(mc)(pc)(rs), inner sep=7pt, label={[font=\footnotesize]above:inside the robot, as delivered}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

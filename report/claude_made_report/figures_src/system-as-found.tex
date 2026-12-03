@@ -1,0 +1,51 @@
+% Source of Figures/system-as-found.eps. Rebuild: pdflatex system-as-found.tex && pdftops -eps system-as-found.pdf ../Figures/system-as-found.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  % motion computer
+  \node[prog] (jy) {Walking controller\\ (\texttt{jy\_exe}, closed)};
+  \node[prog, below=6mm of jy] (sdk) {Motion SDK\\ (stand-up demo)};
+  % perception computer
+  \node[prog, right=40mm of jy] (br) {ROS 2 bridge\\ (velocity in, state out)};
+  \node[prog, below=6mm of br] (ros) {ROS 2 programs\\ (later: navigation)};
+  \begin{scope}[on background layer]
+    \node[comp, fill=motion, fit=(jy)(sdk), inner sep=8pt] (mc) {};
+    \node[comp, fill=percep, fit=(br)(ros), inner sep=8pt] (pc) {};
+    \node[draw, dashed, rounded corners=6pt, fit=(mc)(pc), inner sep=14pt] (robot) {};
+  \end{scope}
+  \node[font=\small\bfseries, anchor=south] at (mc.north) {Motion computer};
+  \node[font=\small\bfseries, anchor=south] at (pc.north) {Perception computer};
+  \node[font=\small, anchor=north] at (robot.south) {Inside the robot};
+  % outside the robot
+  \node[dev, above=20mm of mc] (app) {The app\\ (handheld or phone)};
+  \node[dev, above=20mm of pc] (lap) {Laptop};
+
+  % links inside
+  \draw[link] (sdk) -- node[lbl, right] {UDP} (jy);
+  \draw[link] ([yshift=2mm]br.west) -- node[lbl, above] {velocity (UDP)} ([yshift=2mm]jy.east);
+  \draw[link] ([yshift=-2mm]jy.east) -- node[lbl, below] {state (UDP)} ([yshift=-2mm]br.west);
+  \draw[link] (ros) -- (br);
+  % app and laptop
+  \draw[link] (app) -- node[lbl, left] {Wi-Fi hotspot:\\ commands} (app |- robot.north);
+  \coordinate (split) at ($(lap.south)+(0,-8mm)$);
+  \draw[wire, dashed] (lap.south) -- (split);
+  \draw[link, dashed] (split) -- (split |- robot.north);
+  \draw[link, dashed] (split) -| ([xshift=6mm]app.east |- robot.north);
+  \node[lbl, anchor=south west] at ([xshift=1mm]split) {SSH, over the hotspot\\ or an Ethernet cable};
+\end{tikzpicture}
+\end{document}

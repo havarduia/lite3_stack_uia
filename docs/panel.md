@@ -45,9 +45,9 @@ CDN: even its typeface, B612, is embedded) with:
   itself. Not there yet: a new goal while one is under way (Cancel first);
 - a **hold-to-drive** joystick (and WASD) built on `steer()`: the page sends
   the stick ~10×/s and the robot halts 0.3 s after the last message (a
-  "dead-man" switch: released, tab closed, Wi-Fi lost → stop). Forward stops
-  at camera clearance ≤ 0.6 m, backward at rear sonar < 0.5 m. Driving is
-  refused while Nav2 runs;
+  "dead-man" switch: released, tab closed, Wi-Fi lost → stop). The vendor's
+  obstacle avoider (`voa`) does the stopping: camera ahead, rear sonar
+  (0.6 m) behind. Driving is refused while Nav2 runs;
 - Say it: text spoken aloud in his voice (Kokoro on the Orin, offline), with a volume fader;
 - an always-visible **E-STOP** (also the space bar) that bypasses the command
   queue and calls `Lite3.estop()` directly;

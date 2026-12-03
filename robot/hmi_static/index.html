@@ -615,9 +615,9 @@ function renderStatus(s) {
   $('s-yaw').textContent = s.pose ? fmt(s.pose[2], 0) + '°' : '–';
 
   const ds = $('drivestate');
-  ds.textContent = s.blocked ? 'Held back: ' + s.blocked : s.driving ? 'Driving'
+  ds.textContent = s.driving ? 'Driving'
     : s.nav ? 'Nav2 is running. Turn it off to drive by hand.' : 'Hold and drag, or use WASD or the arrow keys.';
-  ds.className = s.blocked ? 'warn' : s.driving ? 'on' : '';
+  ds.className = s.driving ? 'on' : '';
   notice();
   drawScan(s.scan);
   mapStatus(s);

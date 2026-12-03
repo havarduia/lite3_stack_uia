@@ -50,16 +50,16 @@ SENSORS = ['/camera/depth/color/points', '/us_publisher/ultrasound_front',
            '/us_publisher/ultrasound_distance', '/local_costmap/costmap', '/plan', GOAL]
 # `nav`: the floor map view. /plan is the Orin's route and /local_costmap/costmap its local
 # costmap, which perception republishes (robot/orin_nav.py). The Orin's global costmap is not
-# sent: on a big floor it is megabytes.
-NAV = ['/map', '/scan_walls', '/plan',
+# sent: on a big floor it is megabytes. The floor map comes from the Orin (ORIN_TOPICS).
+NAV = ['/scan_walls', '/plan',
        '/us_publisher/ultrasound_front', '/us_publisher/ultrasound_distance', GOAL]
-# ...and from the Orin, whose Nav2 drives: the local costmap MPPI steers on, the footprint,
-# and its tf. Its odom is FAST-LIO2's, not perception's, so its frames are renamed here
+# ...and from the Orin, whose Nav2 drives: the floor map (latched, so sent once per floor
+# loaded), the local costmap MPPI steers on, the footprint, and its tf. Its odom is FAST-LIO2's, not perception's, so its frames are renamed here
 # (ORIN_FRAMES) and hang off map by the Orin's own map -> odom.
 ORIN = os.environ.get('LITE3_ORIN', '-J ysc@lite3-perception lite3@192.168.1.5').split()
 ORIN_REMOTE = ('source /opt/ros/humble/setup.bash && export ROS_DOMAIN_ID=42 && '
                'exec python3 ~/bin/rviz.py --send-only ')
-ORIN_TOPICS = ['/tf', '/local_costmap/costmap', '/local_costmap/published_footprint']
+ORIN_TOPICS = ['/tf', '/map', '/local_costmap/costmap', '/local_costmap/published_footprint']
 ORIN_PREFIX = '/orin'
 ORIN_BASE = 128         # an Orin frame's index is its own plus this: one stream, one recording
 ORIN_FRAMES = {'odom': 'orin/odom', 'base_link': 'orin/base_link'}

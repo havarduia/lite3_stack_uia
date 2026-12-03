@@ -1,0 +1,46 @@
+% Source of Figures/structure.eps. Rebuild: pdflatex structure.tex && pdftops -eps structure.pdf ../Figures/structure.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[dev, minimum width=60mm] (user) {A program: \texttt{bot.stand()}, \texttt{bot.walk(2.0)}};
+  % the class and its parts
+  \node[prog, below=12mm of user, xshift=-36mm] (post) {Posture\\ \footnotesize heartbeat, stand, sit,\\ \footnotesize auto mode, tricks};
+  \node[prog, right=of post] (mot) {Motion\\ \footnotesize walk, turn, steer,\\ \footnotesize halt};
+  \node[prog, right=of mot] (core) {Robot\\ \footnotesize connection, state,\\ \footnotesize stop, close};
+  \node[prog, below=5mm of post] (udp) {Commands\\ \footnotesize the short UDP\\ \footnotesize commands};
+  \node[prog, below=5mm of core] (st) {State\\ \footnotesize what the state\\ \footnotesize numbers mean};
+  \begin{scope}[on background layer]
+    \node[comp, fill=percep, fit=(post)(mot)(core)(udp)(st), inner sep=8pt] (cls) {};
+  \end{scope}
+  \node[font=\small\bfseries, anchor=south west] at (cls.north west) {\texttt{Lite3} (perception computer)};
+  \draw[link] (user) -- (user |- cls.north);
+  % robot side
+  \node[prog, below=24mm of udp] (jy) {Walking controller\\ (\texttt{jy\_exe})};
+  \node[prog, below=24mm of st, minimum width=26mm] (br) {ROS~2 bridge};
+  \begin{scope}[on background layer]
+    \node[comp, fill=motion, fit=(jy), inner sep=6pt] (mc) {};
+  \end{scope}
+  \node[font=\small\bfseries, anchor=north] at (mc.south) {Motion computer};
+  \draw[link] (udp) -- node[lbl, left] {short commands,\\ heartbeat (UDP)} (mc.north -| udp);
+  \coordinate (mid) at ($(mot.south)!0.55!(mot.south |- br.north)$);
+  \draw[link] (mot.south) -- (mid) -| node[lbl, pos=0.25, below] {velocity (ROS~2)} ([xshift=-5mm]br.north);
+  \draw[link] ([xshift=5mm]br.north) -- node[lbl, right] {state, odometry\\ (ROS~2)} ([xshift=5mm]br.north |- st.south);
+  \draw[link] ([yshift=2mm]br.west) -- node[lbl, above] {velocity (UDP)} ([yshift=2mm]br.west -| jy.east);
+  \draw[link] ([yshift=-2mm]br.west -| jy.east) -- node[lbl, below] {state (UDP)} ([yshift=-2mm]br.west);
+\end{tikzpicture}
+\end{document}

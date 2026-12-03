@@ -1,0 +1,35 @@
+% Source of Figures/loop.eps. Rebuild: pdflatex loop.tex && pdftops -eps loop.pdf ../../Advanced_mechatronics_project/Figures/loop.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm, box/.style={prog, minimum width=46mm}]
+  \node[box] (in) {Checks before moving\\ \footnotesize standing, battery, odometry,\\ \footnotesize obstacle avoider up};
+  \node[box, below=of in] (auto) {Leave posture mode,\\ switch on auto mode};
+  \node[box, below=of auto] (safe) {Safety checks\\ \footnotesize app joysticks, cancel, odometry,\\ \footnotesize tilt, time limit,\\ \footnotesize avoider and camera answering};
+  \node[box, below=of safe] (cyc) {One cycle of the call\\ \footnotesize send velocity, wait 50\,ms,\\ \footnotesize goal reached?};
+  \node[box, below=10mm of cyc, fill=percep] (halt) {Stop: zero velocity\\ \footnotesize sent 20 times};
+  \node[box, below=of halt] (out) {Return the report\\ \footnotesize reason, start, end, distance};
+  \draw[link] (in) -- (auto);
+  \draw[link] (auto) -- (safe);
+  \draw[link] (safe) -- node[lbl, right] {all clear} (cyc);
+  \draw[link] (cyc.west) -- ++(-8mm,0) |- node[lbl, pos=0.25, left] {not yet} (safe.west);
+  \draw[link] (cyc) -- node[lbl, right] {goal reached} (halt);
+  \draw[link] (safe.east) -- ++(10mm,0) |- node[lbl, pos=0.4, right] {reason\\ to stop} (halt.east);
+  \draw[link] (halt) -- (out);
+  \draw[link, dashed, accent] ([xshift=34mm,yshift=-6mm]cyc.east) node[lbl, above, text=black] {crash or\\ Ctrl-C} |- ([yshift=-2mm]halt.east);
+\end{tikzpicture}
+\end{document}

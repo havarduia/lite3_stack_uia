@@ -39,12 +39,15 @@ implementation, not in auto mode, not standing, low battery, posture mode,
 unarmed robot, Nav2 outliving your process. `Lite3` encodes all of that once.
 
 **How does it avoid obstacles?**
-Two layers. (1) `walk()`/`turn()` check the depth camera at 4 Hz and stop.
-(2) Nav2 on the Orin, on a floor map, plans around obstacles in a costmap
+Two layers, never on at once. (1) Without Nav2, the SDK's motion calls and the
+panel's joystick rely on the vendor's obstacle avoider (`voa`): it corrects every
+velocity, steering round or stopping for what the depth camera sees ahead, and
+slowing and stopping on the rear sonar backing up. Motion calls start it, and stop
+if its corrected velocities or the camera go quiet. (2) Nav2 on the Orin, on a floor map, plans around obstacles in a costmap
 built from the lidar and the depth camera (3D voxels that fade after 2.5 s), and
 its collision monitor checks every command against the lidar, the camera and the
-front sonar ([navigation.md](navigation.md#what-runs-where)). The vendor's `voa`
-node could correct velocities too (we fixed it so it actually can), but it is off.
+front sonar ([navigation.md](navigation.md#what-runs-where)). `env/start_nav2_map.sh`
+stops `voa` first: while it runs, the bridge drops every velocity but its own, Nav2's too.
 
 **How do you convert the point cloud into obstacles?**
 Transform from the camera's optical frame to the robot body frame, correcting

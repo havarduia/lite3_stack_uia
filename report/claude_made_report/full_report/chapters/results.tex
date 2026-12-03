@@ -1,0 +1,260 @@
+\chapter{Results}
+\label{sec:results}
+
+This chapter gives the measurements and tests that the design sections referred to. All tests were done on the
+robot, in and around a university lab: the lab itself, its corridor, a large hall, and a 100-metre route from the
+lab across the bridge in Figure~\ref{fig:bridge} and up a slope to another building. Section~\ref{sec:res-interface}
+covers the interface, Section~\ref{sec:res-sensing} the robot's own sensors, Section~\ref{sec:res-slam} the mapping
+and localization, and Section~\ref{sec:res-nav} the navigation. Times are given as they were measured, and
+numbers that were read off logs are marked as approximate where the log only allows that.
+
+\section{The Interface}
+\label{sec:res-interface}
+
+\subsection{Stopping}
+
+The stop guarantees of Subsection~\ref{sec:stopping} were first checked against the fake robot of
+Subsection~\ref{sec:testing}, and then tried on the robot. The results are listed in Table~\ref{tab:stop-tests}.
+Every way of ending a walk that was tried left the robot standing still, with the reason it stopped.
+
+\begin{table}[htbp]
+\centering
+\caption{Stop tests on the robot, while walking unless stated otherwise.}
+\label{tab:stop-tests}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+\toprule
+Test & Result \\
+\midrule
+touching an app joystick & stopped, reason ``handheld took over'' \\
+Ctrl-C in the terminal & stopped \\
+program crashed inside the motion loop & zero velocity sent, the error passed on to the program \\
+odometry cut off & stopped, reason ``odometry stopped arriving'' \\
+velocity commands stop arriving & the walking controller stops the robot after about 1.5~s, with about 8~cm of coasting \\
+emergency stop 6~s into a navigation goal & stopped, with no measurable coasting (0.000~m by odometry) \\
+first stand command after power-on & swallowed, sent again, robot stood up every time \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Losing the Heartbeat}
+\label{sec:res-heartbeat}
+
+What the robot does when the heartbeat of Subsection~\ref{sec:heartbeat} stops was tested with the app switched
+off, by stopping the program's heartbeat on purpose. Standing still, the robot stayed standing for about
+3.5~seconds, then lay down slowly, and was lying by about 6.5~seconds after the heartbeat stopped. Its body tilted
+no more than 2 degrees on the way down. On the way down, it reported a state number not seen before, 7, which is
+not in Table~\ref{tab:states}. When the heartbeat was started again, the robot was ready for commands about two
+seconds later.
+
+Walking at 0.2~metres per second, the result was very different. The robot kept following the program's velocity
+commands for about 3.8~seconds after the heartbeat had stopped, including the final stop. About 4.1~seconds after
+the heartbeat stopped, only 0.3~seconds after it had come to a halt, it lay down in the middle of its stride. The
+body pitched 23 degrees and the robot started to fall over, and was caught by hand. This test was not repeated.
+It is the reason why the interface sends its own heartbeat from the start, and why it always stops the robot
+before it lets the heartbeat go (Subsection~\ref{sec:heartbeat}).
+
+\subsection{Commands and Turning}
+
+The robot reacts to a stand or lie-down command within about 25~milliseconds. When the heartbeat starts, it takes
+about two seconds to go from ignoring commands (state 8 in Table~\ref{tab:states}) to accepting them (state 1). When turning on the spot, the robot
+delivered 0.7 times the commanded turning rate, the same by the leg odometry and by the tilt sensor's gyroscope:
+0.4, 0.8, 1.2 and 1.6~radians per second gave 0.28, 0.56, 0.84 and 1.12. It starts to turn about 0.25~seconds after
+the command, and goes on turning for about 0.17~seconds after it is told to stop, which is 3.5 to 4.5~degrees at
+0.4~radians per second. With the early stop of Subsection~\ref{sec:motion}, turns end within about one degree of
+the target.
+
+\section{Sensing}
+\label{sec:res-sensing}
+
+\subsection{Computing Time}
+
+The effect of limiting the bridge to 50 messages a second (Subsection~\ref{sec:sensor-data}) was measured with
+the robot standing and the panel and navigation running on the perception computer, which at that time also ran
+Nav2. The results are given in Table~\ref{tab:cpu}. Before the change, the six cores were almost fully busy, and
+the depth camera's point cloud reached the interface four or five times a second. After it, almost half of the
+computer was free, and the cloud arrived at the camera's full rate.
+
+\begin{table}[htbp]
+\centering
+\caption{The perception computer before and after the bridge was limited to 50 messages a second. Per-program
+figures are in per cent of one core.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Before & After \\
+\midrule
+idle time, whole computer & 3--10\,\% & 44\,\% \\
+load average (programs waiting for a core) & 13--22 & 4.5 \\
+depth point clouds reaching the interface & 4--5 per second & 30 per second \\
+web panel & 88\,\% & 30\,\% \\
+program reading the ultrasonic sensors & 70\,\% & 12\,\% \\
+vendor's odometry program & 63\,\% & 23\,\% \\
+vendor's ROS~2 bridge & 39\,\% & 19\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Switching the depth camera's colour off when nobody watches it (Subsection~\ref{sec:depth}) saved less than
+expected: the camera's driver used 54\,\% of a core with colour and 48\,\% without. The rest is the depth itself.
+
+\subsection{Odometry and Ultrasonic Sensors}
+
+The leg odometry was checked against a tape measure. On a straight walk, it reported 1.712~metres where the tape
+measured 1.960~metres, so it counted about 13\,\% short. The bridge scales it up by 1.15, after which walks agree
+with the tape. When the robot stands up, the odometry jumps by about 1.3~metres in a single step, which is the jump
+that \texttt{pose\_settled()} waits out (Subsection~\ref{sec:tilt-odom}).
+
+The ultrasonic sensors were checked against a tape measure and the depth camera. Their readings were accurate to
+about two centimetres. The lowest reading is 0.28~metres, which means that something is within about
+0.3~metres, and the rear sensor also gives this reading when the robot lies down. No echo reads as about
+4.5~metres, sometimes 4.7. An object about a metre away was seen every time at 27 to 32~degrees to the side of the
+sensor's axis, and only now and then at 34~degrees, so the beam is about 33~degrees wide to each side. These are the
+properties that kept the sensors out of the interface's stops (Subsection~\ref{sec:ultrasound}).
+
+\section{Mapping and Localization}
+\label{sec:res-slam}
+
+\subsection{Odometry Robustness}
+
+Before the IMU threading change (Subsection~\ref{sec:imu_starvation}), all three live mapping runs diverged within
+23--77~s, with single-update position jumps of up to 17.7~m. The diverging runs coincided with a mean scan
+processing time of approximately 50~ms, rising to 106~ms during walking, which exceeded the 50~ms held by the
+original IMU queue. After the IMU and lidar were handled by separate threads and the queue extended to 2~s,
+\missing{N} subsequent runs of up to \missing{T}~min completed without triggering the divergence check, and no IMU
+gaps were reported in the diagnostic log.
+
+The lidar odometry was also compared with the leg odometry on a closed loop. After a 10.4-metre loop that ended
+where it started, FAST-LIO2's estimate ended 0.05~metres from the start, and the leg odometry 0.21~metres.
+
+\subsection{Map Alignment}
+
+The final gravity-based levelling corrected the initial accelerometer-based levelling by less than 1$^\circ$ in
+runs started with the robot standing still. In runs started while the robot walked, the correction reached
+4.7$^\circ$. A stationary start is therefore needed for accurate live levelling, and the correction at the end of
+the walk is needed when this is not met.
+
+\subsection{Removing People}
+
+Tracing the measured beams proved essential. The first approach, based on a 3$^\circ$ grid of directions, marked
+34\,\% of a map as free space, mainly because sloping floors were wrongly treated as seen through. With the final
+method, the trails of people who walked past were removed while walls, floors and ceilings were kept. Objects
+that stay in view for the whole walk, such as a person walking beside the robot, cannot be removed.
+
+\subsection{Floor Maps}
+
+Finding storeys from the robot's path fixed the failures of the height-histogram approach, which took ceilings for
+floors and split the upper storey of a multi-storey run in two. Level floors and ramps collected more than 4~s of
+walking per 0.2~m height bin, including a 1.2$^\circ$ ramp, while staircases collected only 1--2~s, a clear margin
+to the 2~s threshold. In the occupancy grids, allowing gaps of up to 20~cm in a column increased the number of wall
+cells by about 40\,\% and removed the gaps in corridor walls, without making walls thicker.
+
+\subsection{Localization}
+
+On the walks of Section~\ref{sec:res-nav}, the localizer of Section~\ref{sec:localization} placed the robot
+quickly and kept it placed. On a walk from the lab to its corridor and back, 96\,\% of its fixes were accepted. On
+the first long walk across the bridge, 89\,\% of 795 fixes were accepted, and the robot counted as placed 98\,\% of
+the time. On the largest floor, a search took 2.3 to 2.8~seconds, and a single ``I am here'' placed the robot in
+about seven seconds. Repeating ``I am here'' every three seconds, as an early version did, restarted the search each
+time, and the robot was never placed.
+
+\section{Navigation}
+\label{sec:res-nav}
+
+\subsection{MPPI Against RPP}
+\label{sec:res-mppi}
+
+The controllers were compared in the steps described in Subsection~\ref{sec:nav-choices}. In shadow mode, on a
+walk from the lab across the bridge and back with RPP driving, MPPI would have held 0.5~metres per second where RPP
+crept. It failed 26 times on that walk, every time in a doorway, where every one of its paths touched a door frame;
+this led to the sharper turns and the larger number of paths of Subsection~\ref{sec:mppi}. Once MPPI drove, the
+same route through the lab's door and back was compared directly, as shown in Table~\ref{tab:mppi-rpp}. On the
+first drives with Nav2 on the Orin, MPPI went through the door and back in 11.7 and 11.3~seconds, with no failures
+and no recoveries. These drives were made before a fault was found that had left the lidar out of the Orin's local
+costmap, so that MPPI steered on the depth camera and the global costmap alone. The walks in
+Section~\ref{sec:res-walks} were all made after the fault was fixed.
+
+\begin{table}[htbp]
+\centering
+\caption{RPP and MPPI on the same route, from the lab through its door and back.}
+\label{tab:mppi-rpp}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & RPP & MPPI \\
+\midrule
+time out / back & about 15~s / 14~s & 10~s / 9.5~s \\
+speed through the door & 0.16--0.18~m/s & 0.47~m/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Walks}
+\label{sec:res-walks}
+
+Table~\ref{tab:walks} lists the main walks with the final navigation, all on the Orin. Every goal was reached.
+On both walks across the bridge, the panel itself cancelled goals three times, because the operator's laptop lost
+Wi-Fi in a long corridor for more than the ten seconds allowed in Section~\ref{sec:estop}. On walk~1, the way back
+was reached on the third attempt. The robot walked 126~metres for that goal, on a route
+about 100~metres long. On a separate day of tests around the lab and a large hall with many people in the way,
+all seven goals were reached, with new routes planned and some turning on the spot while the robot waited for one.
+
+\begin{table}[htbp]
+\centering
+\caption{Walks with the final navigation. ``Failures'' counts the cycles in which MPPI found no usable path; ``slowdowns''
+counts the times the collision monitor halved the speed.}
+\label{tab:walks}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}lllll@{}}
+\toprule
+Route & Goals & Time & Median speed & Failures & Slowdowns \\
+\midrule
+lab to corridor and back & 2 of 2 & 24 / 22~s & 0.48~m/s & 0 & -- \\
+across the bridge and back, walk 1 & 2 of 2 & 246~s out & -- & 6 & about 265 \\
+across the bridge and back, walk 2 & 2 of 2 & bridge 27~s, slope 18~s & 0.48 / 0.47~m/s & 0 & 442 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{False Obstacles on the Bridge}
+\label{sec:res-bridge}
+
+The bridge gave the most trouble. On a walk in afternoon sun, before the changes of
+Subsection~\ref{sec:nav-sensors}, the robot stalled four times on one crossing. Each stall began when the depth
+camera marked a small patch, two to four cells, about half a metre ahead in the middle of the bridge, where the lidar
+and the front ultrasonic sensor saw nothing. The patch moved ahead with the robot, which points to glare on the
+glossy floor rather than an object. The robot then stepped onto the patch, where the camera could no longer see it,
+and stood for about twenty seconds until the camera's 15-second memory let it go. With the 2.5-second memory and the
+camera used only in front of the nose, such stalls became short.
+
+On walk~1 of Table~\ref{tab:walks}, one stall remained on the way out: 12~seconds for 3~metres. It was traced to a
+single voxel about 12~centimetres in front of the camera's lens, closer than the camera can measure, most likely a
+false match on the railing's bars. After points closer than 0.25~metres to the lens were dropped, walk~2 crossed the
+bridge in 27~seconds at a median speed of 0.48~metres per second, with no stall and no MPPI failures. The false point
+still showed up three times further out, and was gone within half a second each time.
+
+\subsection{The Ultrasonic Sensor and the Slowdowns}
+\label{sec:res-sonar}
+
+The collision monitor halved the robot's speed hundreds of times on each walk across the bridge, as
+Table~\ref{tab:walks} shows, with nothing in front of the robot. Replaying walk~2 with the collision monitor's own
+geometry showed that the lidar and the depth camera never had a point in the slow-down zone, while 814 of the 819
+halved commands came at a moment when the front ultrasonic sensor read its maximum, which means that it saw nothing.
+In total, 19\,\% of the commands while walking were halved. After the maximum reading was passed on as infinitely far
+(Subsection~\ref{sec:nav-sensors}), a free stretch of 27~metres gave two slowdowns, where the earlier rate would have
+given about 35. A full walk across the bridge with this change had not been made at the time of writing.
+
+\subsection{Open Problems}
+\label{sec:res-open}
+
+Two problems were seen but not solved. First, the terrain memory close to the robot
+(Subsection~\ref{sec:nav-limitations}). At the start of one walk, terrainAnalysis held obstacles 0.5 to 0.7~metres
+ahead of the robot where the live lidar saw nothing nearer than 1.2~metres, and MPPI failed 17 times before the robot
+got away. Shortening the distance within which nothing is forgotten from 1.5 to 0.6~metres removed this obstacle
+when the walk was replayed, but on the robot it kept so little of what was near that the robot walked into walls:
+standing at the start, it kept 11 points within 1.2~metres, against about 300 with 1.5~metres. The change was
+reverted.
+
+Second, on walk~1 FAST-LIO2 twice received no lidar scans for about 1.3~seconds while the robot walked, and then a
+burst of them at once. Everything that depended on the lidar arrived up to 1.7~seconds late on the Orin: the
+collision monitor ignored the late data, the link's sensor rule of Subsection~\ref{sec:nav-link} stopped the robot
+once, on the slope, and the robot carried on when the data came back. The Orin's Wi-Fi was suspected, but forcing it
+to scan four times and to change access points about sixteen times while the robot stood still gave no gaps at all. On walk~2, no such
+gap occurred while walking, and the cause was not found.

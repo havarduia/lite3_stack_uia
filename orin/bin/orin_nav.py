@@ -49,6 +49,13 @@ SONARS = (('front', 0.23, 0.0), ('rear', -0.31, math.pi))     # robot/sonar_rang
 CAMERA_XYZ = (0.25489, 0.0, 0.07249)
 CAMERA_PITCH = 0.34907      # rad, nose down
 SENSORS_STALE_S = 1.0       # camera 5 Hz, sonars 20 Hz
+# The front sonar is the only sensor that sees glass (the lidar and camera look through it), and the
+# collision monitor only ever slowed him for it: its 0.28 m floor lands 0.51 m ahead of base_link,
+# past the stop zone, and a late reading is dropped there altogether. So here: a front reading this
+# near (0.3 m from his nose; 0.28 = "something within 0.3 m") stops his forward speed. Turning and
+# backing away still go, for Nav2's recoveries. Walked straight into a glass door before (2026-11-25).
+SONAR_STOP_M = 0.35
+SONAR_FRESH_S = 0.3         # 20 Hz: an older reading does not hold him back, the stale gate above covers silence
 
 GOAL = struct.Struct('<cI3d')       # G, goal number, x y yaw on the map
 CANCEL = struct.Struct('<cI')       # C, goal number
@@ -127,6 +134,13 @@ def thin(xy):
     return (kept + xy[-1:] if len(xy) > 1 else kept)[:MAX_POINTS]
 
 
+def sonar_gate(vx, front, front_at, now):
+    """Forward speed allowed with the front sonar reading `front` (m) that arrived at `front_at`."""
+    if vx > 0.0 and front <= SONAR_STOP_M and now - front_at <= SONAR_FRESH_S:
+        return 0.0
+    return vx
+
+
 def costmap_packet(base, up, m):
     """The local costmap (an OccupancyGrid in odom) and base_link of the moment -> a datagram."""
     i = m.info
@@ -189,7 +203,7 @@ def main():
     planner = ActionClient(node, ComputePathToPose, 'compute_path_to_pose')
     clear = node.create_client(ClearEntireCostmap, '/global_costmap/clear_entirely_global_costmap')
     s = {'prev': None, 'stamp': None, 'map_odom': None, 'heard': -1e9, 'depth_at': -1e9, 'terrain_at': -1e9, 'ahead': None,
-         'sonar_at': [-1e9, -1e9], 'blind': None,
+         'sonar_at': [-1e9, -1e9], 'front': math.inf, 'glass': False, 'blind': None,
          # the goal: its number, where, the handle once taken, its status, why refused, when to plan again
          'seq': None, 'pose': None, 'handle': None, 'status': 0, 'why': 0, 'again': None}
     by_stamp = collections.deque(maxlen=POSES_KEPT)     # (FAST-LIO2 stamp, x, y, yaw): for the fixes
@@ -336,7 +350,14 @@ def main():
             else:
                 log.info('camera, sonars and /terrain_h coming')
         if not blind:
-            tell(CMD.pack(b'V', c.linear.x, c.linear.y, c.angular.z))
+            vx = sonar_gate(c.linear.x, s['front'], s['sonar_at'][0], now)
+            if (vx != c.linear.x) != s['glass']:
+                s['glass'] = vx != c.linear.x
+                if s['glass']:
+                    log.warn('front sonar %.2f m: no forward speed (glass?)' % s['front'])
+                else:
+                    log.info('front sonar clear')
+            tell(CMD.pack(b'V', vx, c.linear.y, c.angular.z))
 
     def watch():
         if time.monotonic() - s['heard'] > PERCEPTION_STALE_S and s['status'] == GoalStatus.STATUS_EXECUTING:
@@ -382,6 +403,8 @@ def main():
         r.min_range, r.max_range, r.range = lo, hi, rng if rng < hi else math.inf
         sonar_pubs[i].publish(r)
         s['sonar_at'][i] = time.monotonic()
+        if i == 0:
+            s['front'] = rng
 
     inbox = collections.deque(maxlen=200)       # datagrams for the ROS thread
 
@@ -465,6 +488,10 @@ def check():
     assert np.allclose(around((1.0, 2.0, math.pi / 2), np.array([[1.0, 3.0, 0.3]])), [[1.0, 0.0]])
     # a new goal: planned -> go; no route -> clear and ask again; still none -> refused
     assert [next_step(True, False), next_step(False, False), next_step(False, True)] == ['go', 'clear', 'refuse']
+    # the front sonar at its 0.28 floor stops forward speed; turning/backing, far or old readings do not
+    assert sonar_gate(0.5, 0.28, 10.0, 10.1) == 0.0 and sonar_gate(0.5, 0.35, 10.0, 10.1) == 0.0
+    assert sonar_gate(-0.1, 0.28, 10.0, 10.1) == -0.1 and sonar_gate(0.0, 0.28, 10.0, 10.1) == 0.0
+    assert sonar_gate(0.5, 0.40, 10.0, 10.1) == 0.5 and sonar_gate(0.5, 0.28, 10.0, 11.0) == 0.5
     # the local costmap as perception reads it back
     from types import SimpleNamespace as NS
     pos = NS(x=-2.0, y=-1.0)

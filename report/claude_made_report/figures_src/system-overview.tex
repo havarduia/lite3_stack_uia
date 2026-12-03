@@ -1,0 +1,61 @@
+% Source of Figures/system-overview.eps. Rebuild: pdflatex system-overview.tex && pdftops -eps system-overview.pdf ../../Advanced_mechatronics_project/Figures/system-overview.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{stock}{HTML}{DCE8F5}
+\definecolor{added}{HTML}{FBEBD9}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, font=\small, align=left, inner sep=5pt, text width=40mm, anchor=north},
+  sens/.style={draw, rounded corners=2pt, font=\footnotesize, align=center, inner sep=3pt, text width=40mm, minimum height=9mm},
+  user/.style={draw, dashed, rounded corners=2pt, font=\footnotesize, align=center, inner sep=3pt, text width=36mm, minimum height=8mm},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+}
+\newcommand{\cname}[2]{\textbf{#1}\\[-1pt]{\scriptsize #2}\\[2pt]}
+\begin{document}
+\begin{tikzpicture}
+  % computers
+  \node[comp, fill=stock] (mc) at (0,0) {\cname{Motion computer}{RK3588, as delivered}
+    \footnotesize walking controller\\ state stream, 160\,Hz\\ front video (RTSP)\\ speaker};
+  \node[comp, fill=stock] (pc) at (7.0,0) {\cname{Perception computer}{Xavier NX, as delivered}
+    \footnotesize ROS~2 bridge (changed)\\ interface \texttt{lite3}\\ web panel\\ link to the Orin\\ depth-camera driver};
+  \node[comp, fill=added] (orin) at (14.4,0) {\cname{Orin}{Orin Nano Super, added}
+    \footnotesize FAST-LIO2 odometry\\ mapping and map web page\\ localizer\\ terrainAnalysis\\ Nav2: Smac, MPPI, STVL,\\ \quad collision monitor\\ speech synthesis\\ thermal camera node};
+  \node[draw, thick, rounded corners=2pt, fill=added, font=\footnotesize, align=center, inner sep=3pt] (sw)
+    at ($(pc.north east)!0.5!(orin.north west) + (0,-1.6)$) {Ethernet\\switch};
+
+  % sensors
+  \node[sens, fill=stock, above=14mm of mc] (ms) {IMU, leg joints (odometry),\\ two ultrasonic sensors,\\ front camera, battery};
+  \node[sens, fill=stock, above=14mm of pc] (rs) {RealSense D435i\\ depth camera (USB)};
+  \node[sens, fill=added, above=14mm of orin, xshift=-11mm, text width=24mm] (lidar) {Mid-360S lidar\\ with IMU};
+  \node[sens, fill=added, above=14mm of orin, xshift=15mm, text width=22mm] (th) {Lepton 3.0\\ thermal (USB)};
+
+  \draw[flow] (ms) -- (mc);
+  \draw[flow] (rs) -- node[lbl, right] {point cloud\\30\,Hz} (pc);
+  \draw[flow] (lidar.south) -- node[lbl] {points 10\,Hz\\ IMU 200\,Hz} ++(0,-14mm);
+  \draw[flow] (th.south) -- node[lbl] {9\,fps} ++(0,-14mm);
+
+  % motion <-> perception
+  \draw[flow] ([yshift=-8mm]mc.north east) -- node[lbl, above] {state, 50\,Hz\\ video} ([yshift=-8mm]pc.north west);
+  \draw[flow] ([yshift=-20mm]pc.north west) -- node[lbl, below] {heartbeat 2\,Hz,\\ posture, mode,\\ velocity 10--20\,Hz} ([yshift=-20mm]mc.north east);
+
+  % perception <-> Orin, through the switch
+  \draw[thick] (pc.east |- sw) -- (sw.west);
+  \draw[thick] (sw.east) -- (orin.west |- sw);
+  \node[lbl, above=1mm of sw, xshift=0mm] {UDP link};
+  \node[lbl, below=1mm of sw, text width=28mm] {to the Orin: goals,\\ camera points 10\,Hz,\\ sonars 20\,Hz\\[2pt] back: velocity 10\,Hz,\\ route, costmap,\\ FAST-LIO2 pose};
+
+  % people
+  \node[user, below=12mm of mc.south] (app) {app on the handheld\\ (robot's Wi-Fi)};
+  \node[user, below=12mm of pc.south] (web) {browser\\ (robot's Wi-Fi or VPN)};
+  \draw[flow, dashed] (app) -- (mc);
+  \draw[flow, dashed] (web) -- (pc);
+  \draw[flow, dashed] (web.east) -| node[lbl, pos=0.25, below] {map web page} (orin.south);
+
+  % legend
+  \node[draw, fill=stock, minimum width=4mm, minimum height=3mm, below right=4mm and 0mm of web.south east, xshift=18mm] (l1) {};
+  \node[right=1mm of l1, font=\footnotesize] (t1) {came with the robot};
+  \node[draw, fill=added, minimum width=4mm, minimum height=3mm, right=4mm of t1] (l2) {};
+  \node[right=1mm of l2, font=\footnotesize] {added in this project};
+\end{tikzpicture}
+\end{document}

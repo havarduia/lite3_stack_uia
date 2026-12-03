@@ -1,0 +1,43 @@
+% Source of Figures/sdk-demo.eps. Rebuild: pdflatex sdk-demo.tex && pdftops -eps sdk-demo.pdf ../Figures/sdk-demo.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[x=0.62cm, y=1cm]
+  % phases (seconds from the start of the demo)
+  \fill[motion] (0,0.3) rectangle (7,1.1);
+  \fill[percep!70!motion] (7,0.3) rectangle (8,1.1);
+  \fill[percep] (8,0.3) rectangle (9.5,1.1);
+  \fill[percep!40] (9.5,0.3) rectangle (17,1.1);
+  \draw (0,0.3) rectangle (17,1.1);
+  \foreach \x in {7,8,9.5} \draw (\x,0.3) -- (\x,1.1);
+  \node[font=\footnotesize, align=center] at (3.5,0.7) {take control,\\ joints to zero};
+  \node[font=\footnotesize] at (13.25,0.7) {hold the standing pose};
+  \draw (7.5,1.1) -- (7.5,1.55) node[above, font=\footnotesize] {legs in};
+  \draw (8.75,1.1) -- (8.75,2.15) node[above, font=\footnotesize] {stand up};
+  % command packets
+  \draw[accent, line width=1.6pt] (0,1.1) -- (0,1.9) node[above, font=\footnotesize, align=center, text=black] {command:\\ take control};
+  \draw[accent, line width=1.6pt] (17,1.1) -- (17,1.9) node[above, font=\footnotesize, align=center, text=black] {command:\\ hand control back};
+  % time axis
+  \draw[->, thick] (0,0) -- (18.2,0) node[right, font=\small] {$t$ [s]};
+  \foreach \t in {0,5,10,15} \draw (\t,0.1) -- (\t,-0.1) node[below, font=\footnotesize] {\t};
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}] (7,-0.55) -- (17,-0.55)
+     node[midway, below=6pt, font=\footnotesize] {joint commands, one message every millisecond};
+  % afterwards
+  \node[draw, rounded corners=2pt, fill=outside, font=\footnotesize, align=left, anchor=west] at (19.9,0.9)
+     {Afterwards:\\ still standing,\\ walks on the app's\\ joysticks, ignores\\ the ROS~2 bridge};
+\end{tikzpicture}
+\end{document}

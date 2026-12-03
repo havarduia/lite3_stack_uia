@@ -1,0 +1,32 @@
+% Source of Figures/mppi.eps. Rebuild: pdflatex mppi.tex && pdftops -eps mppi.pdf ../Figures/mppi.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\definecolor{orin}{HTML}{F6EBD9}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize]
+  \fill[accent!25] (3.2,0.55) rectangle (3.9,1.6);
+  \node[anchor=south] at (3.55,1.6) {obstacle};
+  \draw[thick, dashed, gray] (0,0) .. controls (2,0) and (3,-0.3) .. (5.2,-0.2) node[below, black] {route};
+  \foreach \a/\c in {-14/gray!40, -10/gray!40, -6/gray!40, -2/gray!40, 2/gray!40, 6/accent!60, 10/accent!60, 14/accent!60, 18/accent!60}
+    \draw[\c] (0,0) .. controls (1.5,0) and (2.5,0) .. (\a:4.3);
+  \foreach \a in {-6,-2} \draw[thick, black!70] (0,0) .. controls (1.5,0) and (2.5,0) .. (\a:4.3);
+  \draw[thick, fill=white, rounded corners=1pt] (-0.6,-0.2) rectangle (0.0,0.2);
+  \node[anchor=west, text width=52mm] at (6.6,0.9) {\textcolor{accent}{through the obstacle}: very high cost};
+  \node[anchor=west, text width=52mm] at (6.6,0.2) {\textcolor{gray}{off the route}: some cost};
+  \node[anchor=west, text width=52mm] at (6.6,-0.5) {\textbf{close to the route, clear}: low cost, most weight in the blend};
+\end{tikzpicture}
+\end{document}

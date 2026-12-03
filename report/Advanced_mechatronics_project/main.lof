@@ -1,0 +1,37 @@
+\babel@toc {USenglish}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces The lite3 PRO used as a baseline from DEEP robotics \blx@tocontentsinit {0}\cite {deeprobotics_lite3}}}{4}{figure.caption.5}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Isometric views of the two parts of the lidar mount.}}{7}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Isometric view, each part coloured.}}{8}{figure.caption.10}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Isometric view of the Jetson Orin Nano mount.}}{8}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Rear isometric view of the network switch mount.}}{9}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces The Lite3 Pro with the lidar cage, Orin mount and network switch mount.}}{9}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces All sensors field of view}}{10}{figure.caption.14}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces The Lite3 Pro before and after. The lidar and the thermal camera sit in the lidar mount at the front, the Orin in its open frame behind them, and the switch at the rear.}}{10}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces The robot's computers and sensors, and the data that flows between them. Blue parts came with the robot, orange parts were added in this project. The rates are those used in operation. Dashed: people operating the robot.}}{11}{figure.caption.17}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces The Lite3 robot and its control app. The supplied handheld is an Android device with joysticks running the same app as a phone.}}{13}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces The robot as found. The motion computer runs the vendor's closed walking controller and the vendor's motion SDK: the perception computer runs the vendor's ROS~2 bridge. The app and a laptop reach the robot over its Wi-Fi hotspot or a cable. Solid arrows: commands and state, dashed: remote access.}}{13}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces What the vendor's stand-up demo sends. One short command hands the joints to the SDK, joint commands then raise the legs and hold them, and a second short command hands control back to the walking controller. Durations are approximate, from the demo's code.}}{14}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces A recording of the network traffic on the motion computer while the app was used: auto mode switched on, then stand pressed twice. Each press is a single message, between presses the app repeats a heartbeat every half second. The robot answers the app with a few status messages per second, and streams its full state to the perception computer.}}{16}{figure.caption.21}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces The parts of the interface and the two ways its commands reach the robot. Short commands (posture, mode, heartbeat) go straight to the walking controller over UDP, velocity and state go through the vendor's ROS~2 bridge, as in Listing~\ref {lst:recipe}.}}{18}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces The one motion loop behind \texttt {walk}, \texttt {strafe}, \texttt {turn} and \texttt {steer}. The loop runs every 50\,ms. However it ends, also by a crash, the robot is sent zero velocity before the call returns or the error passes on.}}{21}{figure.caption.28}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Mapping pipeline on the Jetson Orin Nano.}}{29}{figure.caption.35}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces High level overview of the SLAM pipeline}}{30}{figure.caption.36}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces How FAST-LIO2 fuses the lidar and its IMU. The IMU's prediction runs continuously; steps 3 to 8 repeat for every lidar scan, ten times a second.}}{31}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces The iterated update in a corridor. The IMU's prediction (orange) is uncertain in every direction; the lidar's match to the walls (blue) pins the robot sideways but hardly along the corridor. The update (green) combines the two.}}{31}{figure.caption.38}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Removing a person's trail. Beams that passed through a voxel after it was hit (grey) mark it as a ghost; voxels the beams stop at (red) are kept.}}{33}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Storeys found from the path walked on a multi-storey run. Left: the floor height under the robot over time. Right: the time spent walking level in each 0.2~m of height; storeys are split where less than 2~s is spent over at least 0.4~m of height.}}{34}{figure.caption.42}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Which columns of points become walls in the floor map. A column must reach at least 1~m in height, with gaps of up to 20~cm allowed, so walls, a sparsely scanned wall and a cabinet are kept, while tables, chairs and the floor and ceiling alone are not.}}{35}{figure.caption.43}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Where navigation runs. The Orin plans and steers; the perception computer keeps the interface and the robot's own sensors, and sends the Orin's velocity on to the walking controller. The link program on each side joins the two over UDP. FAST-LIO2 and the localizer are shown grey, since they are described elsewhere.}}{38}{figure.caption.44}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces The idea behind MPPI, drawn with nine sampled paths instead of 2000. Each path is scored by the critics; the velocity sent is a weighted blend of all of them, dominated by the cheapest.}}{39}{figure.caption.45}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces The collision monitor's two zones, seen from above, measured from the centre of the robot. They are only as wide as the body and only in front of it.}}{41}{figure.caption.48}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces What each sensor delivers, recorded at the same moment with the robot standing in the lab.}}{50}{figure.caption.56}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces The UiA floor map: \textcolor {red}{[size]} by \textcolor {red}{[size]} metres, from a walk of \textcolor {red}{[length]} metres.}}{53}{figure.caption.62}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

@@ -1,0 +1,171 @@
+\chapter{Safety}
+\label{ch:safety}
+
+A 12.7~kg robot that walks by itself among people must stop when it should, keep away from people and
+obstacles, and not damage itself. The measures for this were described where they belong in
+Chapter~\ref{ch:software}. This chapter gathers them, so that the safety of the whole system can be judged in
+one place. Section~\ref{sec:estop} describes the ways of stopping the robot, Section~\ref{sec:people} how people
+are avoided, Section~\ref{sec:collision} how the layers of collision checking fit together, and
+Section~\ref{sec:robot-safety} what protects the robot itself, including what happens when it is picked up.
+Section~\ref{sec:privacy} covers the cameras' pictures of people, and Section~\ref{sec:safety-summary} sums up.
+
+\section{Emergency Stop}
+\label{sec:estop}
+
+The robot can be stopped in several independent ways, listed in Table~\ref{tab:stops} from the one closest to
+the robot to the one furthest away. No single one of them is relied on.
+
+\begin{table}[htbp]
+\centering
+\caption{The ways the robot is stopped, what triggers each, and what it depends on.}
+\label{tab:stops}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+Stop & Triggered by & Depends on \\
+\midrule
+power switch & a person at the robot & nothing \\
+walking controller's own stop & no velocity command for about 1.5~s & nothing added in this project \\
+the app's joysticks & touching a stick & the app being connected \\
+Ctrl-C & a person at the terminal & the program running \\
+panel E-STOP & the button, or the space bar & the page and the network \\
+panel dead-man & no joystick message for 0.3~s, or no page for 10~s during a goal & the panel program \\
+link silence rules & no message between the two computers & the link programs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two need nothing from this project. The power switch cuts everything. The walking controller stops
+the robot by itself when velocity commands stop arriving, after about 1.5~seconds and with about eight
+centimetres of coasting (Chapter~\ref{sec:results}), so a program that is killed outright still leaves the robot
+standing still. The app's joysticks and Ctrl-C were described in Subsection~\ref{sec:stopping}.
+
+The panel's E-STOP button is always visible, and the space bar does the same. It does not wait in the queue of
+commands described in Subsection~\ref{sec:panel-reach}, but stops at once. When navigation is driving, stopping
+the panel's own commands is not enough: Nav2 sends velocity from its own program, and zero velocity from the
+panel would only take turns with it. The emergency stop therefore first cancels the goal, then stops the robot,
+then shuts Nav2 down, and only then lets the heartbeat go, so that the robot lies down from standing still. With
+an emergency stop sent six seconds into a navigation goal, the robot coasted no measurable distance
+(Chapter~\ref{sec:results}).
+
+The panel also stops the robot when its operator disappears. The hand-driving joystick stops the robot
+0.3~seconds after the last message, as described in Subsection~\ref{sec:panel-controls}. A navigation goal is
+cancelled ten seconds after the last page has gone away, and turned into an emergency stop if Nav2 has not let
+go two seconds later. The ten seconds are a compromise: a laptop carried along a long corridor can lose Wi-Fi
+for a few seconds between access points, and during that time Nav2 and the collision monitor still stop the
+robot for obstacles. The link between the two computers has its own rules for silence, described in
+Subsection~\ref{sec:nav-link}.
+
+All of these except the first two are software. A button in a browser is not a hardware stop, so the person
+running the robot keeps the app at hand, where touching a stick stops the robot whatever the program does.
+
+\section{People Avoidance}
+\label{sec:people}
+
+The robot does not look for people. A person detector that used the front camera was tried earlier in the
+project and removed, both because the camera's pictures of people should be processed as little as possible
+(Section~\ref{sec:privacy}) and because nothing in the navigation needed to know that an obstacle was a person.
+People are therefore avoided as obstacles, by the same means as everything else.
+
+During navigation, the lidar sees all round the robot. A person shows up in terrainAnalysis as something higher
+than 15~centimetres above the ground (Subsection~\ref{sec:nav2}), and so in both costmaps. MPPI steers round
+them, the planner plans a new route if they block the old one, and the collision monitor stops the robot if
+someone steps into the stop zone in front of it (Subsection~\ref{sec:collision-monitor}). The depth camera covers
+the floor right in front of the robot's nose, where the lidar cannot see, which matters for a person who steps
+in close. On a day of tests around the lab and a large hall, with many people in the way, the robot planned new
+routes, sometimes turning on the spot while it waited for one, and reached all seven of its goals
+(Chapter~\ref{sec:results}).
+Navigation also says aloud what it is doing, so that people nearby can tell that the robot is about to move:
+``On my way'' when it sets off, as described in Subsection~\ref{sec:nav-use}.
+
+Three things limit this. First, the zones of the collision monitor are only as wide as the body and only in
+front of it, since wider zones stopped the robot in every door. A person beside or behind the robot is left to
+the costmaps, and a person who walks into the robot from the side is not stopped by it. Second, the speed is
+held to 0.5~metres per second, which leaves time for both the robot and the person to react. Third,
+terrainAnalysis does not forget what it has seen within 1.5~metres of the robot, as described in
+Subsection~\ref{sec:nav-limitations}. A person who stands close to the robot when a walk starts can leave an
+obstacle behind that is no longer there, and box the robot in. Until this is solved, nobody should stand within
+1.5~metres of the robot when it starts a walk.
+
+People are also removed from the maps themselves. The people who walked past during a mapping walk would
+otherwise be saved as walls, and are removed as described in Section~\ref{sec:ghosts}.
+
+\section{Collision Monitoring}
+\label{sec:collision}
+
+Collisions are checked at several levels, each described in Sections~\ref{sec:sensing} and~\ref{sec:navigation}. Table~\ref{tab:collision-layers} shows how they fit together.
+The idea is the same throughout: each layer catches what the one before it can miss, and the last check before
+a command leaves for the robot looks at the sensors' raw data, not at a map built from them.
+
+\begin{table}[htbp]
+\centering
+\caption{The layers of collision checking, which sensors each uses, and what it does.}
+\label{tab:collision-layers}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.41\linewidth}@{}}
+\toprule
+Layer & Sensors & What it does \\
+\midrule
+interface walks and turns (Subsection~\ref{sec:depth}) & depth camera & stops a walk 0.6~m before an obstacle ahead, and a turn towards something close \\
+route planner (Subsection~\ref{sec:nav2}) & floor map, lidar & plans routes that keep away from walls and obstacles \\
+MPPI (Subsection~\ref{sec:mppi}) & lidar, depth camera & steers round obstacles on the way \\
+collision monitor (Subsection~\ref{sec:collision-monitor}) & lidar, depth camera, front ultrasonic sensor & stops or halves every command when something is right in front \\
+link rules (Subsection~\ref{sec:nav-link}) & that all of the above are arriving & sends nothing when a sensor or the other computer goes quiet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last layer matters as much as the others. A check that receives no data sees no obstacle, so each layer
+treats missing data as a reason to stop rather than as a clear way: the interface stops a walk when the depth
+camera's data is more than a second old (Subsection~\ref{sec:depth}), and the Orin sends no velocity when the
+depth camera, an ultrasonic sensor or the lidar's terrain data has stopped for a second
+(Subsection~\ref{sec:nav-link}).
+
+\section{Robot Safety Measures}
+\label{sec:robot-safety}
+
+The robot can harm itself by falling. Four measures guard against this. Every motion of the interface stops if
+the body tilts more than 30 degrees (Subsection~\ref{sec:motion}). The robot is always stopped before its
+heartbeat is let go, since a robot that loses its heartbeat while walking lies down mid-stride and can tip over;
+this was found in a test, described in Chapter~\ref{sec:results}, that nearly made the robot fall and was not
+repeated. The interface refuses to stand the robot below 20\,\% battery, and the two built-in tricks that could
+damage the robot, the long jump and the recovery from a fall, were never run. Finally, the mounts of
+Section~\ref{sec:mounts} protect the added hardware if the robot falls over: the lidar sits in a cage, and the
+Orin in an open frame.
+
+\subsection{Robot Pickup}
+\label{sec:pickup}
+
+The Lite3 is made to be picked up while it stands. It notices that it has been lifted and pulls its legs in. Picking it up is therefore a safe way to move it, but it affects the software
+in three ways. First, the leg odometry does not count the distance it is carried: on one occasion the robot was
+carried back about 27~metres, which FAST-LIO2 followed while the leg odometry reported no motion. Second, the leg
+odometry jumps when the robot stands up again after being set down (Subsection~\ref{sec:tilt-odom}), so a
+program that builds a picture of its surroundings must call \texttt{pose\_settled()} before it uses the
+odometry, and navigation refuses to start until the odometry has settled. Third, a navigation goal stops when the
+robot loses its place on the map (Subsection~\ref{sec:floors}); in an early test, carrying the robot in the
+middle of a route did exactly that. A mapping walk should also be stopped before the robot is lifted: one long
+walk that included carrying the robot down a staircase ended with its map flagged as diverged
+(Section~\ref{sec:fastlio_impl}).
+
+\section{Privacy}
+\label{sec:privacy}
+
+The robot carries cameras through places where people are, so its pictures of people are personal data under
+the GDPR, the European data protection regulation. The system was therefore built to collect as little as
+possible. The live video is only sent to panel pages, only while a page shows it, and is not stored. Camera
+pictures are recorded only when a measured test run asks for them, and are deleted an hour after the run stops.
+Nothing is sent to any outside service: an earlier voice assistant that sent camera pictures to a service
+abroad was removed, together with the person detector. The camera's own video server has no password, so it was
+made to answer only the robot's two other computers, and the panel can only be reached over the VPN and the
+robot's own Wi-Fi (Subsection~\ref{sec:panel-reach}). The legal basis for the processing had not yet been agreed
+with the university's data protection officer at the time of writing.
+
+\section{Summary}
+\label{sec:safety-summary}
+
+The robot can be stopped in seven independent ways, two of which do not depend on anything built in this
+project, and an emergency stop during navigation also shuts down Nav2, so that nothing else keeps driving.
+People are avoided as obstacles: the lidar sees them all round, MPPI steers round them, and the collision
+monitor stops the robot for anyone right in front of it. Every layer of collision checking treats missing data as
+a reason to stop. The robot is protected against falls by a tilt check, by always stopping before the heartbeat is
+let go, and by never running the tricks that could make it fall. The main gaps are that every stop except the
+power switch depends on software, that people beside the robot are not
+covered by the collision monitor, and that the terrain memory close to the robot can keep a person who has left.

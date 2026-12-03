@@ -1,0 +1,22 @@
+% Source of Figures/slam-pipeline.eps. Rebuild: pdflatex slam-pipeline.tex && pdftops -eps slam-pipeline.pdf ../Figures/slam-pipeline.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+    node distance=7mm and 8mm,
+    box/.style={draw, rounded corners, align=center, text width=31mm,
+                minimum height=11mm, font=\small}]
+    \node[box] (lidar) {Livox Mid-360S\\lidar + IMU};
+    \node[box, right=of lidar] (drv) {Lidar driver\\10~Hz points, 200~Hz IMU};
+    \node[box, right=of drv] (lio) {FAST-LIO2\\pose, matched scan, gravity};
+    \node[box, below=of lio] (wrap) {Mapping program\\live map, scan log};
+    \node[box, left=of wrap] (web) {Mapping page\\5~Hz update};
+    \node[box, below=of wrap] (post) {Post-processing\\people removed, floor maps, 3D view};
+    \draw[-{Stealth}] (lidar) -- (drv);
+    \draw[-{Stealth}] (drv) -- (lio);
+    \draw[-{Stealth}] (lio) -- (wrap);
+    \draw[-{Stealth}] (wrap) -- (web);
+    \draw[-{Stealth}] (wrap) -- (post);
+\end{tikzpicture}
+\end{document}

@@ -14,7 +14,7 @@ standing, and nothing checks posture before a trick:
 """
 
 from lite3 import udp
-from lite3.depth import camera, service
+from lite3.depth import camera, voa  # noqa: F401  (voa: the SDK's walks rely on it; env/start_nav2_map.sh stops it)
 from lite3.udp import ACTIONS, MOTION_ADDR, MOTION_IP, send  # noqa: F401
 
 AP_IP = '192.168.2.1'                # the motion computer on its own wifi (wifi_mode.sh)
@@ -34,12 +34,6 @@ AP_RTC_PORT = 8190                   # the motion computer forwards it to udp_re
 # AI_SERVICES = 0x21012109    # value 0x40 start, 0x00 stop
 # AI_QUERY = 0x2101210D       # reply: same code, value 0x11 up / 0x10 down
 # CAMERA_ON, CAMERA_OFF = 0x40, 0x00
-
-def voa(on=None):
-    """voa_ros2. Its drop-in (env/voa_ros2-override.conf) binds it to the
-    camera: starting voa starts the camera, stopping the camera stops voa."""
-    return service('voa_ros2.service', on)
-
 
 def lookup(name):
     """A code constant in lite3.udp (any case), an ACTIONS name, or a number."""

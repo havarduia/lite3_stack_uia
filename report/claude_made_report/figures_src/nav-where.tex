@@ -1,0 +1,53 @@
+% Source of Figures/nav-where.eps. Rebuild: pdflatex nav-where.tex && pdftops -eps nav-where.pdf ../Figures/nav-where.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc,fit,decorations.pathreplacing,backgrounds}
+\usepackage{amssymb,xcolor,amsmath}
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+\definecolor{orin}{HTML}{F6EBD9}
+\tikzset{
+  comp/.style={draw, rounded corners=3pt, thick, inner sep=6pt, align=center},
+  prog/.style={draw, rounded corners=2pt, fill=white, font=\small, align=center, minimum height=8mm, inner sep=4pt},
+  dev/.style={draw, rounded corners=3pt, fill=outside, font=\small, align=center, minimum height=9mm, inner sep=5pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick},
+  wire/.style={thick},
+  lbl/.style={font=\footnotesize, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  % Orin column first; the perception column is lined up with it
+  \node[prog, minimum width=40mm] (bt) at (7.4,0) {Behaviour tree\\ \footnotesize retries, recoveries};
+  \node[prog, below=of bt, minimum width=40mm] (plan) {Route planner\\ \footnotesize Smac 2D, on the floor map};
+  \node[prog, below=of plan, minimum width=40mm] (ctrl) {Controller\\ \footnotesize MPPI, 10 times a second};
+  \node[prog, below=of ctrl, minimum width=40mm] (cm) {Collision monitor\\ \footnotesize the last word};
+  \node[prog, below=of cm, minimum width=40mm] (olink) {Link (\texttt{orin\_nav})};
+  \node[prog, right=6mm of plan, minimum width=26mm, fill=outside] (lio) {FAST-LIO2,\\ localizer};
+  \node[prog, right=6mm of ctrl, minimum width=26mm] (cost) {Costmaps\\ \footnotesize lidar (terrain),\\ \footnotesize depth camera};
+  \begin{scope}[on background layer]
+    \node[comp, fill=orin, fit=(bt)(plan)(ctrl)(cm)(lio)(cost)(olink), inner sep=7pt, inner ysep=14pt] (oc) {};
+  \end{scope}
+  \node[font=\small\bfseries, anchor=south] at (oc.north) {Orin (Nav2 Humble)};
+  % perception computer
+  \node[prog, minimum width=36mm] (prog) at (0,0) {Program or web panel\\ \footnotesize \texttt{go\_to('lab door')}};
+  \node[prog, below=of prog, minimum width=36mm] (iface) {Interface\\ \footnotesize state, heartbeat, stop};
+  \node[prog, minimum width=36mm] (plink) at (prog |- olink) {Link (\texttt{orin\_nav})};
+  \node[prog, minimum width=36mm] (sens) at ($(iface)!0.5!(plink)$) {Depth camera,\\ sonar relay};
+  \begin{scope}[on background layer]
+    \node[comp, fill=percep, fit=(prog)(iface)(plink)(sens), inner sep=7pt, inner xsep=12pt, inner ysep=14pt] (pc) {};
+  \end{scope}
+  \node[font=\small\bfseries, anchor=south] at (pc.north) {Perception computer};
+  \node[dev, below=16mm of plink, minimum width=36mm, fill=motion] (mc) {Motion computer\\ \footnotesize walking controller};
+  % arrows
+  \draw[link] (prog) -- (iface);
+  \draw[link] (prog.west) -- ++(-3mm,0) |- node[lbl, pos=0.25, right] {goal} (plink.west);
+  \draw[link] (sens) -- (plink);
+  \draw[link] (bt) -- (plan); \draw[link] (plan) -- (ctrl); \draw[link] (ctrl) -- (cm); \draw[link] (cm) -- (olink);
+  \draw[link] (lio) -- (cost); \draw[link] (cost) -- (ctrl);
+  \draw[link] ([yshift=1.5mm]plink.east) -- node[lbl, above] {goal, cancel,\\ camera, sonars} ([yshift=1.5mm]olink.west);
+  \draw[link] ([yshift=-1.5mm]olink.west) -- node[lbl, below] {status, route,\\ costmap, velocity} ([yshift=-1.5mm]plink.east);
+  \draw[link] (plink) -- node[lbl, right, pos=0.7] {velocity (ROS~2)} (mc);
+\end{tikzpicture}
+\end{document}

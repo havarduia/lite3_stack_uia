@@ -48,10 +48,11 @@ the laptop end republishes them unchanged. `robot_state_publisher` on the
 laptop turns `/joint_states` plus `urdf/lite3.urdf` into the leg frames.
 
 **The floor map view (`nav`).** Opens `env/lite3_nav.rviz` instead: fixed
-frame `map`, seen from above and following him, with the floor map, the
-walls scan, Nav2's route (`/plan`), the sonars and the panel's goal, and from
-the **Orin**, whose Nav2 drives: the local costmap MPPI steers on (lidar
-terrain plus the camera grid) and his footprint. It needs Nav2 up with a
+frame `map`, seen from above and following him, with the walls scan, Nav2's
+route (`/plan`), the sonars and the panel's goal, and from the **Orin**, whose
+Nav2 drives: the floor map (`/orin/map`, latched, so it comes once per floor
+loaded; a big floor is a few MB and takes a few seconds), the local costmap
+MPPI steers on (lidar terrain plus the camera grid) and his footprint. It needs Nav2 up with a
 floor loaded; without the `map` frame rviz shows nothing but a frame
 warning.
 

@@ -217,7 +217,7 @@ def main():
     check_turned_grid()
     check_stack()
     # every way out of a motion call leaves him stopped, and says why
-    r, halted, _ = run(lambda b: b.walk(0.5, stop_distance=None))
+    r, halted, _ = run(lambda b: b.walk(0.5))
     assert r['reason'] == 'target reached' and 0.5 <= r['moved'] < 0.55 and halted, r
     r, halted, _ = run(lambda b: b.turn_deg(270, guard=False))   # past 180: counted, not wrapped
     assert r['reason'] == 'target reached' and 260 < r['turned_deg'] < 275 and halted, r
@@ -247,7 +247,7 @@ def main():
     assert isinstance(r, ZeroDivisionError) and halted, r
     r, halted, _ = run(lambda b: b.steer(lambda: (0.2, 0.0)), at=(2.0, lambda w: setattr(w, 'stick_time', w.t)))
     assert r['reason'].startswith('handheld took over') and halted, r
-    r, _, sent = run(lambda b: b.walk(0.5, stop_distance=None), state={'basic': 1, 'battery': 80})
+    r, _, sent = run(lambda b: b.walk(0.5), state={'basic': 1, 'battery': 80})
     assert isinstance(r, Lite3Error) and not sent, r           # lying: refused, nothing sent
     r, _, sent = run(lambda b: b.steer(lambda: (float('nan'), float('nan')), limit=1.0))
     assert set(sent) == {(0.0, 0.0, 0.0)}, sent[0]               # a NaN is a stop, not full speed
@@ -256,23 +256,25 @@ def main():
         assert isinstance(r, Lite3Error) and not sent, r       # refused, not a ZeroDivisionError
 
     # the odometry relay dies mid-walk: he stops, he does not walk on blind
-    r, halted, _ = run(lambda b: b.walk(5.0, speed=0.5, stop_distance=None),
+    r, halted, _ = run(lambda b: b.walk(5.0, speed=0.5),
                        at=(1.0, lambda w: setattr(w, 'odom_stopped', w.t)))
     assert r['reason'].startswith('odometry stopped') and halted and r['moved'] < 1.5, r
-    r, _, sent = run(lambda b: b.walk(1.0, stop_distance=None), odom_stopped=-10.0)
+    r, _, sent = run(lambda b: b.walk(1.0), odom_stopped=-10.0)
     assert isinstance(r, Lite3Error) and not sent, r           # and does not set off without it
 
-    # a depth guard reads the cloud at 4 Hz however often the loop asks, and still stops him
-    reads = []
-    r, halted, _ = run(lambda b: setattr(b, 'clearance', lambda: reads.append(b._node.t) or 3.0 - b._node.odom[0])
-                       or b.walk(5.0, speed=0.5, stop_distance=0.6))
-    assert r['reason'].startswith('obstacle at') and 2.2 < r['moved'] < 2.6 and halted, r
-    assert all(b - a >= 0.25 - 1e-9 for a, b in zip(reads[1:], reads[2:])), reads    # reads[0] is the pre-flight
-    # a camera that stopped sending: its last picture is not "clear", he does not set off on it
-    r, _, sent = run(lambda b: b.walk(1.0), cloud=object(), cloud_time=-5.0)
+    # Nav2 up: the obstacle avoider is off (env/start_nav2_map.sh), so a motion call does not need it
+    r, halted, _ = run(lambda b: b.walk(0.5), cloud_stopped=-5.0, voa_stopped=-5.0)
+    assert r['reason'] == 'target reached' and halted, r
+    # Nav2 down: it relies on the avoider, and a camera that stopped sending stops him before he sets off
+
+    class NoNav(Bot):
+        nav_running = False
+    r, _, sent = run(lambda b: b.walk(1.0), NoNav, cloud_stopped=-5.0)
     assert isinstance(r, Lite3Error) and 'point cloud' in str(r) and not sent, r
+    r, halted, _ = run(lambda b: b.walk(5.0), NoNav, at=(1.0, lambda w: setattr(w, 'voa_stopped', w.t)))
+    assert r['reason'].startswith('the obstacle avoider') and halted, r
     # Cancel (and so E-STOP) from another thread ends any motion, not only a Nav2 goal
-    r, halted, _ = run(lambda b: b.walk(5.0, stop_distance=None), at=(1.0, lambda w: w.bot.goto_cancel()))
+    r, halted, _ = run(lambda b: b.walk(5.0), at=(1.0, lambda w: w.bot.goto_cancel()))
     assert r['reason'].startswith('cancelled') and halted and r['moved'] < 0.5, r
 
     # upright(): armed BEFORE waiting for ready, and sat down on the way out even after a crash

@@ -1,0 +1,2737 @@
+\chapter*{Abstract}
+
+% I cannot see the results - so cannot write the abstract... but based on continuous discussion i have added the following - check and correct it if its not ok.
+
+% DONE (from the supervisor's draft): every claim checked against the code and the logged walks; KPIs added; use case and glass wait for the robot run (red placeholders).
+
+This work develops and integrates an autonomous quadruped robot for industrial transport, built on the DEEP Robotics Lite3 Pro. Firstly, the robot was assembled and extended with a Livox Mid-360S 3D lidar, a FLIR Lepton 3.0 thermal camera and an NVIDIA Jetson Orin Nano Super computer, joined to the robot's own two computers through an added Ethernet switch, and the robot's built-in Intel RealSense depth camera, ultrasonic sensors and inertial sensor were brought into use. This gave a data and computing pipeline in which the robot's computers keep the walking and the robot's own sensors, and the added computer does the mapping and navigation. Secondly, since the robot came without a programming interface, the way to command it was found by recording the network traffic of the manufacturer's app, and a Python interface was built on these findings. It stands, walks and turns the robot from a program, and stops it safely on every failure that was found, including a program crash. Thirdly, lidar--inertial sensor fusion with FAST-LIO2 was adapted to the legged robot and used to map buildings. Post-processing removes the people who walked past during mapping and produces one occupancy map per storey, and a localizer places the robot on a saved map. Fourthly, autonomous navigation with Nav2 and the Model Predictive Path Integral (MPPI) controller runs on the added computer. The depth camera and the ultrasonic sensors cover what the lidar cannot see, and a collision monitor checks every command. The system was tested in the buildings of the University of Agder (UiA). The robot reached every goal on the recorded walks, including a route of more than 100~m across a bridge to another building. MPPI held 0.47~m/s through a door where the earlier controller crept at 0.16--0.18~m/s, and the floor-map processing increased the number of detected wall cells by about 40\,\%. The front ultrasonic sensor stops the robot in front of glass, which the lidar and the depth camera see through: \missing{glass test result}. As a use case, the robot walked between two places on the map that stand for a disassembly station and a sorting station: \missing{station runs: goals reached, time, arrival error}. Carrying and handing over the components were left for further work. All navigation runs on the added computer, so the robot can be returned to its delivered state by taking that computer off.
+
+% DONE: KPIs from the Results chapter (100 m bridge route, 0.47 vs 0.16-0.18 m/s, 40 % wall cells); ultrasound/glass sentence added, its number waits for the glass test on the robot.
+
+
+\chapter{Introduction}
+
+\section{Background}
+%aj commented the following
+% This project addresses the need for robotic quadrupeds that can move through industrial
+% environments and carry out industrial tasks. Legged robots can traverse stairs, uneven
+% floors, cables and thresholds where wheeled robots get stuck, which makes them well
+% suited to facilities built for people.
+
+% The main goal is for the robot to transport components from a disassembly station to a
+% sorting station, autonomously. The robot must know where it is in the facility, plan a
+% route between the stations, avoid people and obstacles, and arrive accurately enough for
+% the components to be handed over.
+
+% The platform is the DEEP Robotics Lite3 Pro. It walks reliably but cannot map a facility
+% or navigate on its own. This project therefore extends it with a 3D lidar and a more
+% powerful onboard computer, develop the mapping, localization and navigation software
+% the task depends on.
+
+%aj i cannot see the disassembly sorting in result section. in fact result section is empty. Make sure you write what is in the result.
+% DONE: Results chapter written; the station runs go in Section res-usecase after the robot session.
+
+%HIghlight the contributions as -
+% The contribution made through this work is as follows
+% '''
+% - Assemble Lite3 pro
+% - Equip with sensors - Lidar, thermal camera, Intel Realsense camera
+% - Data and computing pipeline 
+% - Sensor Fusion
+% - Autonomous Navigation
+% - Use case - Autonomous disassembly sorting
+% '''
+
+%aj- i have wirttent the following. check it 
+% DONE: checked, true to the project; one grammar fix.
+The increasing demand for automation in industrial environments has created opportunities for mobile robotic systems capable of performing inspection, transportation, monitoring, and material-handling tasks with limited human intervention. Autonomous mobile robots can improve operational efficiency, reduce the need for repetitive manual tasks, and provide access to environments that may be hazardous or difficult for human operators. Conventional wheeled mobile robots are widely used for indoor transportation and logistics. However, their mobility can be restricted by uneven surfaces, and other obstacles. Quadruped robots offer an alternative locomotion platform because their articulated legs allow them to traverse a wider range of terrain conditions. This makes them particularly relevant to industrial facilities designed primarily for human access, where stairs, ramps, narrow passages, and irregular floor surfaces may be present. Despite their locomotion capabilities, quadruped robots are not necessarily equipped with the perception and navigation capabilities required for autonomous operation. A robot must be able to perceive, and understand its surrounding environment, estimate its position, construct a representation of the environment, identify obstacles, and continuously plan and execute suitable movements towards a target location. These capabilities require the integration of sensing, simultaneous localization and mapping (SLAM), localization, path planning, and motion control.
+
+This work develops an autonomous navigation framework for the DEEP Robotics Lite3 Pro quadruped robot. The intended industrial application is the autonomous transportation of components from a disassembly station to a sorting station. To accomplish this task, the robot must be capable of navigating between predefined locations, avoiding obstacles and people, and reaching its destination with sufficient positional accuracy for component handover.
+
+\section{Contributions}
+\label{sec:contributions}
+% DONE (%aj highlight the contributions): list below, each pointing to where it is described.
+The contributions made through this work are as follows:
+\begin{itemize}
+  \item \textbf{Assembly of the Lite3 Pro} and bring-up of the new robot (Chapter~\ref{ch:hardware}).
+  \item \textbf{Sensors added and brought into use:} a 3D lidar and a thermal camera were added, and the robot's
+    own Intel RealSense depth camera, ultrasonic sensors and inertial sensor were made available to programs
+    (Chapter~\ref{ch:hardware} and Section~\ref{sec:sensing}).
+  \item \textbf{Data and computing pipeline:} an added onboard computer, joined to the robot's two computers over a
+    network switch, and a program interface that commands the robot without the manufacturer's app
+    (Sections~\ref{sec:commanding} to~\ref{sec:sensing}).
+  \item \textbf{Sensor fusion:} lidar--inertial odometry and mapping with FAST-LIO2, adapted to a walking robot, and
+    obstacle maps that combine the lidar, the depth camera and the ultrasonic sensors
+    (Chapters~\ref{sec:slam} and~\ref{sec:navigation}).
+  \item \textbf{Autonomous navigation} to named places on a floor map, with Nav2 and the MPPI controller on the added
+    computer (Chapter~\ref{sec:navigation}).
+  \item \textbf{Use case:} autonomous walks between two places that stand for a disassembly station and a sorting
+    station (Section~\ref{sec:res-usecase}).
+\end{itemize}
+
+\section{Objective}
+\label{sec:objectives}
+The overall aim is to develop and implement a hardware and software framework that enables autonomous indoor navigation using the DEEP Robotics Lite3 Pro quadruped robot.
+
+The objectives of this work are:
+ \begin {enumerate}
+
+ \item Lite3 bring-up: Assemble the new Lite3 Pro and bring it into operation.
+ 
+\item Hardware integration: Extend the existing robot with a three-dimensional LiDAR sensor and onboard computing resources capable of supporting SLAM and navigation algorithms.
+
+\item Robot control and communication: Develop a ROS 2-compatible interface that allows external software to control the robot's posture and walking velocity through the manufacturer's existing locomotion controller.
+
+\item Sensor integration: Acquire and process data from the LiDAR, IMU, depth camera, ultrasonic sensors and thermal camera for environmental perception and obstacle detection.
+
+\item LiDAR–inertial SLAM: Adapt and deploy FAST-LIO2 for real-time odometry and three-dimensional mapping using the Livox Mid-360S sensor.
+
+%\item Point-cloud processing: Develop post-processing methods for dynamic-object removal, map alignment, and floor-specific map generation.
+
+\item Autonomous navigation: Integrate  Nav2 to provide global path planning, local motion control, obstacle avoidance, and navigation towards predefined destinations.
+
+\item Safety and reliability: Make the robot stop in several independent ways, avoid people and obstacles with collision checking in layers, stop whenever a sensor or the link between the computers goes quiet, and protect the robot itself from falls (Chapter~\ref{ch:safety}).
+%aj not sure about this - you have a chapter related to safety. Tune to it.
+% DONE: reworded to match the four parts of the Safety chapter.
+
+\item Real world use case: Walk the robot autonomously between two places on a floor map that stand for a disassembly station and a sorting station, as the first step towards transporting components between them.
+%aj mention about real world use case
+% DONE.
+
+\end{enumerate}
+
+\section{Report Outline}
+\label{sec:outline}
+Chapter~\ref{ch:hardware} describes the robot and the hardware that was added to it. Chapter~\ref{ch:software}
+describes the software that runs on the robot's own computers: how the robot was found to be commanded, the
+program interface built on those findings, the robot's own sensors and the web panel used to operate it.
+Chapter~\ref{sec:slam} describes the mapping and localization with the lidar, and Chapter~\ref{sec:navigation}
+the navigation. Chapter~\ref{ch:safety} gathers what keeps people and the robot safe, Chapter~\ref{sec:results}
+gives the measurements and tests, and Chapter~\ref{ch:discussion} discusses them and concludes.
+
+\chapter{Hardware}
+\label{ch:hardware}
+%aj  Explain pictorally what the sensors was already included on LITE3, what you have done - Explain by showing - before and after. Show the streaming of images, videos from cameras, lidadr, thermal camera, ultrasound ....
+% DONE: Section sec:before-after (photos before/after, block diagram coloured by delivered/added, sensor table). The streams themselves are in the Results chapter, Section res-streams (screenshots from the robot session).
+
+This chapter describes the robot the project started from, the hardware that was added to it and how the added
+parts were mounted. Section~\ref{sec:before-after} then sums up the robot before and after, and shows how all the
+parts are connected.
+
+\section{Robotic quadruped baseline}
+The robotic quadruped used in this project is the Lite3 Pro from DEEP Robotics. The robot comes from a lineup of four different robots, the Basic, Venture, Pro and LIDAR \cite{deeprobotics_lite3}. It is a good baseline because it already includes several sensors and useful software features,
+and because it is simpler and has a smaller footprint than the alternatives.
+Table~\ref{tab:lite3pro_general} lists its general specifications, and
+Table~\ref{tab:lite3pro_sensors} gives an overview of its onboard sensors. The
+information in the tables comes from \cite{deeprobotics2026lite3promanual,
+rapidonline2026lite3datasheet, robotsasia2026lite3pro, roboticscenter2026lite3pro}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/hardware/lite3pro.png}
+    \caption{The lite3 PRO used as a baseline from DEEP robotics \cite{deeprobotics_lite3}}
+    \label{fig:lite3pro}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{General specifications of the DEEP Robotics Lite3 Pro.}
+  \label{tab:lite3pro_general}
+  \begin{tabular}{|p{0.38\textwidth}|p{0.52\textwidth}|}
+    \hline
+    \textbf{Parameter} & \textbf{Value} \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Mechanical}} \\
+    \hline
+    Dimensions, standing (L $\times$ W $\times$ H) & 610 $\times$ 370 $\times$ 450 mm \\
+    Dimensions, sitting (L $\times$ W $\times$ H)  & 680 $\times$ 370 $\times$ 160 mm \\
+    Weight (incl.\ battery)                        & 12.7 kg \\
+    Degrees of freedom                             & 12 (3 per leg) \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Performance}} \\
+    \hline
+    Max speed                    & 2.5 m/s \\
+    Walking payload (continuous) & 4 kg \\
+    Max slope                    & 40$^\circ$ \\
+    Max step height              & 12--18 cm (gait dependent: 15 cm stairs) \\
+    Range                        & 3.4 km \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Power}} \\
+    \hline
+    Battery                & Swappable Li-ion, 28.8 V, 4.4 Ah \\
+    Runtime                & 1.5--2 h \\
+    Charging time          & 40--60 min \\
+    External power outputs & 24 V, 12 V, 5 V \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Computing and software}} \\
+    \hline
+    Motion host     & Rockchip RK3588 \\
+    Perception host & NVIDIA Jetson Xavier NX \\
+    Software        & Ubuntu 20.04, ROS1/ROS2, motion-control SDK, perception examples \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Interfaces and communication}} \\
+    \hline
+    Physical interfaces & Ethernet, USB 3.0, USB Type-C, HDMI \\
+    Wireless            & Wi-Fi (2.4 GHz and 5 GHz) \\
+    Control             & Handheld remote controller (DEEP Robotics app) and emergency stop controller \\
+    \hline
+    \multicolumn{2}{|l|}{\textit{Environment}} \\
+    \hline
+    Operating temperature & 0 to 40 $^\circ$C \\
+    IP rating             & Not specified \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Onboard sensors of the DEEP Robotics Lite3 Pro.}
+  \label{tab:lite3pro_sensors}
+  \begin{tabular}{|p{0.2\textwidth}|c|p{0.2\textwidth}|p{0.4\textwidth}|}
+    \hline
+    \textbf{Sensor} & \textbf{Qty} & \textbf{Model / spec} & \textbf{Placement and use} \\
+    \hline
+    Depth camera          & 1 & Intel RealSense D435i & Front of body. RGB-D perception, visual following, forward obstacle avoidance \\
+    \hline
+    Wide-angle camera     & 1 & --                    & Front of body. video stream to the controller/app \\
+    \hline
+    Ultrasonic radar      & 2 & --                    & One front, one rear. Obstacle stop in the vendor's software \\
+    \hline
+    IMU (attitude sensor) & 1 & -- & In body. orientation estimate for locomotion control \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Hardware added to the robot}
+To enable reliable autonomous navigation, the robot was fitted with a more powerful
+onboard computer, an NVIDIA Jetson Orin Nano Super, called the Orin in the rest of this report, an Ethernet switch, a 3D lidar and a thermal camera. The lidar makes
+lidar-based SLAM possible, which gives more accurate mapping and more reliable
+navigation than the robot's own sensors. The switch connects the new computer and the
+lidar to the robot's internal network, and the thermal camera adds heat imaging for
+inspection tasks. Table~\ref{tab:added_hardware} lists the specifications of the added
+hardware.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hardware added to the Lite3 Pro.}
+  \label{tab:added_hardware}
+  \begin{tabular}{|p{0.25\textwidth}|p{0.5\textwidth}|p{0.14\textwidth}|}
+    \hline
+    \textbf{Parameter} & \textbf{Value} & \textbf{Source} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Livox Mid-360S (3D lidar)}} \\
+    \hline
+    Laser                         & 905 nm, Class 1 eye-safe (IEC 60825-1:2014) & \cite{livox2026mid360s} \\
+    Field of view                 & 360$^\circ$ horizontal, $-7^\circ$ to $52^\circ$ vertical & \cite{livox2026mid360s} \\
+    Detection range               & 40 m at 10\% reflectivity: 0.1 m blind zone & \cite{livox2026mid360s} \\
+    Range precision (1$\sigma$)   & $\leq$ 2 cm at 10 m, $\leq$ 4 cm at 0.2 m & \cite{livox2026mid360s} \\
+    Angular precision (1$\sigma$) & $<$ 0.15$^\circ$ & \cite{livox2026mid360s} \\
+    Point rate / frame rate       & 200\,000 points/s (first return) / 10 Hz & \cite{livox2026mid360s} \\
+    Built-in IMU                  & ICM40609 & \cite{livox2026mid360s} \\
+    Data interface                & 100BASE-TX Ethernet & \cite{livox2026mid360s} \\
+    Power                         & 9--27 V DC, 6.5 W (up to 14 W self-heating below 0 $^\circ$C) & \cite{livox2026mid360s} \\
+    Protection / temperature      & IP67 / $-20$ to 55 $^\circ$C & \cite{livox2026mid360s} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Teledyne FLIR Lepton 3.0 (thermal camera, P/N 500-0726-01)}} \\
+    \hline
+    Sensor                & Uncooled microbolometer, 160 $\times$ 120 px & \cite{flir2018lepton35} \\
+    Output                & Non-radiometric (relative intensity) & \cite{flir2018lepton35} \\
+    Spectral range        & LWIR, 8--14 $\mu$m & \cite{flir2018lepton35} \\
+    Thermal sensitivity   & NETD $<$ 50 mK & \cite{flir2018lepton35} \\
+    Field of view         & 57$^\circ$ horizontal & \cite{flir2018lepton35} \\
+    Operating temperature & $-10$ to 65 $^\circ$C & \cite{flir2018lepton35} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{NVIDIA Jetson Orin Nano Super Developer Kit (onboard computer)}} \\
+    \hline
+    GPU            & Ampere, 1024 CUDA cores, 32 Tensor cores, 1020 MHz & \cite{cnx2024orinnanosuper} \\
+    CPU            & 6-core Arm Cortex-A78AE, 1.7 GHz & \cite{cnx2024orinnanosuper} \\
+    Memory         & 8 GB 128-bit LPDDR5 & \cite{cnx2024orinnanosuper} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{TP-Link TL-SG105 (Ethernet switch)}} \\
+    \hline
+    Ports              & 5 $\times$ 10/100/1000 Mbps RJ45 & \cite{tplink2018sg105} \\
+    Switching capacity & 10 Gbps. 7.4 Mpps forwarding rate & \cite{tplink2018sg105} \\
+    Power              & 5 V, 0.6 A adapter & \cite{tplink2018sg105, adorama2026sg105} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Hardware mounting}
+\label{sec:mounts}
+The new components needed custom mounts, so that they are securely attached to the
+robot and protected if it flips over. The lidar, the Orin and the network switch each
+have their own mount, which both holds and protects the component. The mounts were
+designed so that each component can be replaced easily when needed. The robot has few
+mounting points: only three holes on its top could be used, so all the mounts are
+attached through these three holes.
+
+\subsection{Lidar mount}
+\label{sec:lidar-mount}
+The lidar mount consists of two parts: a cage that protects the lidar from impacts, for
+example if the robot falls over, and a mount that attaches it to the robot and sets its
+angle (Fig.~\ref{fig:lidar_parts}). The lidar is fastened to the cage with screws, and
+the cage is held in the mount by friction. Because the two parts are separate, the
+lidar can be removed or replaced without taking the whole mount off the robot.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/hardware/isometriclidarcage.png}
+        \caption{Lidar cage.}
+        \label{fig:lidar_cage}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/hardware/isometriclidarmount.png}
+        \caption{Lidar mount.}
+        \label{fig:lidar_mount}
+    \end{subfigure}
+    \caption{Isometric views of the two parts of the lidar mount.}
+    \label{fig:lidar_parts}
+\end{figure}
+
+The mount tilts the lidar 20$^\circ$ nose-down, so that more of its field of view covers the ground and obstacles in front of the robot instead of the ceiling or sky. The lidar's vertical field of view is 59$^\circ$ (Table~\ref{tab:added_hardware}), but it is not centred on the horizon: it spans from 7$^\circ$ below to 52$^\circ$ above the sensor's horizontal plane. Mounted level, most of the field of view would point above the robot. Tilted 20$^\circ$ forward, the view in front of the robot spans from
+27$^\circ$ below to 32$^\circ$ above the horizon.
+
+The cage bars are close to the sensor, so some laser returns hit the cage itself. These returns, together with returns from the robot's own body, are removed by ignoring all points closer than 0.5~m to the lidar.
+
+The lidar mount also holds the thermal camera. The camera is centred on the robot in the $y$-direction, so that the thermal image is aligned with the robot's direction of travel (Fig.~\ref{fig:lidar_assembly_iso}).
+
+\begin{figure}[H]
+    \centering
+       \includegraphics[width=0.5\linewidth]{Figures/hardware/lidarfullassem.png}
+        \caption{Isometric view, each part coloured.}
+        \label{fig:lidar_assembly_iso}
+\end{figure}
+
+\subsection{Orin mount}
+The Orin mount is fastened to the robot through only one mounting hole. To keep it
+from rotating or shifting sideways, it has support brackets that rest against the
+robot's body on both sides. The mount is an open frame, which protects the Orin while
+letting air flow over its heat sink. It also includes a cable pouch where excess cable
+length can be stored, so that loose cables do not catch on anything while the robot
+walks (Fig.~\ref{fig:jetson_mount}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/hardware/Jetsonmount.png}
+    \caption{Isometric view of the Jetson Orin Nano mount.}
+    \label{fig:jetson_mount}
+\end{figure}
+
+\subsection{Network switch mount}
+The network switch is mounted directly behind the Orin mount, at the rear of the
+robot's top (Fig.~\ref{fig:switch_mount}). It was placed at the rear so that it would not get in the way of the robot's legs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/hardware/switchmount.png}
+    \caption{Rear isometric view of the network switch mount.}
+    \label{fig:switch_mount}
+\end{figure}
+
+\subsection{The complete robot with the added hardware}
+Fig.~\ref{fig:full_assembly} shows the complete robot with all the added hardware.
+From front to back on the robot's top, the parts are: the lidar mount with the lidar and
+the thermal camera, the Orin mount on top of the robot's perception computer
+housing, and the network switch mount. All the added hardware stays within the robot's
+footprint, so it does not change how close the robot can get to walls and obstacles not including height. All added hardware is connected to the power source on the perception pc housing. Figure~\ref{fig:allsensorvisibility} shows the field of view of all the sensors on the robot.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/hardware/fullassem.png}
+        \caption{Isometric view.}
+        \label{fig:full_assembly_iso}
+    \end{subfigure}
+    \hfill
+       \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/hardware/fullassemisorear.png}
+        \caption{Rear isometric view.}
+        \label{fig:full_assembly_rear}
+    \end{subfigure}
+    \caption{The Lite3 Pro with the lidar cage, Orin mount and network switch mount.}
+    \label{fig:full_assembly}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/hardware/sensorfull.png}
+    \caption{All sensors field of view}
+    \label{fig:allsensorvisibility}
+\end{figure}
+
+\section{The Robot Before and After}
+\label{sec:before-after}
+
+Figure~\ref{fig:before-after} shows the robot as it was delivered and as it was used in this project, and
+Table~\ref{tab:before-after} lists every sensor on it, whether it came with the robot or was added, which computer
+reads it, and what it is used for. The robot's own sensors were all there from the start, but before this project
+only the manufacturer's app and its own obstacle stops used them. The lidar and the thermal camera were added.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/hardware/lite3pro.png}
+        \caption{As delivered \cite{deeprobotics_lite3}.}
+        \label{fig:before}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=0.85\linewidth]{Figures/results/frontisomentric.png}
+        \caption{With the added hardware.}
+        \label{fig:after}
+    \end{subfigure}
+    \caption{The Lite3 Pro before and after. The lidar and the thermal camera sit in the lidar mount at the front, the Orin in
+    its open frame behind them, and the switch at the rear.}
+    \label{fig:before-after}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{The sensors on the robot, before and after this project.}
+\label{tab:before-after}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.4\linewidth}@{}}
+\toprule
+Sensor & Origin & Read by & Used in this project for \\
+\midrule
+RealSense D435i depth camera & delivered & perception computer (USB) & the vendor's obstacle avoider, the floor in front of the robot in navigation \\
+two ultrasonic sensors & delivered & motion computer & front: glass and close obstacles in navigation; rear: stopping when driven backward from the web panel \\
+inertial sensor (IMU) & delivered & motion computer & stopping when the body tilts too far \\
+leg odometry & delivered & motion computer & measuring how far a motion has gone \\
+wide-angle front camera & delivered & motion computer & live video in the web panel \\
+Livox Mid-360S lidar with IMU & added & Orin (Ethernet) & mapping, finding the robot on a map, obstacles in navigation \\
+FLIR Lepton 3.0 thermal camera & added & Orin (USB) & heat images, streamed as ROS~2 topics and to the Orin's web page \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:system-overview} shows how everything is connected. The robot was delivered with two computers inside it
+(Table~\ref{tab:lite3pro_general}): a motion computer, which runs the walking and reads most of the robot's own
+sensors, and a perception computer, to which the depth camera is connected. The switch joins the Orin and the lidar
+to the network between these two, so that all three computers and the lidar can reach each other. The thermal
+camera is connected to the Orin by USB, through a small adapter board (PureThermal) that makes it appear as an
+ordinary webcam~\cite{groupgets2017purethermal2}. A program on the Orin reads its 160 by 120 pixel images nine
+times a second, publishes them as ROS~2 topics, and shows them in the Orin's web page. The pictures are not
+temperatures, since this model of the camera only measures relative heat (Table~\ref{tab:added_hardware}).
+How the software uses these connections is described in Chapter~\ref{ch:software}. Pictures of what each sensor
+delivers, taken on the robot, are given in Section~\ref{sec:res-streams}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/system-overview.eps}
+\caption{The robot's computers and sensors, and the data that flows between them. Blue parts came with the robot,
+orange parts were added in this project. The rates are those used in operation. Dashed: people operating the
+robot.}
+\label{fig:system-overview}
+\end{figure}
+
+\chapter{Software}
+\label{ch:software}
+%aj i would suggest draw a high level block diagram showing HWs and then explain in this section, you would built the data and compute pipeline
+% DONE: Figure fig:system-overview (in the Hardware chapter, Section sec:before-after) and the pipeline paragraphs below.
+
+%there can be two approach - put the result after each section e.g. section Robot manipulation - describe and then put the results and so on.. % or put the results in Result section. But detailed resutlts are missing. You need to shout and demonstrate what you  have done !
+% DONE: kept the Results chapter (all measured numbers in one place, as agreed earlier), now written out in full; each design section points to its results.
+
+The software was built in layers, each on top of the one before it, and spread over the three computers of
+Figure~\ref{fig:system-overview} so that each does the work closest to its own hardware. Together they form the
+data and computing pipeline of the robot:
+
+\begin{itemize}
+  \item \textbf{Motion computer.} The manufacturer's walking controller runs here unchanged. It reads the robot's
+    own sensors, sends their state 160 times a second to the perception computer, and takes short commands and
+    velocity from it.
+  \item \textbf{Perception computer.} The program interface developed in this project runs here
+    (Sections~\ref{sec:commanding} and~\ref{sec:interface}). It holds the walking controller, reads the robot's
+    state and the depth camera (Section~\ref{sec:sensing}), and carries the web panel from which a person operates
+    the robot (Section~\ref{sec:panel}). It is also one end of the link to the Orin: it sends the Orin the depth
+    camera's points and the ultrasonic readings, and passes the Orin's velocity on to the walking controller.
+  \item \textbf{Orin.} Everything that needs the lidar runs here: the lidar--inertial odometry and mapping, finding
+    the robot on a saved map (Chapter~\ref{sec:slam}), and the navigation that plans and steers
+    (Chapter~\ref{sec:navigation}). The thermal camera is also read here.
+\end{itemize}
+
+The split follows one rule: the robot's own computers keep only what the robot needs without the added hardware.
+Taking the Orin off leaves a robot that a program can still command through the interface, and that walks as it
+was delivered.
+
+This chapter covers the two lower layers, on the robot's own computers. Section~\ref{sec:commanding} describes how
+the way to command the robot was found, Section~\ref{sec:interface} the interface built on those findings,
+Section~\ref{sec:sensing} the robot's own sensors and Section~\ref{sec:panel} the web panel.
+
+\section{Robot Manipulation}
+\label{sec:commanding}
+
+This section describes what came with the Lite3 robot, and what was missing before the robot could be
+controlled from a program. Subsection~\ref{sec:requirements} states the requirements.
+Subsection~\ref{sec:access} describes how the robot's computers were reached. Subsections~\ref{sec:bridge}
+to~\ref{sec:listening} follow the findings that led to a working way of controlling the robot, and
+Subsection~\ref{sec:findings-summary} sums them up.
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+The Lite3 was delivered with a control app from the manufacturer, DEEP Robotics. The app runs on a handheld
+controller that came with the robot, which is an Android device with two joysticks. The same app can also
+run on an ordinary phone. In the rest of this report, both are simply called the app. The robot and the app
+are shown in Figure~\ref{fig:robot-app}. With the app, an operator can make the robot stand up and lie
+down, walk in any direction, change its gait (the pattern in which the legs move) and speed, and perform
+built-in tricks.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox[c][5cm][c]{0.7\linewidth}{\centering\small \missing{Photo: the robot, with the app on the handheld}}}
+\caption{The Lite3 robot and its control app. The supplied handheld is an Android device with joysticks
+running the same app as a phone.}
+\label{fig:robot-app}
+\end{figure}
+%aj figure missing ?
+% TODO robot session: photo of the robot with the app on the handheld.
+
+The goal of this part of the project was to do the same from a program. This gave two requirements. First,
+a program must be able to make the robot stand up, lie down and walk, without the app. Second, the speed
+and direction of walking must be able to come from an algorithm, such as a navigation system that steers
+the robot towards a goal.
+
+No program interface for this came with the robot. Finding out how the robot could be controlled was done
+by trial and error, and the work went back and forth between several leads. Each finding narrowed down
+what was missing. The findings are presented in the order that best explains how they fit together, which
+is close to the order in which they were made.
+
+\subsection{Access to the Robot}
+\label{sec:access}
+
+The Lite3 has two computers inside it, as shown in Figure~\ref{fig:system-as-found}. The motion computer
+runs the software that makes the legs walk. The perception computer is meant for sensors and for
+higher-level programs, such as navigation. Both computers run Linux.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/system-as-found.eps}
+\caption{The robot as found. The motion computer runs the vendor's closed walking controller and the
+vendor's motion SDK: the perception computer runs the vendor's ROS~2 bridge. The app and a laptop reach the
+robot over its Wi-Fi hotspot or a cable. Solid arrows: commands and state, dashed: remote access.}
+\label{fig:system-as-found}
+\end{figure}
+
+Both computers were reached from a laptop using SSH, a standard tool for logging in to another computer
+over a network and running commands on it. The laptop was connected either to the robot's own Wi-Fi
+hotspot, which is the same network the app uses, or with an Ethernet cable plugged into the robot. With access in place, both computers were searched for
+software that could command the robot.
+
+\subsection{The ROS~2 Bridge}
+\label{sec:bridge}
+
+On the perception computer, the manufacturer had installed a bridge to ROS~2. ROS~2 (Robot Operating
+System~2) is a widely used framework in which programs exchange messages on named channels, called topics.
+Many robot tools, including navigation systems, are built on it. A bridge like this was expected to give
+full control of the robot from ROS~2, with commands to stand up, lie down and switch between modes.
+
+This turned out not to be the case. The bridge only forwards velocity commands, meaning how fast the robot
+should walk forward, sideways and turn, from ROS~2 to the motion computer. It also passes some of the
+robot's state back to ROS~2. It has no command for standing up, lying down or anything else.
+
+To test the bridge, the robot was first stood up with the app. A command to walk forward was then sent
+through the bridge. The robot started stepping in place, but did not move forward. The command reached the
+robot in some form, but something stopped the robot from following it. The reason was found later, and is
+explained in Subsection~\ref{sec:auto-mode}. At this point, the bridge alone could not meet either of the
+requirements.
+
+\subsection{The Walking Controller and the Motion SDK}
+\label{sec:sdk}
+
+On the motion computer, the legs are controlled by the manufacturer's walking controller, a program called
+\texttt{jy\_exe}. It runs at all times, receives commands from the app and from the ROS~2 bridge, and turns
+them into leg movements. At first, it looked like the place to find the missing commands. However, its source code is
+not available, so how it works inside could not be read.
+
+Next to it, the manufacturer had installed a software development kit (SDK) for motion, which is also
+published on GitHub~\cite{motionsdk}. The SDK is made for controlling each joint of the legs directly. Making
+the robot walk this way would mean writing a complete walking controller from scratch, while the
+manufacturer's walking controller already walks well. The aim was therefore to command the existing walking
+controller, not to replace it, so the SDK was not a solution in itself. However, its example program
+contains a demo that stands the robot up, which is not described in the documentation.
+
+The demo gave an important clue. The SDK talks to the walking controller over the network using UDP, a
+simple way of sending short messages between computers. Besides the joint commands, the SDK has a function
+for sending a single short command to the walking controller. This fitted with how the app works, since
+the app also controls the robot over the network, as shown in Figure~\ref{fig:system-as-found}.
+
+\subsection{Standing Up Without the App}
+\label{sec:sdk-stand}
+
+The demo was built and run on the motion computer with the app switched off, and the robot stood up.
+Figure~\ref{fig:sdk-demo} shows what the demo sends. It first sends one short command that hands control of
+the joints over to the SDK. It then sends joint commands, one message every millisecond, which fold the
+legs in, raise the robot and hold it standing. Finally, a second short command hands control back to the
+walking controller.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/sdk-demo.eps}
+\caption{What the vendor's stand-up demo sends. One short command hands the joints to the SDK, joint
+commands then raise the legs and hold them, and a second short command hands control back to the walking
+controller. Durations are approximate, from the demo's code.}
+\label{fig:sdk-demo}
+\end{figure}
+
+This was half a success. The robot stood up without the app, and it kept standing after the demo had
+ended. When the app was connected afterwards, the robot walked on the app's joysticks, but it still ignored
+velocity commands from the ROS~2 bridge.
+
+The demo also showed that the walking controller accepts short commands that are not described anywhere.
+Handing control over and taking it back were each done with a single message. This suggested that there
+were more commands of this kind, and that the app was most likely sending them over the network.
+
+\subsection{Auto Mode}
+\label{sec:auto-mode}
+
+While trying out the app, a menu with a setting called auto mode was found by chance. With auto mode
+switched on, the same forward command as in Subsection~\ref{sec:bridge} made the robot walk forward. At
+first, it was not clear why.
+
+The explanation was that the robot had been in manual mode. In manual mode, the robot follows only the
+app's joysticks and ignores velocity commands from anywhere else. This is why the robot stepped in place in
+Subsection~\ref{sec:bridge}, and why it ignored the bridge after the demo in
+Subsection~\ref{sec:sdk-stand}. The robot does not report which mode it is in, so a program cannot check
+it. A program therefore has to switch on auto mode itself before it sends any velocity commands.
+
+With this, the robot could walk on commands from a program. However, it only worked while the app was
+connected to the robot.
+
+\subsection{The Missing Piece}
+\label{sec:missing}
+
+The robot could now be stood up from a program, and velocity commands worked in auto mode. Both still
+needed the app to be connected. When the app was switched off, the robot stopped accepting velocity
+commands, so the app had to be providing something that was still missing.
+
+The documentation of the motion SDK gave a hint. It states that if the walking controller receives no
+commands from the SDK for more than one second, it takes back control of the robot~\cite{motionsdk}. This
+suggested that the walking controller might expect to hear from whatever controls it all the time, and not
+only when something changes. If the app sent such a continuous signal, it would be visible on the
+network.
+
+\subsection{Listening to the Network}
+\label{sec:listening}
+
+To find this signal, the network traffic on the motion computer was recorded with tcpdump, a standard tool
+that records the messages passing through a computer's network connections~\cite{tcpdump}. The
+documentation of the motion SDK uses tcpdump in the same way for troubleshooting. While recording, buttons
+such as stand were pressed in the app.
+
+Figure~\ref{fig:capture} shows such a recording, in which auto mode was switched on and stand was pressed
+twice. Three kinds of traffic can be seen in the figure.
+First, the app sends the same short message every half second, also when nothing is pressed. This is a
+heartbeat, a message whose only purpose is to tell the walking controller that the app is still
+connected. Second, each button press shows up as one single message. Switching on auto mode is a message of its
+own, which explains the discovery in Subsection~\ref{sec:auto-mode}. Pressing stand sent the same message
+both times. The robot stood up on the first and lay down on the second, so the stand command switches
+between standing and lying. Third, the robot sends its state back. The app receives a few status messages
+per second, while the perception computer receives a steady stream of about 2000 messages per second, which
+the ROS~2 bridge reads.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/capture.eps}
+\caption{A recording of the network traffic on the motion computer while the app was used: auto mode switched on, then
+stand pressed twice. Each press is a single message, between presses the app repeats a heartbeat every half
+second. The robot answers the app with a few status messages per second, and streams its full state to the
+perception computer.}
+\label{fig:capture}
+\end{figure}
+
+The last step was to test this with the app switched off. A program sent the heartbeat itself, followed by
+the stand command, and the robot stood up. The program then switched on auto mode and sent a forward
+velocity command through the ROS~2 bridge, and the robot walked forward. The heartbeat was the missing
+piece.
+
+Together, these findings give a complete recipe, shown as simplified code in Listing~\ref{lst:recipe}. A
+program keeps sending the heartbeat in the background, sends the stand command and waits until the robot
+reports that it is standing, switches on auto mode, and then sends velocity commands through the ROS~2
+bridge. The names in the listing are placeholders, but the steps and their order are the same as in the
+interface described in Section~\ref{sec:interface}.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:recipe,
+  caption={The recipe found in this section, as simplified code. The names are placeholders. The steps and their order are those of the interface.}]
+start_background(send_every(0.5, HEARTBEAT))   # keeps the controller listening
+
+send(STAND)                                    # a toggle, not "stand up"
+wait_until(lambda: robot_state().posture == STANDING)
+
+send(AUTO_MODE)                                # otherwise velocity is ignored
+while driving:
+    publish_velocity(forward=0.3, turn=0.0)    # through the ROS 2 bridge
+\end{lstlisting}
+
+\subsection{Summary of the Findings}
+\label{sec:findings-summary}
+
+Table~\ref{tab:findings} sums up what each finding added, and what was still missing afterwards. Together,
+the findings meet both requirements: a program can stand the robot up, switch it to auto mode and steer it,
+without the app.
+
+\begin{table}[htbp]
+\centering
+\caption{What each finding added, and what was still missing.}
+\label{tab:findings}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Finding & Added & Still missing \\
+\midrule
+ROS~2 bridge   & Velocity reaches the robot & It is ignored \\
+Motion SDK     & Stand up without the app   & Velocity still ignored \\
+Auto mode      & Walk on velocity           & Needs the app running \\
+Heartbeat      & No app needed             & Nothing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recipe in Listing~\ref{lst:recipe} is still fragile. Since the stand command switches between standing
+and lying, sending it at the wrong time does the opposite of what was intended. The first stand command
+after the robot is switched on is ignored. If the program crashes while the robot is walking,
+nothing in the recipe stops it, and the robot only stops by itself after about one and a half seconds. Section~\ref{sec:interface} describes the interface that was built on top of these
+findings to handle problems like these.
+
+\section{Robot Interface}
+\label{sec:interface}
+
+This section describes the program interface that was built on the findings of
+Section~\ref{sec:commanding}. Subsection~\ref{sec:goals} states what the interface was designed to do, and
+Subsection~\ref{sec:structure} shows how it is put together. Subsections~\ref{sec:state} to~\ref{sec:stopping}
+go through its parts in the order a program uses them: connecting and reading the robot's state, holding
+the controller, standing up, walking and stopping. Subsection~\ref{sec:errors} lists how each silent failure
+is handled, and Subsection~\ref{sec:testing} describes the fake robot used for testing.
+Subsection~\ref{sec:choices} discusses the main design choices and the alternatives that were not chosen,
+Subsection~\ref{sec:limitations} lists what the interface does not protect against, and
+Subsection~\ref{sec:interface-summary} sums up.
+
+\subsection{Design Goals}
+\label{sec:goals}
+
+The recipe in Listing~\ref{lst:recipe} makes the robot walk, but it leaves the program to get every
+detail right. The robot gives no warning when something goes wrong: a command sent in the wrong mode or at
+the wrong moment is simply ignored, or does the opposite of what was intended. The interface was designed
+around five goals that follow from this:
+
+\begin{enumerate}
+  \item \textbf{No silent failures.} Every known reason for the robot to ignore a command is either fixed
+    automatically, or the call stops with an error message that says what is wrong and what to do.
+  \item \textbf{Every motion ends with the robot stopped.} This holds however the motion ends: when it is
+    done, when it is interrupted, and when the program crashes.
+  \item \textbf{State as plain values.} The robot's posture, battery level and position can be read at any
+    time, like ordinary variables.
+  \item \textbf{Calls that wait and report.} A call such as \texttt{walk(2.0)} returns when the motion is
+    over, and reports how far the robot actually moved and why it stopped.
+  \item \textbf{No ROS~2 knowledge needed.} A program that only walks the robot should not have to deal
+    with topics, message types or the ROS~2 machinery behind them.
+\end{enumerate}
+
+\subsection{Structure}
+\label{sec:structure}
+
+The interface is a Python package called \texttt{lite3}, which runs on the perception computer. A program
+uses it through one class, \texttt{Lite3}. Creating a \texttt{Lite3} object connects to the robot, and its
+methods (\texttt{stand}, \texttt{walk}, \texttt{turn} and so on) control it. Behind the single class, the
+code is split into small files by topic, as shown in Figure~\ref{fig:structure}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/structure.eps}
+\caption{The parts of the interface and the two ways its commands reach the robot. Short commands (posture,
+mode, heartbeat) go straight to the walking controller over UDP, velocity and state go through the vendor's
+ROS~2 bridge, as in Listing~\ref{lst:recipe}.}
+\label{fig:structure}
+\end{figure}
+
+Commands reach the robot in the two ways found in Section~\ref{sec:commanding}. Posture, mode and heartbeat
+are short commands sent straight to the walking controller over UDP. Each is twelve bytes: a command code,
+a value (used for joystick positions) and a zero. Velocity goes through the vendor's ROS~2 bridge, which also
+brings the robot's state back. The codes the interface uses are listed in Table~\ref{tab:codes}. Each is
+marked with where it came from, since some were recorded from the app with tcpdump, as described in
+Subsection~\ref{sec:listening}, and some were taken from a third-party project on GitHub and not trusted
+until they had been seen working on this robot. Besides these, the interface can play six built-in tricks
+from the third-party project. Four of them were recorded from the app and run on this robot, two of these
+can be stopped once started, with a cancel code that was also recorded from the app. The other two were left
+untested on purpose: the long jump needs two metres of clear floor and could damage the robot if it went
+wrong, and the last one is the robot's way of getting back on its feet after falling over, which would mean
+making it fall first. The robot also has hidden tricks that the app does not offer, such as a backflip.
+These were left out of the interface on purpose.
+
+\begin{table}[htbp]
+\centering
+\caption{The short commands the interface sends to the walking controller, and where each was found.}
+\label{tab:codes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Code & Meaning & Found \\
+\midrule
+\texttt{0x21040001} & heartbeat, at least twice a second & recorded from the app \\
+\texttt{0x21010202} & stand up or lie down (switches between the two) & recorded from the app \\
+\texttt{0x21010C03} & auto mode: follow velocity commands & recorded from the app \\
+\texttt{0x21010C02} & manual mode: follow the app's joysticks only & third-party \\
+\texttt{0x21010D05}, \texttt{0D06} & enter and leave posture mode & recorded from the app \\
+\texttt{0x21010130} & body pitch in posture mode (value: stick position) & recorded from the app \\
+\texttt{0x210103}xx, \texttt{04}xx & the six gaits, and crawl on or off & recorded from the app \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Posture mode is a mode for tilting the body while standing still, used to point the depth camera up or
+down. It mattered for the design because, in posture mode, the robot reports that it is standing but
+ignores every velocity command.
+
+\subsection{Connecting and Reading State}
+\label{sec:state}
+
+When a \texttt{Lite3} object is created, it first selects the messaging layer that ROS~2 runs on. ROS~2
+can use several such layers, and with the default one the program found none of the robot's topics and
+waited forever without an error. The interface therefore always selects the one the robot's own programs
+use, before ROS~2 is loaded.
+
+The object then starts listening to the topics the bridge publishes: the robot's state, its odometry (the
+robot's own estimate of how far it has moved, calculated from the leg movements), the body's tilt, the two
+ultrasonic distance sensors and the positions of the app's joysticks. A background thread, a part of the
+program that runs alongside the rest, reads these topics 25 times a second and keeps only the newest
+message from each. The state is then available as plain values such as \texttt{bot.battery},
+\texttt{bot.pose} and \texttt{bot.standing}, which meets the third and fifth goals: a program reads them
+like variables, without writing any ROS~2 code. If no state arrives within ten seconds, creating the object
+fails with a message that names the likely cause, which is that the bridge is not running.
+
+The most important value is a single state number that the walking controller reports. It says whether the
+robot is standing, lying, or on its way between the two. Its values, found by watching it while the robot
+was used, are listed in Table~\ref{tab:states}. The battery level is not part of the bridge's original
+messages: the bridge was changed to pass it on, since the robot refuses to stand on a low battery without
+saying why.
+
+\begin{table}[htbp]
+\centering
+\caption{The values of the robot's state number that the interface relies on.}
+\label{tab:states}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Value & Meaning \\
+\midrule
+6  & standing \\
+1  & lying down, after a command to lie down \\
+8  & lying down, no heartbeat: commands are ignored \\
+98 & lying down, just after the robot was switched on \\
+9  & on the way from 8 to 1: not safe to command \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Holding the Controller}
+\label{sec:heartbeat}
+
+As found in Subsection~\ref{sec:listening}, the walking controller ignores network commands unless a
+heartbeat keeps arriving. When a \texttt{Lite3} object is created, it starts a background thread that sends
+the heartbeat twice a second, the same rate as the app, until the object is closed.
+
+This has a consequence for safety. With the heartbeat running, the robot obeys the program with no app
+connected, so the program, and the person running it, take the app's place as the stop. The app is not
+made useless by this: touching one of its joysticks still stops the robot, as described in
+Subsection~\ref{sec:stopping}.
+
+An earlier version only sent the heartbeat when a program asked for it, and left it to the app otherwise.
+This was changed after a test showed what the robot does when the heartbeat stops in the middle of a walk:
+it keeps walking for a few seconds and then lies down where it is, which nearly tipped it over (the test is
+described in Chapter~\ref{sec:results}). With the heartbeat left to the app, this would happen if the app
+were switched off, or its battery ran out, while a program was driving the robot. With the program holding
+its own heartbeat, the heartbeat only stops when the program itself stops, and then its velocity commands
+stop with it.
+
+\subsection{Posture}
+\label{sec:posture}
+
+Standing up looks like a single command, but Section~\ref{sec:commanding} left two problems with it. The
+stand command switches between standing and lying, so sending it to a standing robot lays it down. And the
+first stand command after the robot is switched on is ignored. Listing~\ref{lst:stand} shows how
+\texttt{stand()} deals with both.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:stand,
+  caption={How \texttt{stand()} works, simplified. The robot is only toggled from a settled lying state, and the toggle is sent once more if it was swallowed.}]
+def stand():
+    if state() == STANDING:
+        return                                   # already up: sending would lie it down
+    if state() not in LYING:
+        raise Lite3Error('on the way between postures, not toggling')
+    check_battery()                              # it refuses below 20 % without a word
+    for attempt in (1, 2):
+        send(STAND_TOGGLE)
+        if wait_until_standing(give_up_if_still_lying_after=2.0):
+            return
+        # still lying: the first toggle after power-on only woke the controller
+    raise Lite3Error('did not stand up - is the app or the heartbeat running?')
+\end{lstlisting}
+
+The method first reads the state number. If the robot is already standing, nothing is sent, so calling
+\texttt{stand()} twice is harmless. If the robot is neither standing nor settled lying down, nothing is sent
+either, since a toggle in the middle of a movement could lay it down. Only from a settled lying state is the
+toggle sent. If the robot is still lying two seconds later, the first toggle was swallowed, and it is sent
+once more. A shorter wait would risk sending the second toggle to a robot that was in fact getting up,
+which would lay it down again. The method \texttt{sit()} works the same way in reverse: it stops any
+movement, and toggles only a robot that is standing.
+
+Auto mode is handled in a simpler way. As found in Subsection~\ref{sec:auto-mode}, the robot does not
+report which mode it is in. The interface therefore never tries to find out. Every motion call leaves
+posture mode and switches on auto mode before it moves, whether or not this is needed.
+
+The gait is handled the other way round, since the robot does report it. The app offers six gaits in two
+groups: slow, medium and fast for flat floors, and three more for rough ground. The call \texttt{gait()}
+sends the same code as the app's button and then waits until the robot reports the new gait: if it does
+not, the call stops with an error. Each gait also sets its own body height. The app's crawl button is the
+exception: it switches crawling on or off, nothing reports which of the two is on, and it only works in the
+slow gait. The interface therefore refuses it in any other gait, and leaves it to the program to keep track
+of whether crawling is on.
+
+\subsection{Motion}
+\label{sec:motion}
+
+All motion goes through one loop, shown in Figure~\ref{fig:loop}. The calls \texttt{walk},
+\texttt{strafe} (sideways), \texttt{turn} and \texttt{steer} differ only in what they do inside one cycle
+of it. Before the loop starts, the robot must be standing, the battery high enough, the odometry
+arriving and the vendor's obstacle avoider running (Subsection~\ref{sec:depth}). If not, the call stops with an error and the robot does not move. The loop then runs every
+50~milliseconds. In each cycle it first runs the safety checks, which are the same for every call, and then
+sends the call's velocity and checks whether the goal has been reached.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/loop.eps}
+\caption{The one motion loop behind \texttt{walk}, \texttt{strafe}, \texttt{turn} and \texttt{steer}. The
+loop runs every 50\,ms. However it ends, also by a crash, the robot is sent zero velocity before the call
+returns or the error passes on.}
+\label{fig:loop}
+\end{figure}
+
+The safety checks stop the motion if a person moves the app's joysticks, if another part of the program
+cancels the motion, if the odometry has stopped arriving for half a second, if the obstacle avoider or the
+depth camera has gone quiet, if the body is tilted more than 30 degrees, or if the call has run for 30
+seconds. Each of these gives a different reason, which is returned
+with the result. A walk that stops early is not treated as an error: the program reads the reason, as in
+Listing~\ref{lst:walk}.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:walk,
+  caption={A program using the interface. Stopping short is reported, not raised: a refusal to start is raised.}]
+with Lite3() as bot:                  # connects, starts the heartbeat, auto mode
+    bot.stand()
+    try:
+        r = bot.walk(2.0, speed=0.3)
+        print('moved %.2f m: %s' % (r['moved'], r['reason']))   # e.g. 'target reached'
+        bot.turn_deg(90)              # positive is left
+    except Lite3Error as e:
+        print('refused:', e)          # the message says what to do
+    finally:
+        bot.sit()
+\end{lstlisting}
+
+The velocity a call sends is checked before it is sent. A walking speed above 0.6 metres per second is
+refused, rather than quietly reduced. In \texttt{steer}, where an algorithm computes a new velocity every
+cycle, the velocity is held within the limits, and a value that is not a valid number is sent as zero. This
+last case matters more than it seems: limiting such a value with the usual minimum and maximum functions in
+Python can give the highest allowed speed instead of a stop.
+
+Turning has one more detail. The robot keeps turning for a short moment after it is told to stop, so
+\texttt{turn()} sends the stop slightly before the target is reached, waits for the robot to settle, and
+reports where it actually ended up. The angle is added up cycle by cycle, so turns of more than half a
+revolution are counted correctly. The interface does not stop for obstacles itself: the vendor's obstacle
+avoider corrects every velocity it sends, as described in Subsection~\ref{sec:depth}.
+
+\subsection{Stopping Safely}
+\label{sec:stopping}
+
+The second goal, that every motion ends with the robot stopped, is met in four layers. First, the motion
+loop sends zero velocity on every way out, as shown in Figure~\ref{fig:loop}. In Python this is a
+\texttt{finally} block, which runs even when the program crashes inside the loop. The zero velocity is sent
+twenty times over 0.4 seconds, since the bridge's channel does not guarantee that a single message arrives.
+
+Second, pressing Ctrl-C in the terminal runs an emergency stop: it cancels any running motion and sends
+zero velocity. While the stop runs, further presses of Ctrl-C are ignored, so pressing it twice cannot cut
+the stop short. Another part of the program, such as a web page used to control the robot, can stop a
+motion at any time with \texttt{cancel()}.
+
+Third, when the app is connected, it is a stop of its own. As soon as one of its joysticks is touched, the app sends
+the command for manual mode, and from then on the robot ignores velocity from the program and follows the
+joysticks instead. Touching a joystick therefore works as an emergency stop that needs no button. The
+interface is built not to fight this. It switches on auto mode only when a motion call starts, never during
+one, and the safety check described in Subsection~\ref{sec:motion} sees the joystick move and ends the call
+with the reason that the app took over. A program that wants to move the robot again has to start a new call.
+
+Fourth, closing the interface is done in a fixed order. The robot is stopped first, and only then is the
+heartbeat stopped, since a robot that loses its heartbeat while it is still moving can tip over. The
+ROS~2 parts are then shut down in an order that avoids crashes found during development. The object is meant
+to be used in a \texttt{with} block, as in Listing~\ref{lst:walk}, which closes it in this order however the
+block is left. Beyond these, the walking controller stops the robot by itself when velocity commands stop
+arriving, so a program that is killed outright still leaves the robot standing still.
+
+\subsection{Errors}
+\label{sec:errors}
+
+Table~\ref{tab:errors} lists the ways the robot fails silently that were found in
+Section~\ref{sec:commanding} and while building the interface, and what the interface does about each. All
+refusals are raised as one type of error, \texttt{Lite3Error}, with a message that names the cause.
+
+\begin{table}[htbp]
+\centering
+\caption{Silent failures of the robot, and how the interface handles them.}
+\label{tab:errors}
+\begin{tabular}{@{}p{0.42\linewidth}p{0.52\linewidth}@{}}
+\toprule
+The robot & The interface \\
+\midrule
+ignores velocity in manual mode & switches on auto mode before every motion \\
+ignores velocity in posture mode & leaves posture mode before every motion \\
+ignores velocity when not standing & refuses to start, and says to call \texttt{stand()} \\
+ignores everything without a heartbeat & sends its own heartbeat from the start \\
+ignores the first stand after power-on & sends the stand command once more \\
+lies down on a stand command when standing & sends nothing to a standing robot \\
+refuses to stand on a low battery & refuses below 20\,\%, with the battery level \\
+gives no state with the wrong ROS~2 setup & selects the right messaging layer: if no state comes, says which program to check \\
+keeps walking on the last command after a crash & sends zero velocity on every way out \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Testing Without the Robot}
+\label{sec:testing}
+
+The package includes a fake robot, which replaces the connection to the real one with an imitation whose
+position follows the velocity it is sent, on a clock that only moves forward when the code waits. No message
+leaves the computer, so a program built on the interface can be tested with no robot and no risk, and a
+ten-second walk is checked in a fraction of a second. This is how the guarantee of Subsection~\ref{sec:stopping}
+was checked first: the tests check that every motion, however it ends, leaves zero velocity behind. Only
+once these passed were the same failures tried on the robot, by crashing a program and by cutting off the
+odometry in the middle of a walk. Those tests are described in Chapter~\ref{sec:results}. The code described in the
+later sections was tested against the same fake robot before it was run on the robot.
+
+\subsection{Design Choices}
+\label{sec:choices}
+
+Three choices shaped the interface more than any other. Each had an alternative that was considered and not
+chosen.
+
+\paragraph{A Python library, not a ROS~2 node.} The obvious alternative was to extend the vendor's ROS~2
+bridge, or to write a ROS~2 node beside it, offering stand, sit and walk as ROS~2 services that other
+programs call over the network. This would have let several programs share the robot. It would also have
+made every program that uses the robot a ROS~2 program, and split the robot's control across two processes:
+if the program giving the orders crashed, the node carrying them out would keep running. As a library, the
+interface runs inside the program that moves the robot. The stop guarantees of Subsection~\ref{sec:stopping}
+then follow from this: when the program ends, in any way, its commands and its heartbeat end with it. The
+cost is that only one program can control the robot at a time. Programs that do want ROS~2, such as the
+navigation of Chapter~\ref{sec:navigation}, still have it: the interface gives them its ROS~2 node to add their own
+topics to.
+
+\paragraph{Calls that wait until the motion is done.} A call such as \texttt{walk(2.0)} returns only when the
+motion is over. The alternative was calls that start a motion and return at once, leaving the program to
+check on it later. Waiting calls keep programs simple, since they read in the order things happen, and they
+give each motion a clear end, where the robot is stopped and the result reported. The cost is that a program
+does only one motion at a time, and something else that should stop it, such as a button on a web page, has to
+run in a separate thread and use \texttt{cancel()}. Navigation, described later, needs the opposite: it sends
+a goal and keeps checking on it while the robot walks.
+
+\paragraph{Fix what is safe to fix, refuse the rest.} For each silent failure, the interface either fixes it
+or refuses with a message. It fixes a problem itself only when the fix is safe and is what the program
+obviously meant: switching on auto mode, leaving posture mode, and sending a swallowed stand command again.
+It refuses when a fix would hide something the person running the program should know, or would do something
+they did not ask for. A walk on a robot that is lying down is refused rather than standing the robot up
+first, since standing up is a large movement of its own. A speed above the limit is refused rather than
+reduced, since a program that asks for too much has a bug that should be seen. A battery below 20~\% is
+refused rather than tried, since the robot would refuse anyway, without saying why.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+The interface does not protect against everything. The main limitations are:
+
+\begin{itemize}
+  \item \textbf{Obstacles are only seen ahead and behind.} The obstacle avoider sees ahead with the depth
+    camera and behind with the rear ultrasonic sensor. Walking sideways, and anything beside the robot during a
+    turn, is not checked. The avoider is also a closed vendor program: how well it stops is measured in
+    Chapter~\ref{sec:results}, not known from its design.
+  \item \textbf{The stops are in software.} The only stops that do not depend on a program are touching the
+    app's joysticks and the robot's power switch. With the app switched off, the program and the person
+    running it are the only stop.
+  \item \textbf{A command that does nothing is not noticed at once.} The robot does not confirm commands, and
+    auto mode cannot be read back. If the robot ignores a motion, the call only notices that it has not moved
+    when its time limit runs out.
+  \item \textbf{Some checks have not happened on the robot.} The stop for a tilted body has never been
+    triggered on the robot, and the long jump and the recovery from a fall have never been run.
+  \item \textbf{Losing the heartbeat while moving can tip the robot over.} Since the program holds the
+    heartbeat, this only happens when the program itself stops, and then its velocity commands stop too.
+    It is still the most serious way the robot can fail, and it is why the interface always stops the
+    robot before it lets the heartbeat go.
+  \item \textbf{One program at a time.} Two programs controlling the robot at once would send it conflicting
+    commands, and nothing in the interface prevents it. The web panel must be stopped before another program
+    is run.
+\end{itemize}
+
+\subsection{Summary}
+\label{sec:interface-summary}
+
+The interface turns the recipe of Listing~\ref{lst:recipe} into a single class that a program can use
+without knowing how the robot is commanded underneath. Each silent failure found in
+Section~\ref{sec:commanding} is either fixed automatically or reported with a message that says what to do,
+and every motion ends with the robot stopped, also after a crash. Obstacles are left to the
+vendor's obstacle avoider, which the interface starts and watches. Its main limits are that nothing beside
+the robot is checked, and that its stops are in software. The interface covers the robot as it came
+from the manufacturer: posture, walking, turning, its state, the depth camera and the speaker. It is
+published as a separate package, so that it can be used on any Lite3. Everything added to the robot later
+in this project, such as the lidar and navigation, builds on this class rather than changing it.
+
+\section{Sensing}
+\label{sec:sensing}
+
+This section describes the sensors the Lite3 came with, and how the interface of
+Section~\ref{sec:interface} reads them. Subsection~\ref{sec:sensors} lists the sensors, and
+Subsection~\ref{sec:sensor-data} describes how their data reaches a program, and why that path had to be
+changed. Subsection~\ref{sec:depth} describes the depth camera and the vendor's obstacle avoider built on it,
+which is what stops the robot in front of a wall. Subsections~\ref{sec:ultrasound}
+to~\ref{sec:front-camera} cover the ultrasonic sensors, the body tilt and odometry, and the front camera.
+Subsection~\ref{sec:sensing-limitations} lists what the sensors cannot see, and
+Subsection~\ref{sec:sensing-summary} sums up. How the navigation uses the same sensors is described in
+Chapter~\ref{sec:navigation}.
+
+\subsection{The Robot's Sensors}
+\label{sec:sensors}
+
+The sensors that came with the robot are listed in Table~\ref{tab:sensors}. They are split between the
+robot's two computers, which were introduced in Subsection~\ref{sec:access}. The depth camera is connected
+to the perception computer, where the interface runs. Everything else is read by the motion computer, and
+reaches the perception computer over the network: the ultrasonic sensors, the body's tilt sensor, the
+odometry and the battery level through the vendor's ROS~2 bridge (Subsection~\ref{sec:bridge}), and the
+front camera as a video stream.
+
+\begin{table}[htbp]
+\centering
+\caption{The robot's own sensors, where they are read, and what the interface uses them for, directly or through the vendor's obstacle avoider.}
+\label{tab:sensors}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+Sensor & Read by & Reaches the program & Used by the interface for \\
+\midrule
+depth camera, front of the head & perception computer & directly, as a point cloud & the obstacle avoider, walking forward \\
+two ultrasonic sensors, front and rear & motion computer & ROS~2 bridge & the rear one: the obstacle avoider, backing up \\
+tilt sensor (IMU) in the body & motion computer & ROS~2 bridge & stopping when the body tilts too far \\
+leg odometry & motion computer & ROS~2 bridge & measuring how far a motion has gone \\
+battery & motion computer & ROS~2 bridge & refusing to stand on a low battery \\
+front wide-angle camera & motion computer & video stream & single pictures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tilt sensor is an inertial measurement unit (IMU): a small chip that measures how the body accelerates
+and rotates, from which its tilt is worked out. Odometry was explained in Subsection~\ref{sec:state}: the
+robot's own estimate of how far it has moved, worked out from the movements of its legs.
+
+\subsection{Getting the Data Out}
+\label{sec:sensor-data}
+
+The robot's walking controller reports its sensors over UDP, 160 times a second. The vendor's ROS~2 bridge
+passed on every one of these reports, so the odometry, the tilt, the state, both ultrasonic sensors and the
+app's joysticks each arrived 160 times a second. A Python program pays a small, fixed cost for every message
+it receives, and at this rate the cost added up. With the web panel, the navigation and the depth camera
+running, the perception computer had almost no time left, and the depth camera's view reached the
+interface only a few times a second instead of thirty.
+
+Two changes fixed this. First, the bridge was changed to pass on each report at most 50 times a second,
+which is still more than twice as often as the interface's motion loop runs. Second, the interface keeps
+only the newest message from each sensor and throws the rest away, as described in
+Subsection~\ref{sec:state}. The depth camera's data is much larger than the rest, so the interface reads it
+on its own, ten times a second. The effect of both changes is
+measured in Chapter~\ref{sec:results}.
+
+The bridge was changed in two more ways for sensing. The robot has two ultrasonic sensors, but the stock
+bridge only passed on the rear one, which sensor was which was found by holding a book in front of each.
+The bridge now passes on both. It also passes on the battery level, as mentioned in
+Subsection~\ref{sec:state}.
+
+\subsection{The Depth Camera and the Obstacle Avoider}
+\label{sec:depth}
+
+The depth camera is an Intel RealSense D435i. It has two image sensors a short distance apart and, much
+like a pair of eyes, works out how far away each point in the picture is from the difference between the
+two images. Its driver turns each depth image into a point cloud: a list of points in space, each given as
+its distance forward, sideways and up from the camera. The camera is mounted at the front of the head,
+tilted 20 degrees down so that it sees the floor just ahead of the feet. The vendor's driver was replaced by
+a newer version of the same driver, since the old one could not stream colour and depth at the same time
+without crashing the camera's USB connection. The new driver was also changed to thin the cloud out, so that
+it keeps at most one point in each five-centimetre cube. Colour is switched off unless someone is watching
+the camera in the web panel, since nothing else uses it.
+
+The interface does not turn this point cloud into stops itself. That is left to the obstacle avoider the
+robot came with, a vendor program called VOA (visual obstacle avoidance), so that a user of the interface
+relies on software the manufacturer supplies rather than on code written in this project. VOA sits between a
+program and the robot: it reads every velocity sent to the robot over ROS~2 and sends a corrected one on to
+the bridge, which then passes on only the corrected velocities. Going forward, VOA builds a grid of the
+ground ahead from the point cloud, predicts where the robot's body will be over the next second at the
+velocity asked for, and looks for anything more than 10~centimetres high in that path. If something is in
+the way, it looks for a nearby velocity with a free path, which steers the robot round the obstacle, and
+stops the robot if there is none. Backing up and turning on the spot, it uses the rear ultrasonic sensor
+instead: the backward speed is cut to 60\,\% of what was asked, falls further when something is closer than
+1.5~metres and reaches zero at 0.6~metres, and turns run at 70\,\% of the rate asked.
+
+VOA could not stop anything as delivered, which was found by reading its source. The bridge passed on both
+the raw and the corrected velocity, so every command reached the robot twice and the raw one undid the
+correction. The bridge now drops the raw velocity while corrected ones arrive, and lets it through again
+half a second after they stop. The app's joysticks report zero about 160 times a second even when nobody
+touches them, and VOA took each of these as a command to stand still, which overwrote every velocity from a
+program. Untouched joysticks are now ignored. Finally, VOA's settings file named a program that does not
+exist, so none of its settings had ever been applied.
+
+Every motion call of the interface starts VOA if it is not running, and waits for the depth camera. A check
+that gets no data sees no obstacle, so during the motion the robot is stopped if the point cloud is more than
+a second old, or if VOA's corrected velocities stop for half a second: from then on, the bridge would let the
+program's velocity through unchecked. VOA corrects every velocity, Nav2's too, so it is switched off whenever
+navigation starts (Chapter~\ref{sec:navigation}), and the next motion call of the interface switches it on
+again. The two never run at the same time.
+
+The interface still offers the camera's view as readings. With the 20-degree tilt undone and the floor
+removed, \texttt{scan()} gives the nearest obstacle in each 5-degree slice across 90 degrees ahead, and
+\texttt{clearance()} the nearest one in a strip as wide as the body. The web panel draws these readings.
+
+\subsection{Ultrasonic Sensors}
+\label{sec:ultrasound}
+
+The two ultrasonic sensors, one at the front and one at the rear of the body, send out a short sound pulse
+above the range of hearing and time its echo. The interface reports their readings as a pair of distances,
+\texttt{bot.ultrasound}, but does not use them to stop the robot itself. The obstacle avoider uses the rear
+one when backing up (Subsection~\ref{sec:depth}). Three properties of the sensors, found while testing them,
+make them hard to use for more. Their beam is wide, so an object well off to the side gives the
+same reading as one straight ahead, and a walk down a narrow corridor would stop for the walls. When there
+is no echo, the reading is not an empty value but a distance far beyond the sensor's real range. And the
+rear sensor cannot read below a fixed floor value, which it also reads when the robot is lying down. A
+reading therefore has to be interpreted before it can mean ``something is there''. The beam width and the
+lowest reading are measured in Chapter~\ref{sec:results}. Navigation, which does use the sensors, has to
+deal with all three properties. How it does so is described in Chapter~\ref{sec:navigation}.
+
+\subsection{Tilt and Odometry}
+\label{sec:tilt-odom}
+
+The tilt sensor reports the body's orientation, which the interface turns into two angles: roll (leaning
+to the side) and pitch (nose up or down), readable as \texttt{bot.attitude}. Its only use in the interface
+is the safety check of Subsection~\ref{sec:motion}: a motion stops if either angle goes past 30 degrees,
+which a robot walking on a level floor never reaches.
+
+The odometry is what every motion call measures its progress by, so its errors become the robot's errors.
+Two of them had to be dealt with. First, the leg odometry counted short: it reported less distance than the
+robot had actually walked, by an amount measured with a tape measure (Chapter~\ref{sec:results}). The
+bridge was changed to scale the odometry up by the same amount, so that \texttt{walk(2.0)} walks two
+metres. Second, the odometry jumps by more than a metre in a single step when the robot stands up, even
+though the robot has not moved from the spot. A single walk is not affected, since it measures from where
+the robot is when it starts. A program that builds up a picture of its surroundings from the odometry
+would, however, place everything it had seen before the stand a metre wrong. The interface therefore
+offers \texttt{pose\_settled()}, which waits until the odometry has stopped changing, and such programs
+call it after standing up.
+
+The odometry is still only an estimate. Like any estimate from counting steps, its error grows the
+further the robot walks, and nothing in the robot's own sensors corrects it. This is the main reason why
+the navigation in Chapter~\ref{sec:navigation} does not rely on it alone.
+
+\subsection{Front Camera}
+\label{sec:front-camera}
+
+The front camera is a wide-angle colour camera in the robot's face. It is read by the motion computer,
+which streams it over the network with RTSP, a common format for sending live video. The interface can
+take a single picture from the stream with \texttt{camera.grab()}, and the web panel shows the live
+stream. Nothing in the interface uses the picture to decide anything. It is there to show what the robot
+sees.
+
+One problem had to be fixed on the motion computer. When the robot is switched on, two programs start at
+the same time: the server that offers the stream, and the program that feeds the camera's picture into it.
+If the feeding program started first, it found no server, gave up, and left the camera without a picture
+until the next restart. It now runs in a loop that tries again every two seconds until the server is up.
+
+\subsection{Limitations}
+\label{sec:sensing-limitations}
+
+The robot's own sensors leave large parts of its surroundings unseen. The main limitations are:
+
+\begin{itemize}
+  \item \textbf{The sides are not watched.} The depth camera sees ahead, and the rear ultrasonic sensor
+    behind. Walking sideways is blind, as noted in Section~\ref{sec:interface}, and so is anything beside the
+    robot during a turn until the robot has turned towards it.
+  \item \textbf{The depth camera can be fooled by repeating patterns.} Since it matches the same spot in two
+    images, a pattern that repeats, such as a fence made of metal grid, can be matched wrongly and give
+    points that are not there. This happened on a bridge with such fences, where the camera saw obstacles
+    about half a metre ahead of the robot. A stricter camera setting was chosen, which makes such false
+    matches less likely but does not rule them out.
+  \item \textbf{Low and thin obstacles can be missed.} Anything lower than 8~centimetres is dropped
+    together with the floor, and the thinning of the cloud to five-centimetre cubes can lose very thin
+    objects.
+  \item \textbf{The odometry drifts.} The robot's own sensors give no way of knowing where it is in a
+    building, only how far it has moved since it started, with an error that grows with the distance walked.
+  \item \textbf{The ultrasonic sensors are hard to read.} They cannot tell an obstacle ahead from one to
+    the side. The interface leaves it to the program to interpret them, and only the obstacle avoider uses the
+    rear one.
+\end{itemize}
+
+\subsection{Summary}
+\label{sec:sensing-summary}
+
+The robot came with a depth camera, two ultrasonic sensors, a tilt sensor, leg odometry and a front camera.
+Getting their data to a program at a useful rate meant changing the vendor's bridge, which passed on far
+more messages than the perception computer could read, and replacing the camera's driver. The depth
+camera is the sensor the interface relies on most, through the vendor's obstacle avoider, which corrects every
+velocity once three faults in it and the bridge were fixed. A camera or avoider that goes quiet stops the
+robot rather than being read as a clear way. The other sensors are reported as plain values, and the odometry
+measures each motion. What the robot's own sensors cannot do is see behind and beside it, or tell where it
+is in a building. Chapter~\ref{sec:navigation} describes the navigation that was added for that.
+
+
+\section{The Web Panel}
+\label{sec:panel}
+
+The sections above describe programs that move the robot. This section describes the web panel, the page from
+which a person operates the robot in a browser on a phone or a laptop. Subsection~\ref{sec:panel-reach} describes how the panel is reached,
+Subsection~\ref{sec:panel-shows} what it shows, and Subsection~\ref{sec:panel-controls} what it controls. How
+the panel stops the robot is part of Chapter~\ref{ch:safety}.
+
+\subsection{Reaching the Panel}
+\label{sec:panel-reach}
+
+The panel is a program on the perception computer, built on the interface of Section~\ref{sec:interface} and on
+the navigation of Chapter~\ref{sec:navigation}. It serves a single page, which carries everything it needs with
+it, down to its typeface, so that it also works where there is no internet. It can be opened in two ways. The
+first is over a VPN (virtual private network), which links the robot and the operator's laptop or phone over the
+internet with encryption, as if they were on the same local network. The second is the robot's own Wi-Fi
+hotspot, the network the app uses, which works anywhere the robot is, also with no internet. Only one command
+reaches the robot at a time: commands from the page are queued and carried out one after the other, so that two
+buttons pressed at once cannot send the robot conflicting commands.
+
+\subsection{What the Panel Shows}
+\label{sec:panel-shows}
+
+The page is updated twice a second with the robot's state: battery, posture, whether navigation is running,
+whether the camera and the heartbeat are running, both ultrasonic readings, the body's tilt and its pose. The
+distances from the depth camera (Subsection~\ref{sec:depth}) are drawn as a fan seen from above, and the robot
+itself is drawn in 3D from the angles of its twelve joints, so that its posture can be seen from anywhere. The
+front camera and the depth camera's colour picture can be watched as live video. A video stream only runs
+while someone is watching it, since it costs computing time on a computer that has little to spare
+(Subsection~\ref{sec:sensor-data}), and since the pictures show people (Section~\ref{sec:privacy}).
+
+On a loaded floor, the page shows the floor's map with the robot on it, the saved places, the goal and the route
+that Nav2 has planned, as described in Section~\ref{sec:nav-use}.
+
+\subsection{What the Panel Controls}
+\label{sec:panel-controls}
+
+The panel offers the calls of the interface as buttons: standing up, lying down and walking a set distance. The
+robot can also be driven by hand with an on-screen joystick that has to be held: the page sends the stick's
+position about ten times a second, and the robot is stopped 0.3~seconds after the last message arrives. Letting
+go, closing the page or losing the network therefore all stop the robot. The drive goes through the
+interface's \texttt{steer}, so the vendor's obstacle avoider stops it, ahead and backing up, as described in
+Subsection~\ref{sec:depth}. Driving by hand is refused while navigation runs.
+
+For navigation, a floor is loaded, the robot is told where it stands by pressing the spot on the map, and it is
+sent to a place by pressing a point on the map or the button of a saved place. A goal under way can be ended with
+Cancel, which leaves navigation running. A text typed into the panel is spoken aloud by the robot, in a voice
+made by a speech synthesizer that runs on the Orin without the internet. Finally, an emergency stop button is
+always visible, as described in Section~\ref{sec:estop}. The Orin serves a web page of its own, for
+starting and watching mapping walks (Section~\ref{sec:viewer}), which also shows the thermal camera's picture.
+
+\chapter{Mapping and Localization}
+\label{sec:slam}
+%aj this can be another chapter
+% DONE: own chapter, with the localizer (Section sec:localization) added.
+
+
+
+Simultaneous localisation and mapping (SLAM) estimates the pose of the robot while incrementally constructing a map of its environment.
+In this work, a 3D map of the facility is constructed from lidar data acquired while the robot walks, and the resulting map is subsequently used for localisation and path planning.
+All SLAM software runs onboard the Jetson Orin Nano, and mapping runs are started and monitored through a web interface hosted on the Orin.
+
+The mapping pipeline is shown in Fig.~\ref{fig:slam_pipeline}.
+The Livox driver publishes point clouds at 10~Hz and inertial measurements from the integrated IMU at 200~Hz.
+FAST-LIO2~\cite{xu2022fastlio2} fuses these two streams to estimate the sensor pose (Section~\ref{sec:fastlio_impl}).
+A mapping node developed for this project accumulates the registered scans into a live map and, at the end of a run, a persistent map.
+The persistent map is post-processed in three stages: removal of dynamic objects (Section~\ref{sec:ghosts}), generation of 2D floor maps for navigation (Section~\ref{sec:floormaps}), and generation of a 3D visualisation (Section~\ref{sec:viewer}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        node distance=7mm and 8mm,
+        box/.style={draw, rounded corners, align=center, text width=31mm,
+                    minimum height=11mm, font=\small}]
+        \node[box] (lidar) {Livox Mid-360S\\lidar + IMU};
+        \node[box, right=of lidar] (drv) {Livox ROS~2 driver\\10~Hz points, 200~Hz IMU};
+        \node[box, right=of drv] (lio) {FAST-LIO2\\pose, registered scan, gravity};
+        \node[box, below=of lio] (wrap) {Mapping node\\live map, scan log};
+        \node[box, left=of wrap] (web) {Web interface\\5~Hz update};
+        \node[box, below=of wrap] (post) {Post-processing\\dynamic objects, floor maps, viewer};
+        \draw[-{Stealth}] (lidar) -- (drv);
+        \draw[-{Stealth}] (drv) -- (lio);
+        \draw[-{Stealth}] (lio) -- (wrap);
+        \draw[-{Stealth}] (wrap) -- (web);
+        \draw[-{Stealth}] (wrap) -- (post);
+    \end{tikzpicture}
+    \caption{Mapping pipeline on the Jetson Orin Nano.}
+    \label{fig:slam_pipeline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/slam/map_pipeline.png}
+    \caption{High level overview of the SLAM pipeline}
+    \label{fig:slamhighlevel}
+\end{figure}
+
+\section{Lidar-inertial odometry with FAST-LIO2}
+\label{sec:fastlio_impl}
+
+FAST-LIO2 fuses the lidar with the inertial measurement unit (IMU) built into it, as shown in
+Figure~\ref{fig:fastlio_pipeline}. The IMU measures acceleration and rotation 200 times a second, and every
+sample is used to predict how the sensor has moved since the last scan. Each lidar scan, 100~milliseconds of
+points, is first corrected for that motion, so that all its points are given as if they had been measured at the
+end of the scan. Each point is then matched to the nearest surface in the map built so far, and the distance from
+the point to that surface is the error to be removed. An iterated Kalman filter weighs the IMU's prediction against
+these errors and finds the pose that fits both best, repeating the match with the new pose until it settles
+(Figure~\ref{fig:iterated_update}). The scan is then added to the map, and the next scan is matched against it.
+Fusing the two sensors is what makes this work on a walking robot: the IMU follows the quick jolts of each step,
+which the lidar alone would blur, and the lidar stops the slow drift that the IMU alone would build up.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/slam/fastlio_pipeline.png}
+    \caption{How FAST-LIO2 fuses the lidar and its IMU. The IMU's prediction runs continuously; steps 3 to 8 repeat
+    for every lidar scan, ten times a second.}
+    \label{fig:fastlio_pipeline}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/slam/iterated_update.png}
+    \caption{The iterated update in a corridor. The IMU's prediction (orange) is uncertain in every direction; the
+    lidar's match to the walls (blue) pins the robot sideways but hardly along the corridor. The update (green)
+    combines the two.}
+    \label{fig:iterated_update}
+\end{figure}
+
+FAST-LIO2 was compiled from the authors' ROS~2 implementation.
+In addition to parameter adaptation, three modifications were required to obtain reliable operation on a legged platform.
+
+\subsection{Parameters}
+
+The parameters that deviate from the default Mid-360 configuration are listed in Table~\ref{tab:fastlio_params}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{FAST-LIO2 parameters adapted for the robot.}
+    \label{tab:fastlio_params}
+    \begin{tabular}{lll}
+        \toprule
+        Parameter & Value & Justification \\
+        \midrule
+        Extrinsic estimation & Off & Lidar--IMU extrinsics are fixed by the sensor \\
+        Voxel filter size & 0.3~m & 0.5~m removed door frames indoors \\
+        Blind distance & 0.5~m & Excludes the sensor cage and robot body \\
+        Detection range & 40~m & Rated range of the sensor \\
+        Dense output & On & All registered points are used for mapping \\
+        Internal map saving & Off & Unbounded memory growth on long runs \\
+        IMU noise (acc., gyro) & 0.1 & Default values \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Point timestamps}
+
+FAST-LIO2 compensates for motion distortion by transforming each point to the scan end time using the IMU-propagated trajectory, which requires accurate per-point timestamps.
+The original implementation derives point times from the horizontal angle, an assumption valid only for rotating lidars and not for the non-repetitive scan pattern of the Mid-360S.
+The implementation was therefore modified to use the per-point timestamps provided by the driver and to sort points temporally.
+
+\subsection{IMU starvation}
+\label{sec:imu_starvation}
+
+Initial live experiments exhibited sudden divergence, with position jumps of up to 17.7~m in a single update.
+The cause was that IMU messages were received on the same thread as scan processing, through a queue of only 10 messages (50~ms at 200~Hz).
+With a mean scan processing time of approximately 50~ms, rising to 106~ms during walking, IMU samples were dropped on roughly every second scan, causing the state propagation to fail.
+IMU and lidar callbacks were consequently assigned to separate threads, and the IMU queue was increased to 400 messages (2~s).
+
+\subsection{Gravity alignment}
+
+FAST-LIO2 estimates the gravity vector as part of its filter state.
+This estimate was exposed as a ROS topic and used to level the map.
+Since the lidar is mounted with a forward tilt of 20$^\circ$ (Section~\ref{sec:lidar-mount}) and FAST-LIO2 defines its world frame from the initial sensor orientation, the live map is initially levelled using the mean accelerometer reading over the first second, requiring the robot to be stationary at start-up.
+On run end, the map is re-levelled using the filter's gravity estimate. This correction was typically below 1$^\circ$.
+    
+\subsection{Live map and divergence detection}
+
+Each registered scan is downsampled to a 10~cm voxel grid and merged into the map. At 5~Hz, the robot pose and a top-down height image of the map are published to the web interface.
+The image is partitioned into tiles of 12.8~m $\times$ 12.8~m, and only modified tiles are re-rendered, so the update cost is independent of map size.
+
+A run is flagged as diverged if the estimated position changes by more than 4~m within 1~s, a rate physically unattainable by the robot.
+Isolated corrections of 1--3~m, caused by the filter recovering from transient drift, are logged but do not trigger the warning.
+
+\subsection{Map output}
+
+On termination, the map is stored as a gravity-aligned point cloud of 10~cm voxels together with the trajectory, full pose history, and scan log.
+Recorded sensor data can be replayed through the same pipeline, allowing a run to be reprocessed offline with different parameters.
+
+\section{Dynamic object removal}
+\label{sec:ghosts}
+
+Pedestrians passing the robot during mapping are registered as static structure and leave trails of points, referred to here as ghosts, which would obstruct path planning. These are removed in post-processing.
+
+The method exploits the fact that static structures consistently reflect the laser, whereas dynamic objects do so only momentarily. Once a person has moved, subsequent beams pass through the previously occupied space, as illustrated in Figure~\ref{fig:ghost_cleared}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figures/slam/ghost_cleared.png}
+    \caption{Removing a person's trail. Beams that passed through a voxel after it was hit (grey) mark it as a ghost;
+    voxels the beams stop at (red) are kept.}
+    \label{fig:ghost_cleared}
+\end{figure}
+The scan log is replayed, and for each voxel $c$ two quantities are accumulated:
+\begin{itemize}
+    \item $h(c)$, the number of scans with a return in the voxel;
+    \item $f(c)$, the number of scans in which a beam traversed the voxel, excluding the final $0.3~\text{m} + 0.03\,r$ before the return, where $r$ is the beam range.
+\end{itemize}
+A voxel is classified as dynamic if
+\begin{equation}
+    f(c) \geq 3
+    \quad\text{and}\quad
+    \sum_{n \in N(c)} f(n) > 2 \sum_{n \in N(c)} h(n),
+    \label{eq:ghost}
+\end{equation}
+where $N(c)$ denotes the voxel and its 26 neighbours, forming a 30~cm cube.
+Only voxels between 0.15 and 2.1~m above the floor are evaluated.
+For computational efficiency, every second scan and every second beam are used, with ray tracing limited to 10~m.
+
+The safeguards incorporated in the method, and the failure modes they address, are summarised in Table~\ref{tab:ghost_guards}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Safeguards in the dynamic object removal and the failure modes they address.}
+    \label{tab:ghost_guards}
+    \begin{tabular}{p{0.38\textwidth}p{0.52\textwidth}}
+        \toprule
+        Safeguard & Failure mode addressed \\
+        \midrule
+        Tracing of measured beams rather than a 3$^\circ$ angular grid &
+        The grid classified 34\,\% of a map as free space, as an inclined floor spans several metres within a single grid direction \\
+        Exclusion of voxels adjacent to returns in the same scan &
+        Beams grazing a wall would erase it \\
+        Evaluation over 30~cm neighbourhoods &
+        Sparse sampling of the Mid-360S may yield only a single return per 10~cm wall voxel \\
+        Height limits of 0.15--2.1~m &
+        Floors and ceilings, observed at grazing incidence, would be erased \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The method cannot remove objects that remain in the sensor's line of sight throughout the run, such as a person walking alongside the robot.
+Relocated objects and doors that change state during a run are removed in the same manner as pedestrians.
+
+\section{Floor map generation}
+\label{sec:floormaps}
+
+The navigation stack requires one 2D occupancy map per storey, whereas the SLAM output is a single 3D point cloud.
+The cloud is therefore segmented into storeys, and an occupancy map is generated for each.
+
+\subsection{Storey segmentation}
+
+An initial approach based on the height histogram of the point cloud misclassified ceilings as floors and, in one multi-storey run, bisected the upper floor.
+Storeys are instead identified from the robot trajectory, since the robot is always supported by a floor
+(Figure~\ref{fig:storey_split}):
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/slam/storey_split.png}
+    \caption{Storeys found from the path walked on a multi-storey run. Left: the floor height under the robot over
+    time. Right: the time spent walking level in each 0.2~m of height; storeys are split where less than 2~s is
+    spent over at least 0.4~m of height.}
+    \label{fig:storey_split}
+\end{figure}
+
+\begin{enumerate}
+    \item Trajectory segments with level locomotion are extracted (speed $\geq$ 0.1~m/s, inclination $<$ 5$^\circ$).
+    \item The floor height is computed as the sensor height minus the sensor-to-floor offset (approximately 0.46~m).
+    \item The time spent in level locomotion is accumulated in 0.2~m height bins.
+    \item Storeys are separated where at least 0.4~m of height accumulates less than 2~s per bin.
+    \item Storeys with less than 10~s of locomotion, such as stair landings, are discarded.
+\end{enumerate}
+Floors and ramps accumulate well above this threshold (more than 4~s per bin on a 1.2$^\circ$ ramp), whereas staircases accumulate only 1--2~s.
+Consequently, gradual drift and shallow ramps remain within a single storey while distinct floors are separated.
+Each point is assigned to the storey of the nearest trajectory segment and retained if it lies between 0.3~m below and 2.4~m above the local floor height.
+
+\subsection{Occupancy grid}
+
+Each storey is discretised into a 2D grid with 10~cm resolution.
+A cell is classified as occupied when the vertical extent of its points is at least 1~m, which excludes most furniture while retaining tall obstacles such as shelving (Figure~\ref{fig:wall_detection}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/slam/wall_detection.png}
+    \caption{Which columns of points become walls in the floor map. A column must reach at least 1~m in height, with
+    gaps of up to 20~cm allowed, so walls, a sparsely scanned wall and a cabinet are kept, while tables, chairs and the
+    floor and ceiling alone are not.}
+    \label{fig:wall_detection}
+\end{figure}
+Due to the sparsity of the map, vertical gaps of up to 20~cm are tolerated within a column; requiring continuous columns produced fragmented corridor walls, while the gap tolerance increased the number of wall cells by approximately 40\,\% without thickening walls.
+Connected components shorter than 0.5~m are removed as noise.
+The result is exported in the standard map format of the ROS~2 navigation stack.
+
+\subsection{Drift compensation for single-storey maps}
+
+For runs designated as single-storey, residual vertical drift is removed prior to map generation.
+As the sensor height is constant on a level floor, any vertical variation in the trajectory is attributed to drift, and each point is corrected by the drift estimated at the trajectory segment from which it was most likely observed.
+
+\section{Visualisation}
+\label{sec:viewer}
+
+The web interface supports three operating modes: static scanning with the robot stationary, recording with offline processing on completion, and live mapping with continuous display of the map, trajectory, and robot pose.
+Mapping continues onboard if the connection to the interface is lost.
+For each saved map, a standalone 3D viewer is generated, displaying the point cloud coloured by height with optional overlays of the occupancy map and trajectory.
+
+\section{Localization on a Saved Map}
+\label{sec:localization}
+
+FAST-LIO2 tells how the robot has moved since it was started, but not where it is on a map saved on an earlier
+day. A localizer, a program on the Orin, finds that place. About once a second, it takes the scans FAST-LIO2 has
+matched over the last three seconds, thins them to 10~cm voxels, and searches for the pose at which they fit
+best against the 3D cloud saved from the floor's mapping walk. Between these fixes, FAST-LIO2 carries the pose
+forward. Each fix only moves the correction 30\,\% of the way towards it, so that the robot's pose on the map
+does not shake by a few centimetres every second.
+
+The search needs a starting guess: a person tells the robot roughly where it stands, ``I am here'', and the
+localizer searches around that point (Section~\ref{sec:floors}). It also needs FAST-LIO2's idea of level to be
+right. If FAST-LIO2 was started while the robot was still moving, for instance right after it stood up, its frame
+can be tilted, and the localizer then gives no fixes at all while the tilt is more than 1.5 degrees. Whether the
+robot counts as placed on the map is decided on the perception computer, as described in
+Section~\ref{sec:floors}. How often the fixes were accepted on real walks is given in
+Chapter~\ref{sec:results}.
+
+\chapter{Navigation}
+\label{sec:navigation}
+
+This chapter describes how the robot was made to walk by itself to a place on a map. Section~\ref{sec:nav-goal}
+states what navigation had to add to the robot, and Section~\ref{sec:nav-where} shows where its parts
+run. Section~\ref{sec:nav2} introduces Nav2, the navigation software used, and Section~\ref{sec:mppi}
+the controller that steers the robot. Sections~\ref{sec:nav-sensors} to~\ref{sec:nav-link} describe how
+the robot's sensors are brought into navigation, the last check every command passes, and the link between
+the two computers. Section~\ref{sec:floors} covers maps and named places, and
+Section~\ref{sec:nav-use} how a program and the web panel use them. Section~\ref{sec:nav-choices}
+discusses the main design choices, Section~\ref{sec:nav-limitations} the limitations, and
+Section~\ref{sec:nav-summary} sums up.
+
+\section{Requirements} % aj change title
+% DONE: renamed.
+\label{sec:nav-goal}
+
+Section~\ref{sec:sensing} ended with what the robot's own sensors cannot do: they do not tell the robot
+where it is in a building, and they hardly see beside or behind it. The interface of
+Section~\ref{sec:interface} can walk the robot a given distance and stop in front of a wall, but it cannot
+take it to the other end of a corridor, through a door and round the people in the way.
+
+The goal of navigation was to let a program, or a person using the web panel, name a place on a map of a
+floor and have the robot walk there by itself. On the way it should choose a route, keep to it, walk round
+things that are not on the map, and stop safely when it cannot go on. Two requirements came from the rest of
+the project. Navigation had to be built on the interface without changing it, as stated at the end of
+Section~\ref{sec:interface}. And it had to run on the computer that was added to the robot, an NVIDIA Jetson
+Orin together with the lidar, so that taking the Orin off would leave a robot that works as it came from the
+manufacturer.
+
+\section{Distribution Between the Computers} % aj change title
+% DONE: renamed.
+\label{sec:nav-where}
+
+Figure~\ref{fig:nav-where} shows how navigation is split between the perception computer and the Orin.
+Everything that plans and steers runs on the Orin: Nav2, the processing of the lidar into obstacles, and the
+lidar odometry from FAST-LIO2 together with the localizer that places the robot on the map. The perception
+computer keeps the interface, the web panel, and the robot's own sensors, which are connected to it or to
+the motion computer. A small program on each computer joins the two over the network.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/nav-where.eps}
+\caption{Where navigation runs. The Orin plans and steers; the perception computer keeps the interface and
+the robot's own sensors, and sends the Orin's velocity on to the walking controller. The link program on each
+side joins the two over UDP. FAST-LIO2 and the localizer are shown grey, since they are described elsewhere.}
+\label{fig:nav-where}
+\end{figure}
+
+There were three reasons to run Nav2 on the Orin rather than on the perception computer. First, the
+controller chosen for the robot, described in Section~\ref{sec:mppi}, only exists in a newer version of
+Nav2 than the one the perception computer can run: its operating system and ROS~2 version are the
+vendor's, and Nav2 Humble needs both to be newer. Second, the perception computer was already short of
+computing time, as described in Subsection~\ref{sec:sensor-data}. Third, all navigation on the Orin means
+that the robot can be put back to its original state by taking the Orin off.
+
+\section{The Nav2 Framework} % aj change title
+% DONE: renamed.
+\label{sec:nav2}
+
+Nav2 is the standard navigation software for ROS~2~\cite{macenski2020marathon, macenski2022ros2}. It is not a single program but a set of servers, each
+with one job, held together by a behaviour tree: a description of the steps of a navigation task and what
+to do when one of them fails. With the tree that comes with Nav2, a goal is handled as follows. The route
+planner finds a route from the robot to the goal on the map, and plans it again once a second. The
+controller then steers the robot along that route, ten times a second. If the controller cannot go on, the
+tree tries recoveries, such as turning on the spot, backing up a little or waiting, and then plans again.
+Only when these fail too is the goal given up.
+
+Both the planner and the controller see the world as a costmap: a grid of five-centimetre cells, each
+holding a cost from free to lethal, where lethal means that the robot's centre cannot be there without it
+touching something. Cells near an obstacle are given a cost that falls off with the distance, called
+inflation, so that routes keep away from walls rather than graze them. Two costmaps are kept. The global
+costmap covers the whole floor and is used for planning the route. It holds the floor's map and what the
+lidar sees. The local costmap is a six by six metre window that moves with the robot and is used for
+steering. It holds what the lidar and the depth camera see right now, and is updated ten times a second.
+
+The lidar's points are not put into the costmaps as they come. They first pass through terrainAnalysis, a
+program from Carnegie Mellon University, which gives each point its height above the ground around it~\cite{cao2022exploration},
+rather than above a flat floor. A ramp is then ground and not a wall, and a step or a box shows up as a
+height. Points between 15~centimetres and 2~metres above the ground are obstacles. terrainAnalysis was set
+up for the robot's size: anything higher than 0.7~metres above the ground is treated as something the robot
+can walk under, since the original setting of 1.5~metres made the tops of door frames into obstacles.
+
+The route planner is Smac~2D, which looks for the cheapest route through the global costmap. It was chosen
+over Nav2's simplest planner because it can be told to count cost as distance: a route through the middle
+of a door is then cheaper than one that grazes its frame. With the simplest planner, routes cut the corners
+of doors, and the controller got stuck at the frame. For the same reason, the inflation in the global
+costmap reaches further, 0.7~metres, than in the local costmap, where it is 0.45~metres; a shorter
+inflation made the planner fail next to the corners of boxes.
+
+\section{The MPPI Controller}
+\label{sec:mppi}
+
+The controller decides, ten times a second, which velocity to send to the robot. The one used is MPPI, which
+stands for Model Predictive Path Integral~\cite{williams2016mppi, macenski2023desks}. It works by trying many futures and choosing among them, as
+shown in Figure~\ref{fig:mppi}. In every cycle it draws 2000 random variations of the velocity it sent last,
+each a sequence of velocities for the next three seconds. For each sequence it works out where the robot
+would walk, and scores that path with a set of rules, called critics. Then it blends the sequences
+together, giving the best-scoring ones by far the most weight, and sends the first velocity of the blend.
+The next cycle starts again from there.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/mppi.eps}
+\caption{The idea behind MPPI, drawn with nine sampled paths instead of 2000. Each path is scored by the
+critics; the velocity sent is a weighted blend of all of them, dominated by the cheapest.}
+\label{fig:mppi}
+\end{figure}
+
+The critics are what make the robot behave as wanted. One gives a high cost to paths that touch lethal
+cells in the local costmap, and a rising cost to paths near them. Three keep the robot on the planned route,
+along it and pointed the same way. Two pull it towards the goal and its final heading once it is close, one
+makes it prefer walking forward over backward, and one keeps the velocities within the robot's limits.
+These limits are 0.5~metres per second forward, 0.2 backward and 0.8~radians per second of turning. The
+robot is treated as one that cannot walk sideways, although it can, so that it always walks towards where
+it is going and the depth camera, which only looks ahead, sees the way.
+
+MPPI replaced an earlier controller, Regulated Pure Pursuit (RPP)~\cite{macenski2023rpp}, which follows a point a short distance
+ahead on the route and slows down as the costmap cost around it rises. With the robot's costmaps, RPP was a
+poor fit. It stopped dead whenever a lethal cell came onto its path, and it crept at its lowest speed
+wherever there was some cost, which in narrow places was almost everywhere. MPPI, which only cares whether
+a whole path is clear, kept its speed through the same places and steered round what RPP stopped for. The
+comparison is given in Chapter~\ref{sec:results}, and how the change was made is described in
+Section~\ref{sec:nav-choices}.
+
+MPPI has one failure of its own. When every one of its 2000 paths touches something, which happened at
+some door frames, it has nothing to choose, and fails that cycle. It tries again in the next cycle, and only
+after half a second of failed cycles does it hand the problem to the behaviour tree's recoveries. After a walk on which
+no path turned sharply enough to get round a door frame, the paths were allowed to turn more sharply, and
+2000 were drawn instead of 1000.
+
+\section{The Robot's Sensors in Navigation}
+\label{sec:nav-sensors}
+
+The lidar is the main sensor for navigation. It sees all round the robot, but it is mounted on top of the
+body and cannot see the floor just in front of the robot's nose. The depth camera of
+Subsection~\ref{sec:depth} covers that gap (the vendor's obstacle avoider is off while navigation runs), and the front ultrasonic sensor covers glass, which both the
+lidar and the camera see through.
+
+\paragraph{The depth camera.} The perception computer turns ten of the camera's thirty point clouds a
+second into points around the robot's body, using the same mounting angle as in Subsection~\ref{sec:depth},
+and sends them to the Orin. Only points between 0.25 and 3~metres from the lens are sent, since the camera
+cannot measure closer, and a false match on the bars of a railing once put a point 12~centimetres in front
+of the lens, which stopped the robot. On the Orin, only the points in front of the robot's nose are kept,
+since beside and behind it is the lidar's job.
+
+These points go into the local costmap through a layer called the Spatio-Temporal Voxel Layer (STVL)~\cite{macenski2020stvl}. It
+stores them in a three-dimensional grid of ten-centimetre cubes, called voxels, that forget: each voxel
+fades out 2.5 seconds after it was last seen. It also clears voxels that the camera now sees through, and
+those under the robot's feet. The short memory was chosen after a walk on a bridge in afternoon sun. Glare
+on the glossy floor appeared to the camera as an obstacle half a metre ahead. With the 15-second memory
+used at first, the robot stepped onto the spot, where the camera could no longer see it to clear it, and
+stood stuck for about twenty seconds.
+
+The depth camera is kept out of the global costmap, so routes are planned on the map and the lidar only. An
+earlier version had the camera there too, and a mark that only the camera saw closed an open doorway, which
+left the planner with no route.
+
+\paragraph{The ultrasonic sensors.} The sonar beams are too wide for the costmap: a reading drawn as a
+30-degree arc made doorways look narrower than they were. The front sensor is therefore only used by the
+collision monitor, described in Section~\ref{sec:collision-monitor}, which can stop or slow the robot but
+not change its route. Its readings are cut off at 0.8~metres, since further out its wide beam turned a chair
+to the side into a wall across the corridor. As described in Subsection~\ref{sec:ultrasound}, a reading at
+the end of the range means that nothing was seen. This has to be passed on as such: at first, the highest
+reading was passed on as an obstacle at that distance, and since each reading reached the collision monitor
+a fraction of a second late, while the robot had walked on, the monitor saw that false obstacle inside its
+slow-down zone. The robot slowed to half speed hundreds of times on a walk across the bridge, with nothing
+in front of it. Readings at the end of the range are now passed on as infinitely far, which the monitor
+ignores (Chapter~\ref{sec:results}). The rear sensor is not used to steer, but it is still checked to be
+arriving, together with the camera.
+
+In practice, the collision monitor did not stop the robot for glass. The sensor's lowest reading, 0.28~metres,
+lies just beyond the stop zone once it is measured from the centre of the robot, and readings that arrive late are
+dropped by the monitor altogether. On one walk the robot walked into a glass door. The link program on the Orin
+(Section~\ref{sec:nav-link}) therefore checks the front sensor itself: while it reads 0.35~metres or less, the
+forward part of every velocity is set to zero. Turning and backing away are still allowed, so that the behaviour
+tree's recoveries can get the robot free, and a reading older than 0.3~seconds does not hold the robot back.
+This rule is tested in Section~\ref{sec:res-glass}.
+
+\section{The Collision Monitor}
+\label{sec:collision-monitor}
+
+Every velocity MPPI computes passes through Nav2's collision monitor before it leaves the Orin. The monitor
+looks only at the lidar's points as terrainAnalysis gives them, the depth camera's voxels and the front sonar,
+not at the costmaps, and it has two zones in front of the robot, shown in Figure~\ref{fig:zones}. If anything is in the
+stop zone, the velocity is replaced by zero. If anything is in the slow-down zone, it is halved.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/zones.eps}
+\caption{The collision monitor's two zones, seen from above, measured from the centre of the robot. They are
+only as wide as the body and only in front of it.}
+\label{fig:zones}
+\end{figure}
+
+The zones are deliberately narrow. Door frames pass five to twenty centimetres beside the robot, and a wider
+zone would stop it in every door. And the zones are only in front: the monitor in this version of Nav2 does
+not look at which way the robot is going, so a zone behind it would stop it from walking away from a wall it
+had backed up to. The monitor's job is not to steer round anything, which is MPPI's, but to catch what MPPI
+missed, such as something that appeared too late for the costmap, or a glass door that only the sonar sees.
+
+\section{The Link and Its Safety Rules}
+\label{sec:nav-link}
+
+The two computers are joined by a pair of small programs, both called \texttt{orin\_nav}, which exchange
+short UDP messages. On the perception computer, the link offers the same ROS~2 action that Nav2 itself
+offers, so that a program sends a goal there exactly as it would to a local Nav2, and the link passes the goal
+on. The Orin sends back how the goal stands twice a second, the planned route, its local costmap, and the
+velocity MPPI wants. The perception computer then publishes that velocity to the walking controller, the
+same way the interface does.
+
+Since a robot steered from another computer can be left walking when that computer stops talking, both
+sides follow a set of rules:
+
+\begin{itemize}
+  \item \textbf{Velocity is only passed on while a goal runs.} When the goal ends, is cancelled, or an
+    emergency stop is called, the perception computer sends zero velocity a few times and then nothing, so
+    that the panel's own motions are not overridden.
+  \item \textbf{The velocity is checked again on arrival.} It is held within the same limits that MPPI
+    uses, and sideways velocity is dropped.
+  \item \textbf{Silence means stop.} If no velocity has come from the Orin for 0.3~seconds, three of MPPI's
+    cycles, the perception computer sends zero.
+  \item \textbf{Each side lets go of the other.} The Orin cancels its goal after one second without hearing
+    from the perception computer, and the perception computer ends its goal after two seconds without hearing
+    from the Orin.
+  \item \textbf{Nothing forward when the front sonar sees something close.} As described in
+    Section~\ref{sec:nav-sensors}, a front reading of 0.35~metres or less removes the forward part of the velocity.
+  \item \textbf{No sensors, no commands.} If the depth camera, either sonar or the lidar's terrain data
+    stops for one second, the Orin sends no velocity, and the rule above stops the robot.
+  \item \textbf{A goal with no route is refused at once.} Before the behaviour tree gets a goal, the Orin
+    plans a route to it once. If there is none, it clears the global costmap, since a door seen shut earlier
+    may be open now, and tries again. If there is still no route, the goal is refused with that reason,
+    instead of the tree spending a minute on recoveries that cannot help.
+\end{itemize}
+
+The Orin's Nav2 is started from the perception computer over SSH, and lives as long as that SSH connection.
+Stopping navigation on the perception computer, or the perception computer losing the network, therefore
+stops it on the Orin too. Navigation also refuses to start until the robot is standing and its odometry has
+settled, for the reason given in Subsection~\ref{sec:tilt-odom}: a costmap built across the jump in the
+odometry at stand-up shows a clear way straight into a real wall.
+
+\section{Floors and Places}
+\label{sec:floors}
+
+A floor is the map of one level of a building, made from a walk with the lidar. The map is a grid of the
+same kind as a costmap, in which each cell is free, a wall, or never seen. Three changes are made to a map
+before it is used for navigation. First, never-seen cells count as walls, so that routes only lead over floor
+that has actually been mapped as free. Second, the cells within 0.6~metres of the path walked while mapping
+are made free, since the mapping leaves the start of the walk and cluttered rooms partly unseen, and the
+robot has been there. Third, where the walked path crosses a wall, the wall must be a door, open at the time
+or with its door leaf mapped as wall, and a 0.8-metre gap is opened there. One long walk crossed sixteen such
+cells, and had no route past its first door without this step. Nav2 cannot plan a route from one map to
+another, so a walk that goes up or down a ramp is flattened into a single floor.
+
+A place is a named point on a floor, such as ``lab door'', saved as a file next to the floor's map. A place
+can be saved where the robot stands, or at a point picked on the map. A place, or a point given as a goal, is
+refused if it lies in a wall or closer to one than half the robot's width, since the planner could not plan
+a route there.
+
+Starting navigation on a floor takes two steps. Loading the floor starts Nav2 on the Orin with that map. At
+that point the robot is not yet placed on it: there is no route to plan until the localizer has found where
+the robot is. The second step is to tell the robot roughly where it stands, ``I am here'', after which the
+localizer searches around that point. A separate check on the perception computer then decides whether the
+robot is placed, from how recently the localizer has matched the lidar to the map and how well the walls fit.
+A goal is refused while the robot is not placed, and a walk stops if the robot loses its place on the way.
+
+\section{Using Navigation}
+\label{sec:nav-use}
+
+Navigation is used through \texttt{StackRobot}, a class built on the interface's \texttt{Lite3}, which adds
+floors, places and goals without changing what it inherits. Listing~\ref{lst:nav} shows a program that walks
+the robot to a place.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:nav,
+  caption={A program that walks the robot to a named place. The calls wait, like the interface's own, and return how the goal ended.}]
+with StackRobot() as bot:
+    bot.stand()
+    bot.load_floor('lab2')                 # Nav2 on the Orin, on this map
+    bot.set_pose(-0.2, 0.0, 0)             # "I am here": waits until placed
+    status = bot.go_to('lab door')         # or go_to_point(x, y)
+    if status != SUCCEEDED:
+        print('did not get there:', bot.lost_why() or status)
+    bot.sit()
+\end{lstlisting}
+
+The calls follow the design of the interface (Subsection~\ref{sec:choices}): they wait until the goal is
+reached or given up, and they refuse with a message when something is missing, such as a floor that is not
+loaded or a robot that is not placed. A goal can be ended from another thread with \texttt{goto\_cancel()}, which
+leaves Nav2 running, or with the emergency stop, which also stops Nav2. Both leave the robot standing still.
+
+The web panel offers the same through a map of the loaded floor. A person places the robot by clicking
+where it stands, and sends it somewhere by clicking a point or a saved place. The panel draws the planned
+route and the local costmap on the map while the robot walks, and the robot says what it is doing: ``On my
+way'' when the goal is sent, ``I'm here'' when it arrives, and ``I couldn't get there'' when the goal fails
+or is refused.
+
+\section{Design Choices}
+\label{sec:nav-choices}
+
+\paragraph{Nav2 on the Orin, not on the perception computer.} The first version of navigation ran Nav2 on
+the perception computer, with the RPP controller, using the vendor's version of ROS~2. This had the
+advantage that everything ran in one place, and the disadvantages described in
+Section~\ref{sec:nav-where}: the better controller was not available, and the computer was short of
+time. Moving Nav2 to the Orin added the link and its safety rules, and with them a second way for things
+to fail. The rules of Section~\ref{sec:nav-link} are the price of that move, and of keeping the robot easy
+to return to its original state.
+
+\paragraph{A step-by-step change of controller.} RPP was not replaced in one step. First, MPPI was run on
+the Orin beside the working navigation, on real walks, computing the velocities it would have sent while
+RPP drove; this is called shadow mode. The logs showed where MPPI would have done better and where it
+failed, which was in doors, before it had ever moved the robot. Next, MPPI drove while the perception
+computer still planned the route, then the depth camera and the sonars were brought over to the Orin, and
+only when the robot had walked the same routes under MPPI was the old navigation deleted. At every step,
+the previous step could be gone back to.
+
+\paragraph{terrainAnalysis kept.} After a false obstacle at the start of a walk (Section~\ref{sec:nav-limitations}),
+terrainAnalysis was once replaced by a flat scan of the lidar as the obstacle source, so that nothing would be
+remembered. On the robot this failed at once: it reported obstacles from its first goal, got stuck in doors and
+planned from inside lethal cells, and the change was undone the same day. The likely cause is that a flat scan
+measures heights from the body, not from the ground, so the body's pitch while walking puts the floor itself
+into the scan. Height above the local ground, which is what terrainAnalysis adds, turned out to be essential.
+
+\paragraph{The sensors only where they help.} Each sensor was given only the jobs it does well, rather than
+being put everywhere. The lidar is in both costmaps; the depth camera only in the local costmap, and only in
+front of the robot; the sonar only in the collision monitor. Each of these limits was set after the sensor,
+put somewhere else, had stopped the robot for something that was not there.
+
+\section{Limitations}
+\label{sec:nav-limitations}
+
+\begin{itemize}
+  \item \textbf{The terrain memory close to the robot cannot forget.} terrainAnalysis forgets lidar points
+    after two seconds, except within 1.5~metres of the robot, where it keeps them. Once, a person standing
+    behind the robot as it turned left a patch that stayed for as long as the robot was near it, after the
+    person had gone, and boxed the robot in. A shorter distance removed the patch, but made the robot walk into
+    things. Until this is solved, nobody should stand within 1.5~metres of the robot when a walk starts.
+  \item \textbf{One floor at a time.} Nav2 cannot plan from one map to another, so the robot cannot be sent
+    to a place on another floor, and a ramp has to be flattened into a single map.
+  \item \textbf{Only mapped floor is walked on.} Since never-seen cells count as walls, a place that was not
+    covered by the mapping walk cannot be reached, even if it is open.
+  \item \textbf{Doors are tight.} Door frames pass close to the robot, and MPPI can still fail at a frame and
+    fall back on the behavior tree's recoveries, which turn or back the robot up before it tries again.
+  \item \textbf{Glass is only seen straight ahead.} Only the front ultrasonic sensor sees glass, so glass beside
+    the robot, or a glass wall on the map's route, is not seen at all.
+  \item \textbf{False obstacles still stop the robot for a moment.} Glare and false stereo matches can still
+    put an obstacle in front of the robot. With the short memory, this costs a few seconds rather than a
+    stuck robot.
+  \item \textbf{Navigation needs the Orin and a placed robot.} Without the Orin, its lidar and a placed
+    robot, there is no navigation: the robot is left with the interface's own walks and turns.
+\end{itemize}
+
+\section{Summary}
+\label{sec:nav-summary}
+Navigation lets a program or a person send the robot to a named place on a floor map. It runs on the Orin, so that the robot can be returned to its original state, and is joined to the perception computer by a link that stops the robot whenever either side goes quiet. Nav2 plans the route on the floor map with the lidar, and the MPPI controller steers along it by trying thousands of possible paths ten times a second and blending the best, which kept the robot at speed where the earlier controller crept or stopped. The robot's own sensors each have a limited job: the depth camera covers the floor in front of the nose for a few seconds at a time, and the front sonar can only stop the robot or hold back its forward speed, which is what keeps it out of glass. Every command passes a collision monitor last. The main limitations are the terrain memory near the robot, that only one floor can be used at a time, and that only floor seen during mapping is walked on.
+
+%aj again results and detailed demonstration of sensors streaming, sensor fusion, map, slam, e.g. UiA floor map missing ? 
+% DONE: Results chapter: sensor streams (Section res-streams), fusion (fig:streams f), FAST-LIO2 and maps (res-slam), UiA floor map (fig:uia-map, from the robot session).
+
+\chapter{Safety}
+\label{ch:safety}
+
+A 12.7~kg robot that walks by itself among people must stop when it should, keep away from people and
+obstacles, and not damage itself. The measures for this were described where they belong in
+Chapters~\ref{ch:software} and~\ref{sec:navigation}. This chapter gathers them, so that the safety of the whole system can be judged in
+one place. Section~\ref{sec:estop} describes the ways of stopping the robot, Section~\ref{sec:people} how people
+are avoided, Section~\ref{sec:collision} how the layers of collision checking fit together, and
+Section~\ref{sec:robot-safety} what protects the robot itself, including what happens when it is picked up.
+Section~\ref{sec:privacy} covers the cameras' pictures of people, and Section~\ref{sec:safety-summary} sums up.
+
+\section{Emergency Stop}
+\label{sec:estop}
+
+The robot can be stopped in several independent ways, listed in Table~\ref{tab:stops} from the one closest to
+the robot to the one furthest away. No single one of them is relied on.
+
+\begin{table}[htbp]
+\centering
+\caption{The ways the robot is stopped, what triggers each, and what it depends on.}
+\label{tab:stops}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+Stop & Triggered by & Depends on \\
+\midrule
+power switch & a person at the robot & nothing \\
+walking controller's own stop & no velocity command for about 1.5~s & nothing added in this project \\
+the app's joysticks & touching a stick & the app being connected \\
+Ctrl-C & a person at the terminal & the program running \\
+panel E-STOP & the button, or the space bar & the page and the network \\
+panel dead-man & no joystick message for 0.3~s, or no page for 10~s during a goal & the panel program \\
+link silence rules & no message between the two computers & the link programs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two need nothing from this project. The power switch cuts everything. The walking controller stops
+the robot by itself when velocity commands stop arriving, after about 1.5~seconds and with about eight
+centimetres of coasting (Chapter~\ref{sec:results}), so a program that is killed outright still leaves the robot
+standing still. The app's joysticks and Ctrl-C were described in Subsection~\ref{sec:stopping}.
+
+The panel's E-STOP button is always visible, and the space bar does the same. It does not wait in the queue of
+commands described in Subsection~\ref{sec:panel-reach}, but stops at once. When navigation is driving, stopping
+the panel's own commands is not enough: Nav2 sends velocity from its own program, and zero velocity from the
+panel would only take turns with it. The emergency stop therefore first cancels the goal, then stops the robot,
+then shuts Nav2 down, and only then lets the heartbeat go, so that the robot lies down from standing still. With
+an emergency stop sent six seconds into a navigation goal, the robot coasted no measurable distance
+(Chapter~\ref{sec:results}).
+
+The panel also stops the robot when its operator disappears. The hand-driving joystick stops the robot
+0.3~seconds after the last message, as described in Subsection~\ref{sec:panel-controls}. A navigation goal is
+cancelled ten seconds after the last page has gone away, and turned into an emergency stop if Nav2 has not let
+go two seconds later. The ten seconds are a compromise: a laptop carried along a long corridor can lose Wi-Fi
+for a few seconds between access points, and during that time Nav2 and the collision monitor still stop the
+robot for obstacles. The link between the two computers has its own rules for silence, described in
+Section~\ref{sec:nav-link}.
+
+All of these except the first two are software. A button in a browser is not a hardware stop, so the person
+running the robot keeps the app at hand, where touching a stick stops the robot whatever the program does.
+
+\section{People Avoidance}
+\label{sec:people}
+
+The robot does not look for people. A person detector that used the front camera was tried earlier in the
+project and removed, both because the camera's pictures of people should be processed as little as possible
+(Section~\ref{sec:privacy}) and because nothing in the navigation needed to know that an obstacle was a person.
+People are therefore avoided as obstacles, by the same means as everything else.
+
+During navigation, the lidar sees all round the robot. A person shows up in terrainAnalysis as something higher
+than 15~centimetres above the ground (Section~\ref{sec:nav2}), and so in both costmaps. MPPI steers round
+them, the planner plans a new route if they block the old one, and the collision monitor stops the robot if
+someone steps into the stop zone in front of it (Section~\ref{sec:collision-monitor}). The depth camera covers
+the floor right in front of the robot's nose, where the lidar cannot see, which matters for a person who steps
+in close. On a day of tests around the lab and a large hall, with many people in the way, the robot planned new
+routes, sometimes turning on the spot while it waited for one, and reached all seven of its goals
+(Chapter~\ref{sec:results}).
+Navigation also says aloud what it is doing, so that people nearby can tell that the robot is about to move:
+``On my way'' when it sets off, as described in Section~\ref{sec:nav-use}.
+
+Three things limit this. First, the zones of the collision monitor are only as wide as the body and only in
+front of it, since wider zones stopped the robot in every door. A person beside or behind the robot is left to
+the costmaps, and a person who walks into the robot from the side is not stopped by it. Second, the speed is
+held to 0.5~metres per second, which leaves time for both the robot and the person to react. Third,
+terrainAnalysis does not forget what it has seen within 1.5~metres of the robot, as described in
+Section~\ref{sec:nav-limitations}. A person who stands close to the robot when a walk starts can leave an
+obstacle behind that is no longer there, and box the robot in. Until this is solved, nobody should stand within
+1.5~metres of the robot when it starts a walk.
+
+People are also removed from the maps themselves. The people who walked past during a mapping walk would
+otherwise be saved as walls, and are removed as described in Section~\ref{sec:ghosts}.
+
+\section{Collision Monitoring}
+\label{sec:collision}
+
+Collisions are checked at several levels, each described in Section~\ref{sec:sensing} and Chapter~\ref{sec:navigation}. Table~\ref{tab:collision-layers} shows how they fit together.
+The idea is the same throughout: each layer catches what the one before it can miss, and the last check before
+a command leaves for the robot looks at the sensors' raw data, not at a map built from them.
+
+\begin{table}[htbp]
+\centering
+\caption{The layers of collision checking, which sensors each uses, and what it does.}
+\label{tab:collision-layers}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.41\linewidth}@{}}
+\toprule
+Layer & Sensors & What it does \\
+\midrule
+vendor obstacle avoider, without navigation (Subsection~\ref{sec:depth}) & depth camera, rear ultrasonic sensor & steers round or stops for an obstacle ahead, slows and stops backing up \\
+route planner (Section~\ref{sec:nav2}) & floor map, lidar & plans routes that keep away from walls and obstacles \\
+MPPI (Section~\ref{sec:mppi}) & lidar, depth camera & steers round obstacles on the way \\
+collision monitor (Section~\ref{sec:collision-monitor}) & lidar, depth camera, front ultrasonic sensor & stops or halves every command when something is right in front \\
+front sonar rule (Section~\ref{sec:nav-sensors}) & front ultrasonic sensor & no forward speed while something is within 0.35~m: glass \\
+link rules (Section~\ref{sec:nav-link}) & that all of the above are arriving & sends nothing when a sensor or the other computer goes quiet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last layer matters as much as the others. A check that receives no data sees no obstacle, so each layer
+treats missing data as a reason to stop rather than as a clear way: the interface stops a walk when the depth
+camera's data is more than a second old or the obstacle avoider goes quiet (Subsection~\ref{sec:depth}), and the Orin sends no velocity when the
+depth camera, an ultrasonic sensor or the lidar's terrain data has stopped for a second
+(Section~\ref{sec:nav-link}).
+
+\section{Robot Safety Measures}
+\label{sec:robot-safety}
+
+The robot can harm itself by falling. Four measures guard against this. Every motion of the interface stops if
+the body tilts more than 30 degrees (Subsection~\ref{sec:motion}). The robot is always stopped before its
+heartbeat is let go, since a robot that loses its heartbeat while walking lies down mid-stride and can tip over;
+this was found in a test, described in Chapter~\ref{sec:results}, that nearly made the robot fall and was not
+repeated. The interface refuses to stand the robot below 20\,\% battery, and the two built-in tricks that could
+damage the robot, the long jump and the recovery from a fall, were never run. Finally, the mounts of
+Section~\ref{sec:mounts} protect the added hardware if the robot falls over: the lidar sits in a cage, and the
+Orin in an open frame.
+
+\subsection{Robot Pickup}
+\label{sec:pickup}
+
+The Lite3 is made to be picked up while it stands. It notices that it has been lifted and pulls its legs in. Picking it up is therefore a safe way to move it, but it affects the software
+in three ways. First, the leg odometry does not count the distance it is carried: on one occasion the robot was
+carried back about 27~metres, which FAST-LIO2 followed while the leg odometry reported no motion. Second, the leg
+odometry jumps when the robot stands up again after being set down (Subsection~\ref{sec:tilt-odom}), so a
+program that builds a picture of its surroundings must call \texttt{pose\_settled()} before it uses the
+odometry, and navigation refuses to start until the odometry has settled. Third, a navigation goal stops when the
+robot loses its place on the map (Section~\ref{sec:floors}); in an early test, carrying the robot in the
+middle of a route did exactly that. A mapping walk should also be stopped before the robot is lifted: one long
+walk that included carrying the robot down a staircase ended with its map flagged as diverged
+(Section~\ref{sec:fastlio_impl}).
+
+\section{Privacy}
+\label{sec:privacy}
+
+The robot carries cameras through places where people are, so its pictures of people are personal data under
+the GDPR, the European data protection regulation. The system was therefore built to collect as little as
+possible. The live video is only sent to panel pages, only while a page shows it, and is not stored. The same holds for the
+thermal camera's picture on the Orin's web page, which shows people as warm shapes. Camera
+pictures are recorded only when a measured test run asks for them, and are deleted an hour after the run stops.
+Nothing is sent to any outside service: an earlier voice assistant that sent camera pictures to a service
+abroad was removed, together with the person detector. The camera's own video server has no password, so it was
+made to answer only the robot's two other computers, and the panel can only be reached over the VPN and the
+robot's own Wi-Fi (Subsection~\ref{sec:panel-reach}). The legal basis for the processing had not yet been agreed
+with the university's data protection officer at the time of writing.
+
+\section{Summary}
+\label{sec:safety-summary}
+
+The robot can be stopped in seven independent ways, two of which do not depend on anything built in this
+project, and an emergency stop during navigation also shuts down Nav2, so that nothing else keeps driving.
+People are avoided as obstacles: the lidar sees them all round, MPPI steers round them, and the collision
+monitor stops the robot for anyone right in front of it. Every layer of collision checking treats missing data as
+a reason to stop. The robot is protected against falls by a tilt check, by always stopping before the heartbeat is
+let go, and by never running the tricks that could make it fall. The main gaps are that every stop except the
+power switch depends on software, that people beside the robot are not
+covered by the collision monitor, and that the terrain memory close to the robot can keep a person who has left.
+
+\chapter{Results}
+\label{sec:results}
+%aj this result is no where close to what you have done. Show in detail what you have accomplished...
+% DONE: full chapter. Red \missing{} marks are filled after the robot session (sensor screenshots, UiA floor map, glass test, station runs).
+
+This chapter gives the measurements and tests that the design chapters referred to. All tests were done on the
+robot at the University of Agder, in and around a lab: the lab itself, its corridor, a large hall, and a route of
+more than 100~metres from the lab across a bridge and up a slope to another building. Section~\ref{sec:res-hardware}
+shows the finished hardware and Section~\ref{sec:res-streams} what each sensor delivers. Section~\ref{sec:res-interface}
+covers the interface, Section~\ref{sec:res-sensing} the robot's own sensors, Section~\ref{sec:res-slam} the mapping
+and localization, and Section~\ref{sec:res-nav} the navigation, including the glass test and the use case. Times are
+given as they were measured, and numbers that were read off logs are marked as approximate where the log only allows
+that.
+
+\section{Hardware}
+\label{sec:res-hardware}
+
+All the added components were mounted on the robot as designed in Section~\ref{sec:mounts}, as shown in
+Figure~\ref{fig:after}. The added hardware weighs \missing{mass} in total, within the robot's walking payload of
+4~kg (Table~\ref{tab:lite3pro_general}). The robot carried it on every walk in this chapter, including the route
+across the bridge. The Orin and the lidar are powered from the robot's own battery, through the power outputs on the
+perception computer's housing.
+
+\section{Sensor Outputs}
+\label{sec:res-streams}
+
+Figure~\ref{fig:streams} shows what each sensor delivers, recorded at the same moment with the robot standing in the
+lab, and Table~\ref{tab:rates} the rate at which each arrives where it is used. The last panel of the figure shows the
+sensors combined: the local costmap that MPPI steers on, with the lidar's obstacles and the depth camera's voxels in
+one grid, and the front ultrasonic sensor's reading.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{front camera frame}}}
+\caption{Front camera.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{depth point cloud and the panel's distance fan}}}
+\caption{Depth camera.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{thermal image}}}
+\caption{Thermal camera.}\end{subfigure}\\[4mm]
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{lidar scan, live map page}}}
+\caption{Lidar.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{panel: ultrasonic readings, tilt, 3D robot}}}
+\caption{Ultrasonic sensors and state.}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small\missing{rviz: local costmap, camera voxels, sonar}}}
+\caption{All combined.}\end{subfigure}
+\caption{What each sensor delivers, recorded at the same moment with the robot standing in the lab.}
+\label{fig:streams}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{The rate of each data stream where it is used. ``Measured'' values were read on the robot.}
+\label{tab:rates}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}ll@{}}
+\toprule
+Stream & Used on & Rate & Measured \\
+\midrule
+robot state, odometry, tilt, ultrasonic (bridge) & perception computer & 50\,Hz & \missing{} \\
+depth camera point cloud & perception computer & 30\,Hz & 30\,Hz \\
+depth camera points sent to the Orin & Orin & 10\,Hz & \missing{} \\
+lidar points / lidar IMU & Orin & 10\,Hz / 200\,Hz & 10\,Hz / \missing{} \\
+FAST-LIO2 pose & Orin, perception computer & 10\,Hz & \missing{} \\
+thermal images & Orin & 9\,Hz & \missing{} \\
+front camera video & web panel & \missing{} & \missing{} \\
+velocity from MPPI & perception computer & 10\,Hz & 10\,Hz \\
+corrected velocity from the obstacle avoider (robot lying still) & perception computer & --- & about 74\,Hz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Interface}
+\label{sec:res-interface}
+
+\subsection{Stopping}
+
+The stop guarantees of Subsection~\ref{sec:stopping} were first checked against the fake robot of
+Subsection~\ref{sec:testing}, and then tried on the robot. The results are listed in Table~\ref{tab:stop-tests}.
+Every way of ending a walk that was tried left the robot standing still, with the reason it stopped.
+
+\begin{table}[htbp]
+\centering
+\caption{Stop tests on the robot, while walking unless stated otherwise.}
+\label{tab:stop-tests}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+\toprule
+Test & Result \\
+\midrule
+touching an app joystick & stopped, reason ``handheld took over'' \\
+Ctrl-C in the terminal & stopped \\
+program crashed inside the motion loop & zero velocity sent, the error passed on to the program \\
+odometry cut off & stopped, reason ``odometry stopped arriving'' \\
+velocity commands stop arriving & the walking controller stops the robot after about 1.5~s, with about 8~cm of coasting \\
+emergency stop 6~s into a navigation goal & stopped, with no measurable coasting (0.000~m by odometry) \\
+first stand command after power-on & swallowed, sent again, robot stood up every time \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The obstacle avoider.} The vendor's obstacle avoider (Subsection~\ref{sec:depth}) was tried with
+\texttt{walk()} towards a box \missing{N} times at \missing{0.3}~m/s, and with \texttt{walk()} backward towards
+a wall. Table~\ref{tab:voa} gives the results. The avoider's own source code was only read, so these tries are
+the evidence that it stops the robot.
+
+\begin{table}[htbp]
+\centering
+\caption{The vendor's obstacle avoider stopping walks of the interface.}
+\label{tab:voa}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}lll@{}}
+\toprule
+Test & Tries & Stopped or steered round & Distance left \\
+\midrule
+box straight ahead, forward walk & \missing{} & \missing{} & \missing{} \\
+box off to one side, forward walk & \missing{} & \missing{} & \missing{} \\
+wall behind, backward walk & \missing{} & \missing{} & \missing{} \\
+camera stopped mid-walk & \missing{} & \missing{} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Losing the Heartbeat}
+\label{sec:res-heartbeat}
+
+What the robot does when the heartbeat of Subsection~\ref{sec:heartbeat} stops was tested with the app switched
+off, by stopping the program's heartbeat on purpose. Standing still, the robot stayed standing for about
+3.5~seconds, then lay down slowly, and was lying by about 6.5~seconds after the heartbeat stopped. Its body tilted
+no more than 2 degrees on the way down. On the way down, it reported a state number not seen before, 7, which is
+not in Table~\ref{tab:states}. When the heartbeat was started again, the robot was ready for commands about two
+seconds later.
+
+Walking at 0.2~metres per second, the result was very different. The robot kept following the program's velocity
+commands for about 3.8~seconds after the heartbeat had stopped, including the final stop. About 4.1~seconds after
+the heartbeat stopped, only 0.3~seconds after it had come to a halt, it lay down in the middle of its stride. The
+body pitched 23 degrees and the robot started to fall over, and was caught by hand. This test was not repeated.
+It is the reason why the interface sends its own heartbeat from the start, and why it always stops the robot
+before it lets the heartbeat go (Subsection~\ref{sec:heartbeat}).
+
+\subsection{Commands and Turning}
+
+The robot reacts to a stand or lie-down command within about 25~milliseconds. When the heartbeat starts, it takes
+about two seconds to go from ignoring commands (state 8 in Table~\ref{tab:states}) to accepting them (state 1). When turning on the spot, the robot
+delivered 0.7 times the commanded turning rate, the same by the leg odometry and by the tilt sensor's gyroscope:
+0.4, 0.8, 1.2 and 1.6~radians per second gave 0.28, 0.56, 0.84 and 1.12. It starts to turn about 0.25~seconds after
+the command, and goes on turning for about 0.17~seconds after it is told to stop, which is 3.5 to 4.5~degrees at
+0.4~radians per second. With the early stop of Subsection~\ref{sec:motion}, turns end within about one degree of
+the target.
+
+\section{Sensing}
+\label{sec:res-sensing}
+
+\subsection{Computing Time}
+
+The effect of limiting the bridge to 50 messages a second (Subsection~\ref{sec:sensor-data}) was measured with
+the robot standing and the panel and navigation running on the perception computer, which at that time also ran
+Nav2. The results are given in Table~\ref{tab:cpu}. Before the change, the six cores were almost fully busy, and
+the depth camera's point cloud reached the interface four or five times a second. After it, almost half of the
+computer was free, and the cloud arrived at the camera's full rate.
+
+\begin{table}[htbp]
+\centering
+\caption{The perception computer before and after the bridge was limited to 50 messages a second. Per-program
+figures are in per cent of one core.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Before & After \\
+\midrule
+idle time, whole computer & 3--10\,\% & 44\,\% \\
+load average (programs waiting for a core) & 13--22 & 4.5 \\
+depth point clouds reaching the interface & 4--5 per second & 30 per second \\
+web panel & 88\,\% & 30\,\% \\
+program reading the ultrasonic sensors & 70\,\% & 12\,\% \\
+vendor's odometry program & 63\,\% & 23\,\% \\
+vendor's ROS~2 bridge & 39\,\% & 19\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Switching the depth camera's colour off when nobody watches it (Subsection~\ref{sec:depth}) saved less than
+expected: the camera's driver used 54\,\% of a core with colour and 48\,\% without. The rest is the depth itself.
+
+\subsection{Odometry and Ultrasonic Sensors}
+
+The leg odometry was checked against a tape measure. On a straight walk, it reported 1.712~metres where the tape
+measured 1.960~metres, so it counted about 13\,\% short. The bridge scales it up by 1.15, after which walks agree
+with the tape. When the robot stands up, the odometry jumps by about 1.3~metres in a single step, which is the jump
+that \texttt{pose\_settled()} waits out (Subsection~\ref{sec:tilt-odom}).
+
+The ultrasonic sensors were checked against a tape measure and the depth camera. Their readings were accurate to
+about two centimetres. The lowest reading is 0.28~metres, which means that something is within about
+0.3~metres, and the rear sensor also gives this reading when the robot lies down. No echo reads as about
+4.5~metres, sometimes 4.7. An object about a metre away was seen every time at 27 to 32~degrees to the side of the
+sensor's axis, and only now and then at 34~degrees, so the beam is about 33~degrees wide to each side. These are the
+properties that kept the sensors out of the interface's stops (Subsection~\ref{sec:ultrasound}).
+
+\section{Mapping and Localization}
+\label{sec:res-slam}
+
+\subsection{Odometry Robustness}
+
+Before the IMU threading change (Subsection~\ref{sec:imu_starvation}), all three live mapping runs diverged within
+23--77~s, with single-update position jumps of up to 17.7~m. The diverging runs coincided with a mean scan
+processing time of approximately 50~ms, rising to 106~ms during walking, which exceeded the 50~ms held by the
+original IMU queue. After the IMU and lidar were handled by separate threads and the queue extended to 2~s,
+\missing{N} subsequent runs of up to \missing{T}~min completed without triggering the divergence check, and no IMU
+gaps were reported in the diagnostic log.
+
+The lidar odometry was also compared with the leg odometry on a closed loop. After a 10.4-metre loop that ended
+where it started, FAST-LIO2's estimate ended 0.05~metres from the start, and the leg odometry 0.21~metres.
+
+\subsection{Map Alignment}
+
+The final gravity-based levelling corrected the initial accelerometer-based levelling by less than 1$^\circ$ in
+runs started with the robot standing still. In runs started while the robot walked, the correction reached
+4.7$^\circ$. A stationary start is therefore needed for accurate live levelling, and the correction at the end of
+the walk is needed when this is not met.
+
+\subsection{Removing People}
+
+Tracing the measured beams proved essential. The first approach, based on a 3$^\circ$ grid of directions, marked
+34\,\% of a map as free space, mainly because sloping floors were wrongly treated as seen through. With the final
+method, the trails of people who walked past were removed while walls, floors and ceilings were kept. Objects
+that stay in view for the whole walk, such as a person walking beside the robot, cannot be removed.
+
+\subsection{Floor Maps}
+
+Figure~\ref{fig:uia-map} shows the floor map made from the mapping walk that the navigation in
+Section~\ref{sec:res-nav} used, from the lab across the bridge to the other building, together with the 3D map it was
+made from.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{\linewidth}\centering
+\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\missing{floor map big\_walk\_to\_arcade with the path walked, the lab, the bridge and the slope marked}}}
+\caption{Floor map used for navigation.}\end{subfigure}\\[3mm]
+\begin{subfigure}[b]{\linewidth}\centering
+\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\missing{3D viewer screenshot of the same walk, coloured by height}}}
+\caption{The 3D map it was made from.}\end{subfigure}
+\caption{The UiA floor map: \missing{size} by \missing{size} metres, from a walk of \missing{length} metres.}
+\label{fig:uia-map}
+\end{figure}
+
+Finding storeys from the robot's path fixed the failures of the height-histogram approach, which took ceilings for
+floors and split the upper storey of a multi-storey run in two. Level floors and ramps collected more than 4~s of
+walking per 0.2~m height bin, including a 1.2$^\circ$ ramp, while staircases collected only 1--2~s, a clear margin
+to the 2~s threshold. In the occupancy grids, allowing gaps of up to 20~cm in a column increased the number of wall
+cells by about 40\,\% and removed the gaps in corridor walls, without making walls thicker.
+
+\subsection{Localization}
+
+On the walks of Section~\ref{sec:res-nav}, the localizer of Section~\ref{sec:localization} placed the robot
+quickly and kept it placed. On a walk from the lab to its corridor and back, 96\,\% of its fixes were accepted. On
+the first long walk across the bridge, 89\,\% of 795 fixes were accepted, and the robot counted as placed 98\,\% of
+the time. On the largest floor, a search took 2.3 to 2.8~seconds, and a single ``I am here'' placed the robot in
+about seven seconds. Repeating ``I am here'' every three seconds, as an early version did, restarted the search each
+time, and the robot was never placed.
+
+\section{Navigation}
+\label{sec:res-nav}
+
+\subsection{MPPI Against RPP}
+\label{sec:res-mppi}
+
+The controllers were compared in the steps described in Section~\ref{sec:nav-choices}. In shadow mode, on a
+walk from the lab across the bridge and back with RPP driving, MPPI would have held 0.5~metres per second where RPP
+crept. It failed 26 times on that walk, every time in a doorway, where every one of its paths touched a door frame;
+this led to the sharper turns and the larger number of paths of Section~\ref{sec:mppi}. Once MPPI drove, the
+same route through the lab's door and back was compared directly, as shown in Table~\ref{tab:mppi-rpp}. On the
+first drives with Nav2 on the Orin, MPPI went through the door and back in 11.7 and 11.3~seconds, with no failures
+and no recoveries. These drives were made before a fault was found that had left the lidar out of the Orin's local
+costmap, so that MPPI steered on the depth camera and the global costmap alone. The walks in
+Section~\ref{sec:res-walks} were all made after the fault was fixed.
+
+\begin{table}[htbp]
+\centering
+\caption{RPP and MPPI on the same route, from the lab through its door and back.}
+\label{tab:mppi-rpp}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & RPP & MPPI \\
+\midrule
+time out / back & about 15~s / 14~s & 10~s / 9.5~s \\
+speed through the door & 0.16--0.18~m/s & 0.47~m/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Walks}
+\label{sec:res-walks}
+
+Table~\ref{tab:walks} lists the main walks with the final navigation, all on the Orin. Every goal was reached.
+On both walks across the bridge, the panel itself cancelled goals three times, because the operator's laptop lost
+Wi-Fi in a long corridor for more than the ten seconds allowed in Section~\ref{sec:estop}. On walk~1, the way back
+was reached on the third attempt. The robot walked 126~metres for that goal, on a route
+about 100~metres long. On a separate day of tests around the lab and a large hall with many people in the way,
+all seven goals were reached, with new routes planned and some turning on the spot while the robot waited for one.
+
+\begin{table}[htbp]
+\centering
+\caption{Walks with the final navigation. ``Failures'' counts the cycles in which MPPI found no usable path; ``slowdowns''
+counts the times the collision monitor halved the speed.}
+\label{tab:walks}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}l>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}ll@{}}
+\toprule
+Route & Goals & Time & Median speed & Failures & Slowdowns \\
+\midrule
+lab to corridor and back & 2 of 2 & 24 / 22~s & 0.48~m/s & 0 & -- \\
+across the bridge and back, walk 1 & 2 of 2 & 246~s out & -- & 6 & about 265 \\
+across the bridge and back, walk 2 & 2 of 2 & bridge 27~s, slope 18~s & 0.48 / 0.47~m/s & 0 & 442 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{False Obstacles on the Bridge}
+\label{sec:res-bridge}
+
+The bridge gave the most trouble. On a walk in afternoon sun, before the changes of
+Section~\ref{sec:nav-sensors}, the robot stalled four times on one crossing. Each stall began when the depth
+camera marked a small patch, two to four cells, about half a metre ahead in the middle of the bridge, where the lidar
+and the front ultrasonic sensor saw nothing. The patch moved ahead with the robot, which points to glare on the
+glossy floor rather than an object. The robot then stepped onto the patch, where the camera could no longer see it,
+and stood for about twenty seconds until the camera's 15-second memory let it go. With the 2.5-second memory and the
+camera used only in front of the nose, such stalls became short.
+
+On walk~1 of Table~\ref{tab:walks}, one stall remained on the way out: 12~seconds for 3~metres. It was traced to a
+single voxel about 12~centimetres in front of the camera's lens, closer than the camera can measure, most likely a
+false match on the railing's bars. After points closer than 0.25~metres to the lens were dropped, walk~2 crossed the
+bridge in 27~seconds at a median speed of 0.48~metres per second, with no stall and no MPPI failures. The false point
+still showed up three times further out, and was gone within half a second each time.
+
+\subsection{The Ultrasonic Sensor and the Slowdowns}
+\label{sec:res-sonar}
+
+The collision monitor halved the robot's speed hundreds of times on each walk across the bridge, as
+Table~\ref{tab:walks} shows, with nothing in front of the robot. Replaying walk~2 with the collision monitor's own
+geometry showed that the lidar and the depth camera never had a point in the slow-down zone, while 814 of the 819
+halved commands came at a moment when the front ultrasonic sensor read its maximum, which means that it saw nothing.
+In total, 19\,\% of the commands while walking were halved. After the maximum reading was passed on as infinitely far
+(Section~\ref{sec:nav-sensors}), a free stretch of 27~metres gave two slowdowns, where the earlier rate would have
+given about 35. \missing{A full walk across the bridge with this change: slowdowns per walk.}
+
+\subsection{Glass}
+\label{sec:res-glass}
+
+The lidar and the depth camera see through glass, while the front ultrasonic sensor sees it. This was measured with
+the robot standing in front of a glass door at set distances, reading all three sensors, as given in
+Table~\ref{tab:glass}. The sonar rule of Section~\ref{sec:nav-sensors} was then tested by sending the robot to a goal
+behind the glass door.
+
+\begin{table}[htbp]
+\centering
+\caption{What each sensor sees of a glass door at a measured distance from the robot's nose.}
+\label{tab:glass}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Distance (tape) & Front ultrasonic & Depth camera & Lidar \\
+\midrule
+1.0~m & \missing{} & \missing{} & \missing{} \\
+0.5~m & \missing{} & \missing{} & \missing{} \\
+0.3~m & \missing{} & \missing{} & \missing{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\missing{Goal behind the glass door, N tries: stopped every time / how far from the glass / what the robot did next.}
+
+\subsection{Use Case: Between Two Stations}
+\label{sec:res-usecase}
+
+The transport task was tested as walks between two saved places that stand for the two stations: \missing{where}
+for the disassembly station and \missing{where} for the sorting station, \missing{distance} metres apart by the
+planned route. Each place was marked on the floor with tape, and after each arrival the distance from the robot's
+\missing{reference point} to the mark was measured. The results are given in Table~\ref{tab:usecase}.
+
+\begin{table}[htbp]
+\centering
+\caption{Walks between the two stations.}
+\label{tab:usecase}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Walk & Goal reached & Time & Arrival error & Recoveries \\
+\midrule
+\missing{1--N} & \missing{} & \missing{} & \missing{} & \missing{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems}
+\label{sec:res-open}
+
+Two problems were seen but not solved. First, the terrain memory close to the robot
+(Section~\ref{sec:nav-limitations}). At the start of one walk, terrainAnalysis held obstacles 0.5 to 0.7~metres
+ahead of the robot where the live lidar saw nothing nearer than 1.2~metres, and MPPI failed 17 times before the robot
+got away. Shortening the distance within which nothing is forgotten from 1.5 to 0.6~metres removed this obstacle
+when the walk was replayed, but on the robot it kept so little of what was near that the robot walked into walls:
+standing at the start, it kept 11 points within 1.2~metres, against about 300 with 1.5~metres. The change was
+reverted. Replacing terrainAnalysis by a flat lidar scan, so that nothing was remembered at all, failed at once
+on the robot, as described in Section~\ref{sec:nav-choices}.
+
+Second, on walk~1 FAST-LIO2 twice received no lidar scans for about 1.3~seconds while the robot walked, and then a
+burst of them at once. Everything that depended on the lidar arrived up to 1.7~seconds late on the Orin: the
+collision monitor ignored the late data, the link's sensor rule of Section~\ref{sec:nav-link} stopped the robot
+once, on the slope, and the robot carried on when the data came back. The Orin's Wi-Fi was suspected, but forcing it
+to scan four times and to change access points about sixteen times while the robot stood still gave no gaps at all. On walk~2, no such
+gap occurred while walking, and the cause was not found.
+
+\chapter{Discussion and Conclusion}
+\label{ch:discussion}
+
+This chapter discusses how far the objectives of Section~\ref{sec:objectives} were reached, in
+Section~\ref{sec:disc-objectives}, and what the results of Chapter~\ref{sec:results} say about each part of the
+system, in Sections~\ref{sec:disc-interface} to~\ref{sec:disc-nav}. Section~\ref{sec:disc-floors} discusses walking
+on more than one floor, Section~\ref{sec:disc-unused} what was added but not used, Section~\ref{sec:further}
+the work that remains, and Section~\ref{ch:conclusion} concludes.
+
+\section{The Objectives}
+\label{sec:disc-objectives}
+
+Table~\ref{tab:objectives} sums up the objectives of Section~\ref{sec:objectives} and how far each was reached.
+
+\begin{table}[htbp]
+\centering
+\caption{The objectives of Section~\ref{sec:objectives} and how far each was reached.}
+\label{tab:objectives}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\toprule
+Objective & Reached & Where \\
+\midrule
+Lite3 bring-up & yes & Chapter~\ref{ch:hardware} \\
+hardware integration & yes & Sections~\ref{sec:mounts} and~\ref{sec:before-after}, Section~\ref{sec:res-hardware} \\
+robot control and communication & yes & Sections~\ref{sec:commanding} and~\ref{sec:interface}, Table~\ref{tab:stop-tests} \\
+sensor integration & yes; the thermal camera is streamed but not used to decide anything & Section~\ref{sec:sensing}, Section~\ref{sec:res-streams} \\
+lidar--inertial SLAM & yes, without loop closure & Chapter~\ref{sec:slam}, Section~\ref{sec:res-slam} \\
+autonomous navigation & on one floor at a time & Chapter~\ref{sec:navigation}, Table~\ref{tab:walks} \\
+safety and reliability & yes, with software stops only & Chapter~\ref{ch:safety}, Table~\ref{tab:voa} \\
+real world use case & \missing{yes / partly} & Section~\ref{sec:res-usecase} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The use case was reached as far as walking between the two stations goes. Carrying a component and handing it
+over were not tried: nothing was built for holding a component, and whether the arrival error of
+Section~\ref{sec:res-usecase} is small enough for a handover depends on how that is done. These are the next steps
+towards the task, and are listed in Section~\ref{sec:further}. The added hardware also left the robot easy to return
+to its delivered state, since all the navigation runs on the Orin (Section~\ref{sec:nav-where}).
+
+\section{Commanding the Robot}
+\label{sec:disc-interface}
+
+The robot is commanded through codes that were recorded from the app, and partly taken from a third-party project,
+not through an interface the manufacturer documents. This worked reliably, and every code the interface uses was
+seen working on the robot. It is still the weakest point of the foundation: an update of the robot's software from
+the manufacturer could change the codes, the heartbeat or the state numbers without notice, and every program
+built on the interface would stop working. The interface keeps all the codes in one place, and the fake robot of
+Subsection~\ref{sec:testing} makes a change easy to test, which limits the work such an update would cause, but
+cannot prevent it.
+
+Stopping for obstacles was first written into the interface, and was then handed to the vendor's obstacle avoider
+(Subsection~\ref{sec:depth}). This made the interface smaller and simpler to use, and puts its user on software the
+manufacturer supplies. The price is that the stopping now depends on a closed program, whose behaviour was learned
+from its source code and from the tries of Table~\ref{tab:voa} rather than from its documentation. It also overrides
+every velocity, so it and the navigation can never run at the same time.
+
+The heartbeat test of Subsection~\ref{sec:res-heartbeat} was the most important single result for safety. It showed
+that the robot does not fail safely when its controller goes quiet in the middle of a walk: it walks on blind for a
+few seconds and then lies down mid-stride. Holding the heartbeat inside the program that moves the robot turned
+this into a rare case, since the heartbeat then only stops when that program stops. It cannot be ruled out
+completely, since a program can still be killed while the robot walks. In that case, the velocity commands stop together with the
+heartbeat, so the robot's own stop takes over after about 1.5~seconds, about two seconds before the robot would
+lie down. This is judged from the two times measured; the case itself was not tested.
+
+\section{Sensing}
+\label{sec:disc-sensing}
+
+The robot's own sensors, through the vendor's obstacle avoider, were enough for walking a set distance and stopping
+in front of a wall, but not for navigation. Each of them had to be given a narrower job than first planned. The depth camera was first used in
+both costmaps and with a long memory, and was cut back to the floor in front of the nose with a memory of
+2.5~seconds. The ultrasonic sensors were first drawn into the costmap, and are now only used to stop the robot: by the
+collision monitor, with a 0.8-metre limit, and by the rule that holds back forward speed in front of glass. In each case, the sensor had stopped the robot for something that was not there,
+and the false stops cost more than the extra coverage gave. The results of Sections~\ref{sec:res-bridge}
+and~\ref{sec:res-sonar} show how much a single false reading can matter: a voxel 12~centimetres in front of the
+camera, or a sensor reporting ``nothing'' as a distance, made the robot stall or slow down hundreds of times. A
+false obstacle is the more common failure of these sensors than a missed one, and it is found only by recording
+real walks and tracing each stop back to its source.
+
+The same results show a limit of the computing power on the robot. Most of the perception computer's time went to
+passing messages between programs (Table~\ref{tab:cpu}), not to computing anything. This was a large part of the
+reason why navigation was moved to the Orin.
+
+\section{Mapping and Localization}
+\label{sec:disc-slam}
+
+FAST-LIO2 has no loop closure. When the robot comes back to a place it has seen before, FAST-LIO2 treats it as new,
+so the drift collected on the way is never corrected. On the mapping walks used for navigation in this project, the
+drift was small enough for maps that navigation could use. On one walk of 18~minutes and almost a kilometre, which included
+carrying the robot down a staircase, the map did not close: it ended about ten metres beside and nine metres below
+the start. A SLAM system with loop closure, such as KISS-SLAM~\cite{guadagnino2025kissslam}, which builds on
+KISS-ICP~\cite{vizzo2023kissicp}, would correct this, and is the natural next step for larger buildings.
+
+Localization on a saved map worked well where the building had varied walls, and accepted most fixes even on the
+bridge, with its glass walls and railings. In a long plain corridor, the walls can pin the robot sideways but not
+along the corridor, which the check of Section~\ref{sec:floors} has to allow for. The localizer also depends on
+FAST-LIO2 being started level, which ties it to the stationary start that Section~\ref{sec:res-slam} also found
+necessary for the map.
+
+\section{Navigation}
+\label{sec:disc-nav}
+
+Changing the controller from RPP to MPPI was the change that made navigation usable. RPP slowed to a crawl wherever
+there was cost near the robot, which in doors and narrow corridors was almost everywhere, while MPPI kept close to
+its full speed and steered round what RPP stopped for (Table~\ref{tab:mppi-rpp}). Making the change step by step,
+with MPPI first only computing what it would have done, found its main failure, at door frames, before it had ever
+moved the robot. The same approach also found a fault late: for more than a week, the Orin's local costmap held only
+the depth camera and not the lidar, which the first drives did not reveal because they went well. This shows that a
+walk that goes well is weak evidence that every part works, and that the recorded data has to be checked as well.
+
+The open problems of Section~\ref{sec:res-open} are both in the lidar's data path. The terrain memory close to the
+robot is a real trade-off: remembering everything within 1.5~metres keeps the obstacles the tilted lidar cannot see
+up close, but also keeps people who have left. A better solution would clear the memory using what the lidar sees
+through, as the depth camera's layer does, rather than by distance alone. The gaps in the lidar's scans were rare,
+but each one makes all lidar data late at once, and the cause was not found.
+
+The panel's rule of cancelling a goal ten seconds after its operator's page disappears cancelled goals on the long
+walks when the operator's laptop lost Wi-Fi. The rule was kept, since a goal that nobody can stop should end, but
+it means that long walks are best watched from the robot's own Wi-Fi, which travels with the robot.
+
+\section{Walking on Multiple Floors}
+\label{sec:disc-floors}
+
+Navigation works on one floor at a time. Nav2 plans on a single map, and the floor maps of
+Section~\ref{sec:floormaps} are separate maps, one per storey. Walking from one floor to another would need three
+things: a way of switching to the next floor's map at a staircase or a lift, with the robot placed on the new map
+as it arrives; a mapping of the staircase itself, which the storey segmentation now leaves out; and a way of
+walking stairs. The robot can climb stairs in its stair gait, with steps of up to 15~centimetres
+(Table~\ref{tab:lite3pro_general}), but this was not used in the project, and the false obstacles and the tight
+door frames suggest that stairs would need their own careful testing.
+
+\section{Added but Not Used}
+\label{sec:disc-unused}
+
+The thermal camera was mounted on the lidar mount (Section~\ref{sec:lidar-mount}), and its pictures are read on the
+Orin, published as ROS~2 topics and shown on the Orin's web page (Section~\ref{sec:before-after}). Nothing in the
+navigation uses them. They are ready for inspection tasks, such as looking for hot components at a station, but no
+software that interprets them was written. Since the camera only gives relative heat, not temperatures, such a task
+would look for parts that are warmer than their surroundings rather than for a set temperature.
+
+\section{Further Work}
+\label{sec:further}
+
+The work that remains, in the order it is needed for the transport task, is:
+
+\begin{itemize}
+  \item \textbf{Carry and hand over components.} A holder on the robot, and a way of loading and unloading it at
+    the stations.
+  \item \textbf{Loop closure.} A SLAM system that corrects drift when the robot returns to a known place, for large
+    buildings and long mapping walks.
+  \item \textbf{Fix the terrain memory close to the robot,} so that people who stood near the robot when a walk
+    started are not kept as obstacles.
+  \item \textbf{Find the gaps in the lidar data} on long walks.
+  \item \textbf{More than one floor,} as described in Section~\ref{sec:disc-floors}.
+  \item \textbf{A hardware emergency stop} that does not depend on any program or network.
+\end{itemize}
+
+\section{Conclusion}
+\label{ch:conclusion}
+
+The Lite3 Pro was delivered as a robot that walks well but can only be controlled by hand. In this project it was
+made to walk by itself to a named place on a map of a building.
+
+No program interface came with the robot, so how to command it was found by trial and error: the ROS~2 bridge
+carries velocity, the robot must be in auto mode to follow it, and a heartbeat must reach the walking controller,
+which was found by recording the app's network traffic. On these findings, a Python interface was built that turns
+every known silent failure into either an automatic fix or an error that says what to do, and that ends every
+motion with the robot stopped, also after a crash. Tests on the robot confirmed the stops, and showed that losing the
+heartbeat mid-walk can make the robot fall, which the interface now prevents by holding the heartbeat itself.
+
+A lidar, an Orin computer, a network switch and a thermal camera were mounted on the robot within its footprint,
+and joined to the robot's own computers in one data and computing pipeline.
+With the lidar, FAST-LIO2 and a set of post-processing steps, a walk through a building gives one floor map per
+storey, without the people who walked past, and a localizer places the robot on a saved map. Nav2 with the MPPI
+controller, running on the Orin, plans routes on these maps and steers along them at close to the robot's full
+speed, where the earlier controller crept through doors. The robot's own sensors each got a narrow job, a collision
+monitor checks every command last, and the link between the two computers stops the robot whenever either side
+goes quiet. The robot reached every goal on the recorded walks, including a walk of more than 100~metres across a
+bridge to another building, and walked between the two places that stand for the disassembly and sorting stations
+\missing{with result}.
+
+What remains is mainly what lies beyond navigation: carrying and handing over components, walking between
+floors, and correcting drift on long walks. The foundation for these is in place, and since all the navigation runs
+on the added computer, the robot can still be returned to the state it was delivered in.

@@ -1,0 +1,260 @@
+% Section 3 of the report, standalone so it compiles on its own (same preamble as section2.tex).
+% To move it into the report: everything between \begin{document} and \end{document}.
+% Labels from Sections 1 and 2 (sec:access, sec:bridge, sec:state, sec:motion, sec:stopping, sec:interface),
+% the navigation section (sec:navigation) and Results (sec:results) show as ?? here.
+% The lidar and SLAM are left out on purpose: another part of the report covers them.
+% Figures are EPS files in Figures/ (made from TikZ); on Overleaf, upload them to a folder called Figures
+% next to the main .tex. pdflatex converts them itself.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,array,amssymb,caption,listings,xcolor,url,amsmath}
+\numberwithin{figure}{section}\numberwithin{table}{section}
+\AtBeginDocument{\numberwithin{lstlisting}{section}}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{motion}{HTML}{DCE8F5}
+\definecolor{percep}{HTML}{E3F1E0}
+\definecolor{outside}{HTML}{F3F3F3}
+\definecolor{accent}{HTML}{C0504D}
+
+
+\lstset{language=Python, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  commentstyle=\color{gray}\itshape, keywordstyle=\bfseries, frame=lines, xleftmargin=1em,
+  showstringspaces=false}
+
+\begin{document}
+\setcounter{section}{2}
+
+\section{Sensing}
+\label{sec:sensing}
+
+This section describes the sensors the Lite3 came with, and how the interface of
+Section~\ref{sec:interface} reads them. Subsection~\ref{sec:sensors} lists the sensors, and
+Subsection~\ref{sec:sensor-data} describes how their data reaches a program, and why that path had to be
+changed. Subsection~\ref{sec:depth} shows how the depth camera's view is turned into distances to
+obstacles, which is what stops the robot in front of a wall. Subsections~\ref{sec:ultrasound}
+to~\ref{sec:front-camera} cover the ultrasonic sensors, the body tilt and odometry, and the front camera.
+Subsection~\ref{sec:sensing-limitations} lists what the sensors cannot see, and
+Subsection~\ref{sec:sensing-summary} sums up. How the navigation uses the same sensors is described in
+Section~\ref{sec:navigation}.
+
+\subsection{The Robot's Sensors}
+\label{sec:sensors}
+
+The sensors that came with the robot are listed in Table~\ref{tab:sensors}. They are split between the
+robot's two computers, which were introduced in Subsection~\ref{sec:access}. The depth camera is connected
+to the perception computer, where the interface runs. Everything else is read by the motion computer, and
+reaches the perception computer over the network: the ultrasonic sensors, the body's tilt sensor, the
+odometry and the battery level through the vendor's ROS~2 bridge (Subsection~\ref{sec:bridge}), and the
+front camera as a video stream.
+
+\begin{table}[htbp]
+\centering
+\caption{The robot's own sensors, where they are read, and what the interface uses them for.}
+\label{tab:sensors}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+Sensor & Read by & Reaches the program & Used by the interface for \\
+\midrule
+depth camera, front of the head & perception computer & directly, as a point cloud & stopping for obstacles when walking forward or turning \\
+two ultrasonic sensors, front and rear & motion computer & ROS~2 bridge & reported only, never used to stop \\
+tilt sensor (IMU) in the body & motion computer & ROS~2 bridge & stopping when the body tilts too far \\
+leg odometry & motion computer & ROS~2 bridge & measuring how far a motion has gone \\
+battery & motion computer & ROS~2 bridge & refusing to stand on a low battery \\
+front wide-angle camera & motion computer & video stream & single pictures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tilt sensor is an inertial measurement unit (IMU): a small chip that measures how the body accelerates
+and rotates, from which its tilt is worked out. Odometry was explained in Subsection~\ref{sec:state}: the
+robot's own estimate of how far it has moved, worked out from the movements of its legs.
+
+\subsection{Getting the Data Out}
+\label{sec:sensor-data}
+
+The robot's walking controller reports its sensors over UDP, 160 times a second. The vendor's ROS~2 bridge
+passed on every one of these reports, so the odometry, the tilt, the state, both ultrasonic sensors and the
+app's joysticks each arrived 160 times a second. A Python program pays a small, fixed cost for every message
+it receives, and at this rate the cost added up. With the web panel, the navigation and the depth camera
+running, the perception computer had almost no time left, and the depth camera's view reached the
+interface only a few times a second instead of thirty.
+
+Two changes fixed this. First, the bridge was changed to pass on each report at most 50 times a second,
+which is still more than twice as often as the interface's motion loop runs. Second, the interface keeps
+only the newest message from each sensor and throws the rest away, as described in
+Subsection~\ref{sec:state}. The depth camera's data is much larger than the rest, so the interface reads it
+on its own, ten times a second. The effect of both changes is
+measured in Section~\ref{sec:results}.
+
+The bridge was changed in two more ways for sensing. The robot has two ultrasonic sensors, but the stock
+bridge only passed on the rear one; which sensor was which was found by holding a book in front of each.
+The bridge now passes on both. It also passes on the battery level, as mentioned in
+Subsection~\ref{sec:state}.
+
+\subsection{From Depth Image to Obstacle Distances}
+\label{sec:depth}
+
+The depth camera is an Intel RealSense D435i. It has two image sensors a short distance apart and, much
+like a pair of eyes, works out how far away each point in the picture is from the difference between the
+two images. Its driver turns each depth image into a point cloud: a list of points in space, each given as
+its distance forward, sideways and up from the camera. The vendor's driver was replaced by a newer version
+of the same driver, since the old one could not stream colour and depth at the same time without crashing
+the camera's USB connection. The new driver was also changed to thin the cloud out, so that it keeps at
+most one point in each five-centimetre cube. This makes each cloud small enough to read many times a
+second. Colour is switched off unless someone is watching the camera in the web panel, since nothing else
+uses it.
+
+A point cloud is not yet an answer to the question a walking robot needs answered, which is how far it can
+go before it hits something. The interface turns the cloud into that answer in four steps, shown in
+Figure~\ref{fig:depth} and Listing~\ref{lst:scan}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{Figures/depth.eps}
+\caption{How the interface reads the depth camera. (a) The camera looks 20 degrees down, so its view is
+turned level first; then only points between 8 and 60~cm above the floor are kept, which drops the floor
+and anything the robot can walk under. (b) The kept points are sorted into 5-degree slices across a
+90-degree view. Only points within a strip as wide as the body count as ahead, so a wall to one side does
+not stop a walk.}
+\label{fig:depth}
+\end{figure}
+
+First, every point is moved from the camera's point of view to the robot's. The camera is mounted at the
+front of the head, tilted 20 degrees down so that it sees the floor just ahead of the feet. Without undoing
+this tilt, the floor slopes upward in the camera's view, and the interface saw a wall about half a metre in
+front of the robot that was not there. Second, only points between 8 and 60~centimetres above the floor are
+kept. The lower limit drops the floor, and the upper limit drops things the robot can walk under, such as
+a table top. This only works while the robot is standing, since the height of the camera above the floor is
+known only then, which is one reason why every motion call first checks that the robot is standing. Third,
+points closer than 15~centimetres or further away than 4~metres are dropped, since the camera's distances
+are not reliable there. Fourth, the remaining points are sorted by direction into 5-degree slices, from 45
+degrees to the left to 45 degrees to the right, and the nearest point in each slice is kept.
+
+\begin{lstlisting}[float=htbp, captionpos=b, label=lst:scan,
+  caption={How the point cloud becomes one distance per direction, simplified. The result is a list of 18 slices, each holding the nearest obstacle or nothing.}]
+def scan(cloud):
+    nearest = [None] * 18                        # 5-degree slices, 45 degrees each way
+    for point in cloud:
+        x, y, z = camera_to_robot(point)         # undo the tilt and the mounting offset
+        height = z + STANDING_HEIGHT             # metres above the floor
+        if not 0.08 <= height <= 0.60:           # the floor, or something to walk under
+            continue
+        distance, direction = to_polar(x, y)
+        if not 0.15 <= distance <= 4.0 or abs(direction) > 45:
+            continue
+        i = slice_of(direction)
+        if nearest[i] is None or distance < nearest[i]:
+            nearest[i] = distance
+    return nearest
+\end{lstlisting}
+
+The two checks that the motion calls of Subsection~\ref{sec:motion} use are both built on this list.
+The check for walking, \texttt{clearance()}, only counts points that lie in a strip as wide as the robot's
+body, and returns how far ahead the nearest of them is. A wall half a metre to the side is therefore not
+in the way, but a chair leg straight ahead is, as shown in Figure~\ref{fig:depth}(b). A walk stops when
+this distance falls below its stop distance, by default 60~centimetres, and refuses to start at all if
+something is already that close. The check for turning, \texttt{side\_clear()}, returns the nearest point
+in the left and the right half of the view. A turn stops if something on the side it turns to is closer
+than the reach of the body's front corner as it swings round.
+
+Reading the whole cloud takes a noticeable part of a second's computing time, so the motion loop, which
+runs twenty times a second, only reads it four times a second and reuses the last answer in between. At a
+walking speed of 0.3 metres per second, the robot moves less than eight centimetres between two readings.
+
+The last detail is what happens when the camera stops sending. A check that found no points would report
+the way as clear, which is the most dangerous answer it could give. The interface therefore treats a point
+cloud older than one second as an error. A walk that is already under way stops with the reason that the
+depth stream was lost, rather than walk on blind, and a walk that has not started refuses with a message
+that says how to start the camera.
+
+\subsection{Ultrasonic Sensors}
+\label{sec:ultrasound}
+
+The two ultrasonic sensors, one at the front and one at the rear of the body, send out a short sound pulse
+above the range of hearing and time its echo. The interface reports their readings as a pair of distances,
+\texttt{bot.ultrasound}, but never uses them to stop the robot. Three properties of the sensors, found while
+testing them, made them unfit for that. Their beam is wide, so an object well off to the side gives the
+same reading as one straight ahead, and a walk down a narrow corridor would stop for the walls. When there
+is no echo, the reading is not an empty value but a distance far beyond the sensor's real range. And the
+rear sensor cannot read below a fixed floor value, which it also reads when the robot is lying down. A
+reading therefore has to be interpreted before it can mean ``something is there''. The beam width and the
+lowest reading are measured in Section~\ref{sec:results}. Navigation, which does use the sensors, has to
+deal with all three properties; how it does so is described in Section~\ref{sec:navigation}.
+
+\subsection{Tilt and Odometry}
+\label{sec:tilt-odom}
+
+The tilt sensor reports the body's orientation, which the interface turns into two angles: roll (leaning
+to the side) and pitch (nose up or down), readable as \texttt{bot.attitude}. Its only use in the interface
+is the safety check of Subsection~\ref{sec:motion}: a motion stops if either angle goes past 30 degrees,
+which a robot walking on a level floor never reaches.
+
+The odometry is what every motion call measures its progress by, so its errors become the robot's errors.
+Two of them had to be dealt with. First, the leg odometry counted short: it reported less distance than the
+robot had actually walked, by an amount measured with a tape measure (Section~\ref{sec:results}). The
+bridge was changed to scale the odometry up by the same amount, so that \texttt{walk(2.0)} walks two
+metres. Second, the odometry jumps by more than a metre in a single step when the robot stands up, even
+though the robot has not moved from the spot. A single walk is not affected, since it measures from where
+the robot is when it starts. A program that builds up a picture of its surroundings from the odometry
+would, however, place everything it had seen before the stand a metre wrong. The interface therefore
+offers \texttt{pose\_settled()}, which waits until the odometry has stopped changing, and such programs
+call it after standing up.
+
+The odometry is still only an estimate. Like any estimate from counting steps, its error grows the
+further the robot walks, and nothing in the robot's own sensors corrects it. This is the main reason why
+the navigation in Section~\ref{sec:navigation} does not rely on it alone.
+
+\subsection{Front Camera}
+\label{sec:front-camera}
+
+The front camera is a wide-angle colour camera in the robot's face. It is read by the motion computer,
+which streams it over the network with RTSP, a common format for sending live video. The interface can
+take a single picture from the stream with \texttt{camera.grab()}, and the web panel shows the live
+stream. Nothing in the interface uses the picture to decide anything; it is there to show what the robot
+sees.
+
+One problem had to be fixed on the motion computer. When the robot is switched on, two programs start at
+the same time: the server that offers the stream, and the program that feeds the camera's picture into it.
+If the feeding program started first, it found no server, gave up, and left the camera without a picture
+until the next restart. It now runs in a loop that tries again every two seconds until the server is up.
+
+\subsection{Limitations}
+\label{sec:sensing-limitations}
+
+The robot's own sensors leave large parts of its surroundings unseen. The main limitations are:
+
+\begin{itemize}
+  \item \textbf{Only the front is watched.} The depth camera sees 45 degrees to each side of straight ahead.
+    Walking backward and sideways is blind, as noted in Section~\ref{sec:interface}, and so is anything
+    beside the robot during a turn until the robot has turned towards it. The rear ultrasonic sensor is
+    the only sensor that looks backward, and it is not used to stop.
+  \item \textbf{The depth camera can be fooled by repeating patterns.} Since it matches the same spot in two
+    images, a pattern that repeats, such as a fence made of metal grid, can be matched wrongly and give
+    points that are not there. This happened on a bridge with such fences, where the camera saw obstacles
+    about half a metre ahead of the robot. A stricter camera setting was chosen, which makes such false
+    matches less likely but does not rule them out.
+  \item \textbf{Low and thin obstacles can be missed.} Anything lower than 8~centimetres is dropped
+    together with the floor, and the thinning of the cloud to five-centimetre cubes can lose very thin
+    objects.
+  \item \textbf{The odometry drifts.} The robot's own sensors give no way of knowing where it is in a
+    building, only how far it has moved since it started, with an error that grows with the distance walked.
+  \item \textbf{The ultrasonic sensors are reported, not used.} They cannot tell an obstacle ahead from one
+    to the side, so the interface leaves it to the program to interpret them.
+\end{itemize}
+
+\subsection{Summary}
+\label{sec:sensing-summary}
+
+The robot came with a depth camera, two ultrasonic sensors, a tilt sensor, leg odometry and a front camera.
+Getting their data to a program at a useful rate meant changing the vendor's bridge, which passed on far
+more messages than the perception computer could read, and replacing the camera's driver. The depth
+camera is the sensor the interface relies on most: its point cloud is turned into one distance per
+direction, from which walks and turns decide when to stop, and a camera that stops sending stops the robot
+rather than being read as a clear way. The other sensors are reported as plain values, and the odometry
+measures each motion. What the robot's own sensors cannot do is see behind and beside it, or tell where it
+is in a building. Section~\ref{sec:navigation} describes the navigation that was added for that.
+
+\end{document}

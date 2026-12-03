@@ -24,7 +24,6 @@ import yaml
 from aiohttp import ClientSession, web, WSMsgType
 from lite3 import Lite3Error
 from lite3.camera import mjpeg_command
-from lite3.depth import sampled
 from lite3.state import BATTERY_REFUSE, BATTERY_WARN, LYING
 
 from . import protocol as P
@@ -42,8 +41,10 @@ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hmi_static')
 SAY = {'start': 'On my way.', 'arrived': "I'm here.", 'failed': "I couldn't get there."}
 LAN_DEV = 'eth0'        # the perception computer's wire to the motion computer
 DEADMAN_S = 0.3        # drive halts this long after the last stick message
-FORWARD_STOP_M = 0.6   # camera clearance (from body centre), as walk()
-REAR_STOP_M = 0.5      # rear sonar reading
+# Shown yellow on the page when this close. The stopping is the vendor's obstacle
+# avoider (voa), which bot.steer() starts: camera ahead, rear sonar behind (0.6 m).
+FORWARD_STOP_M = 0.6   # camera clearance (from body centre)
+REAR_STOP_M = 0.6      # rear sonar reading
 DRIVE_MAX_VX = 0.5     # m/s, the page's speed slider tops out here
 DRIVE_MAX_WZ = 0.8     # rad/s
 RS_LINGER_S = 10.0     # rs_stream.py keeps running this long after the last viewer
@@ -150,7 +151,6 @@ class Robot:
         self.estopped = False
         self.drive_cmd = (0.0, 0.0, 0.0)        # vx, wz, time received
         self.driving = False
-        self.blocked = None                     # why driving is limited
         self.services = {'camera': None, 'voa': None}
         self.scan = None
         self._warned = {}                       # msg -> time, to stop log spam
@@ -296,35 +296,18 @@ class Robot:
         self.submit('drive', self._drive_loop)
 
     def _drive_loop(self):
-        clearance = sampled(self.bot.clearance)
-
         def control():
             if self.estopped:
                 return 'E-STOP'
             vx, wz, t = self.drive_cmd
             if time.monotonic() - t > DEADMAN_S:
                 return 'released'
-            self.blocked = None
-            if vx > 0:
-                try:
-                    clear = clearance()
-                except Lite3Error:
-                    return 'lost the depth stream'
-                if clear <= FORWARD_STOP_M:
-                    self.blocked = 'obstacle %.2f m ahead' % clear
-                    vx = 0.0
-            elif vx < 0:
-                rear = self.bot.ultrasound[1]
-                if rear is not None and rear < REAR_STOP_M:
-                    self.blocked = 'rear sonar %.2f m' % rear
-                    vx = 0.0
             return vx, wz
 
         try:
-            return self.bot.steer(control)
+            return self.bot.steer(control)       # the obstacle avoider corrects what this sends
         finally:
             self.driving = False
-            self.blocked = None
 
     # --- talking: Kokoro on the Orin; nothing goes online ----
     def talk(self, text):
@@ -379,7 +362,7 @@ class Robot:
             'sonar': [f, r], 'tilt': b.attitude,
             'nav': b.nav_running, 'heartbeat': b.heartbeat_running,
             'camera': self.services['camera'], 'voa': self.services['voa'],
-            'busy': self.busy, 'driving': self.driving, 'blocked': self.blocked,
+            'busy': self.busy, 'driving': self.driving,
             'estopped': self.estopped, 'scan': self.scan,
             # for the 3D view, in odom: Nav2's goal and path
             'goal': goal, 'plan': plan,

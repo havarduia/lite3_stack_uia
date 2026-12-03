@@ -106,7 +106,11 @@ with the camera's frames as static tf. STVL's voxels, those ahead of his nose, a
 collision monitor's `/depth_points`. Until 2026-11-24 the STVL layer was perception's, and
 its voxels crossed at 5 Hz. The sonars (`/sonar/front`, `/sonar/rear`)
 are not in the costmap: their ~30° cone draws walls too wide in doorways, so the front
-one only stops or slows him in the collision monitor (glass). If the camera or a sonar
+one only stops or slows him in the collision monitor (glass). In practice the monitor only
+slowed him: the sonar's 0.28 m floor lands 0.51 m ahead of base_link, past the stop zone, and it
+drops readings that arrive late, so on 2026-11-25 he walked into a glass door. Since then
+`orin/bin/orin_nav.py` itself cuts forward speed to zero while the front sonar reads 0.35 m or
+less (turning and backing away still go). If the camera or a sonar
 stops for 1 s, the Orin sends no commands, so perception publishes zeros.
 A sonar at its maximum (0.80 m) saw nothing and is published as `inf`, which the collision
 monitor skips. Until 2026-11-16 it went out as a reading: an arc 1.0 m ahead of base_link. The

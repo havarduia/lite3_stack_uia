@@ -49,8 +49,9 @@ only relays to it, so taking the Orin away leaves the robot close to stock.
           laptop / phone ── Tailscale (VPN) ──► perception's web HMI :8080
 ```
 
-The vendor's obstacle avoider (`voa_ros2`) is off: the panel's switch for it stays off,
-and the Orin's collision monitor does its job.
+The vendor's obstacle avoider (`voa_ros2`) guards the SDK's own motion calls and the panel's
+joystick: they start it. It replaces every velocity with its own while it runs, so
+`env/start_nav2_map.sh` stops it, and under Nav2 the Orin's collision monitor does its job.
 
 Where each sensor lives matters in the code:
 

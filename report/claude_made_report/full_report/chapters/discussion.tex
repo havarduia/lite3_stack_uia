@@ -1,0 +1,173 @@
+\chapter{Discussion}
+\label{ch:discussion}
+
+This chapter discusses how far the objectives of Section~\ref{sec:objectives} were reached, in
+Section~\ref{sec:disc-objectives}, and what the results of Chapter~\ref{sec:results} say about each part of the
+system, in Sections~\ref{sec:disc-interface} to~\ref{sec:disc-nav}. Section~\ref{sec:disc-floors} discusses walking
+on more than one floor, Section~\ref{sec:disc-unused} what was added but not used, and Section~\ref{sec:further}
+the work that remains.
+
+\section{The Objectives}
+\label{sec:disc-objectives}
+
+Table~\ref{tab:objectives} sums up the objectives and how far each was reached. Four of the five were met. The
+fourth, walking by itself to a named place, was met on one floor at a time, with the limitations discussed below.
+
+\begin{table}[htbp]
+\centering
+\caption{The objectives of Section~\ref{sec:objectives} and how far each was reached.}
+\label{tab:objectives}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}@{}}
+\toprule
+Objective & Reached & Where \\
+\midrule
+command the robot from a program & yes & Sections~\ref{sec:commanding} and~\ref{sec:interface}, Table~\ref{tab:stop-tests} \\
+carry the added hardware safely & yes & Section~\ref{sec:mounts} \\
+map a building & yes & Sections~\ref{sec:slam} to~\ref{sec:floormaps} \\
+walk by itself to a named place & on one floor & Section~\ref{sec:navigation}, Table~\ref{tab:walks} \\
+easy return to the original state & yes & Subsection~\ref{sec:nav-where} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The transport task of the background, carrying components from a disassembly station to a sorting station, was
+not tried. The robot can now be sent to a saved place and arrives there, but nothing was built for carrying a
+component or for handing it over, and how accurately the robot arrives at a place was not measured. These are the
+next steps towards the task, and are listed in Section~\ref{sec:further}.
+
+\section{Commanding the Robot}
+\label{sec:disc-interface}
+
+The robot is commanded through codes that were recorded from the app, and partly taken from a third-party project,
+not through an interface the manufacturer documents. This worked reliably, and every code the interface uses was
+seen working on the robot. It is still the weakest point of the foundation: an update of the robot's software from
+the manufacturer could change the codes, the heartbeat or the state numbers without notice, and every program
+built on the interface would stop working. The interface keeps all the codes in one place, and the fake robot of
+Subsection~\ref{sec:testing} makes a change easy to test, which limits the work such an update would cause, but
+cannot prevent it.
+
+The heartbeat test of Subsection~\ref{sec:res-heartbeat} was the most important single result for safety. It showed
+that the robot does not fail safely when its controller goes quiet in the middle of a walk: it walks on blind for a
+few seconds and then lies down mid-stride. Holding the heartbeat inside the program that moves the robot turned
+this into a rare case, since the heartbeat then only stops when that program stops. It cannot be ruled out
+completely, since a program can still be killed while the robot walks. In that case, the velocity commands stop together with the
+heartbeat, so the robot's own stop takes over after about 1.5~seconds, about two seconds before the robot would
+lie down. This is judged from the two times measured; the case itself was not tested.
+
+\section{Sensing}
+\label{sec:disc-sensing}
+
+The robot's own sensors were enough for walking a set distance and stopping in front of a wall, but not for
+navigation. Each of them had to be given a narrower job than first planned. The depth camera was first used in
+both costmaps and with a long memory, and was cut back to the floor in front of the nose with a memory of
+2.5~seconds. The ultrasonic sensors were first drawn into the costmap, and are now only used by the collision
+monitor, with a 0.8-metre limit. In each case, the sensor had stopped the robot for something that was not there,
+and the false stops cost more than the extra coverage gave. The results of Sections~\ref{sec:res-bridge}
+and~\ref{sec:res-sonar} show how much a single false reading can matter: a voxel 12~centimetres in front of the
+camera, or a sensor reporting ``nothing'' as a distance, made the robot stall or slow down hundreds of times. A
+false obstacle is the more common failure of these sensors than a missed one, and it is found only by recording
+real walks and tracing each stop back to its source.
+
+The same results show a limit of the computing power on the robot. Most of the perception computer's time went to
+passing messages between programs (Table~\ref{tab:cpu}), not to computing anything. This was a large part of the
+reason why navigation was moved to the Orin.
+
+\section{Mapping and Localization}
+\label{sec:disc-slam}
+
+FAST-LIO2 has no loop closure. When the robot comes back to a place it has seen before, FAST-LIO2 treats it as new,
+so the drift collected on the way is never corrected. On the mapping walks used for navigation in this project, the
+drift was small enough for maps that navigation could use. On one walk of 18~minutes and almost a kilometre, which included
+carrying the robot down a staircase, the map did not close: it ended about ten metres beside and nine metres below
+the start. A SLAM system with loop closure, such as KISS-SLAM~\cite{guadagnino2025kissslam}, which builds on
+KISS-ICP~\cite{vizzo2023kissicp}, would correct this, and is the natural next step for larger buildings.
+
+Localization on a saved map worked well where the building had varied walls, and accepted most fixes even on the
+bridge, with its glass walls and railings. In a long plain corridor, the walls can pin the robot sideways but not
+along the corridor, which the check of Subsection~\ref{sec:floors} has to allow for. The localizer also depends on
+FAST-LIO2 being started level, which ties it to the stationary start that Section~\ref{sec:res-slam} also found
+necessary for the map.
+
+\section{Navigation}
+\label{sec:disc-nav}
+
+Changing the controller from RPP to MPPI was the change that made navigation usable. RPP slowed to a crawl wherever
+there was cost near the robot, which in doors and narrow corridors was almost everywhere, while MPPI kept close to
+its full speed and steered round what RPP stopped for (Table~\ref{tab:mppi-rpp}). Making the change step by step,
+with MPPI first only computing what it would have done, found its main failure, at door frames, before it had ever
+moved the robot. The same approach also found a fault late: for more than a week, the Orin's local costmap held only
+the depth camera and not the lidar, which the first drives did not reveal because they went well. This shows that a
+walk that goes well is weak evidence that every part works, and that the recorded data has to be checked as well.
+
+The open problems of Section~\ref{sec:res-open} are both in the lidar's data path. The terrain memory close to the
+robot is a real trade-off: remembering everything within 1.5~metres keeps the obstacles the tilted lidar cannot see
+up close, but also keeps people who have left. A better solution would clear the memory using what the lidar sees
+through, as the depth camera's layer does, rather than by distance alone. The gaps in the lidar's scans were rare,
+but each one makes all lidar data late at once, and the cause was not found.
+
+The panel's rule of cancelling a goal ten seconds after its operator's page disappears cancelled goals on the long
+walks when the operator's laptop lost Wi-Fi. The rule was kept, since a goal that nobody can stop should end, but
+it means that long walks are best watched from the robot's own Wi-Fi, which travels with the robot.
+
+\section{Walking on Multiple Floors}
+\label{sec:disc-floors}
+
+Navigation works on one floor at a time. Nav2 plans on a single map, and the floor maps of
+Section~\ref{sec:floormaps} are separate maps, one per storey. Walking from one floor to another would need three
+things: a way of switching to the next floor's map at a staircase or a lift, with the robot placed on the new map
+as it arrives; a mapping of the staircase itself, which the storey segmentation now leaves out; and a way of
+walking stairs. The robot can climb stairs in its stair gait, with steps of up to 15~centimetres
+(Table~\ref{tab:lite3pro_general}), but this was not used in the project, and the false obstacles and the tight
+door frames suggest that stairs would need their own careful testing.
+
+\section{Added but Not Used}
+\label{sec:disc-unused}
+
+The thermal camera was mounted on the lidar mount (Subsection~\ref{sec:lidar-mount}) but was not used by any of the
+software described in this report. It is ready for inspection tasks such as looking for hot components at a station,
+but no software for this was written.
+
+\section{Further Work}
+\label{sec:further}
+
+The work that remains, in the order it is needed for the transport task, is:
+
+\begin{itemize}
+  \item \textbf{Measure arrival accuracy.} How close to a saved place the robot stops, which decides whether a
+    component can be handed over without a person.
+  \item \textbf{Carry and hand over components.} A holder on the robot, and a way of loading and unloading it at
+    the stations.
+  \item \textbf{Loop closure.} A SLAM system that corrects drift when the robot returns to a known place, for large
+    buildings and long mapping walks.
+  \item \textbf{Fix the terrain memory close to the robot,} so that people who stood near the robot when a walk
+    started are not kept as obstacles.
+  \item \textbf{Find the gaps in the lidar data} on long walks.
+  \item \textbf{More than one floor,} as described in Section~\ref{sec:disc-floors}.
+  \item \textbf{A hardware emergency stop} that does not depend on any program or network.
+\end{itemize}
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+The Lite3 Pro was delivered as a robot that walks well but can only be controlled by hand. In this project it was
+made to walk by itself to a named place on a map of a building.
+
+No program interface came with the robot, so how to command it was found by trial and error: the ROS~2 bridge
+carries velocity, the robot must be in auto mode to follow it, and a heartbeat must reach the walking controller,
+which was found by recording the app's network traffic. On these findings, a Python interface was built that turns
+every known silent failure into either an automatic fix or an error that says what to do, and that ends every
+motion with the robot stopped, also after a crash. Tests on the robot confirmed the stops, and showed that losing the
+heartbeat mid-walk can make the robot fall, which the interface now prevents by holding the heartbeat itself.
+
+A lidar, an Orin computer, a network switch and a thermal camera were mounted on the robot within its footprint.
+With the lidar, FAST-LIO2 and a set of post-processing steps, a walk through a building gives one floor map per
+storey, without the people who walked past, and a localizer places the robot on a saved map. Nav2 with the MPPI
+controller, running on the Orin, plans routes on these maps and steers along them at close to the robot's full
+speed, where the earlier controller crept through doors. The robot's own sensors each got a narrow job, a collision
+monitor checks every command last, and the link between the two computers stops the robot whenever either side
+goes quiet. The robot reached every goal on the recorded walks, including a walk of more than 100~metres across a
+bridge to another building.
+
+What remains is mainly what lies beyond navigation: carrying and handing over components, walking between
+floors, and correcting drift on long walks. The foundation for these is in place, and since all the navigation runs
+on the added computer, the robot can still be returned to the state it was delivered in.

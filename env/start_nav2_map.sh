@@ -11,6 +11,10 @@ FLOOR="${1:?usage: start_nav2_map.sh <floor>}"
 # ORIN_NAV_DRY=1: everything runs but nothing reaches /cmd_vel (a bench check).
 MAP="$HOME/lite3_maps/$FLOOR/map.yaml"
 [ -f "$MAP" ] || { echo "no map for floor '$FLOOR' ($MAP)" >&2; exit 1; }
+# The vendor's obstacle avoider (voa) is for the SDK's own walks: while it runs it replaces
+# EVERY velocity with its own, Nav2's too. Off for Nav2; the next SDK motion starts it again.
+sudo -n /usr/bin/systemctl stop voa_ros2.service \
+    || { echo "could not stop voa_ros2 (env/sudoers-lite3-camera)" >&2; exit 1; }
 # The sonars (for the Orin's collision monitor) and "is he localized" (robot/locate.py). One
 # process group, so nav_stop() kills them all.
 python3 -m robot.sonar_range &

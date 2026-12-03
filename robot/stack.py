@@ -71,6 +71,12 @@ class StackRobot(Maps, Nav, Voice, Lite3):
         kw.setdefault('odom_topic', ODOM_TOPIC)
         super().__init__(**kw)
 
+    def _require_avoider(self, force):
+        # Nav2 up: voa is off (env/start_nav2_map.sh), a turn after a goal checks the costmap instead
+        if self.nav_running:
+            return False
+        return super()._require_avoider(force)
+
     # Ctrl-C alone is not a stop once Nav2 drives: robot/orin_nav.py is another
     # process publishing the Orin's cmd_vel.
     def estop(self, disarm=False):
