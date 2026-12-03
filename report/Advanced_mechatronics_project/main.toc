@@ -75,15 +75,15 @@
 \contentsline {section}{\numberline {5.2}Distribution Between the Computers}{37}{section.5.2}%
 \contentsline {section}{\numberline {5.3}The Nav2 Framework}{38}{section.5.3}%
 \contentsline {section}{\numberline {5.4}The MPPI Controller}{39}{section.5.4}%
-\contentsline {section}{\numberline {5.5}The Robot's Sensors in Navigation}{39}{section.5.5}%
+\contentsline {section}{\numberline {5.5}The Robot's Sensors in Navigation}{40}{section.5.5}%
 \contentsline {paragraph}{The depth camera.}{40}{section*.46}%
 \contentsline {paragraph}{The ultrasonic sensors.}{40}{section*.47}%
 \contentsline {section}{\numberline {5.6}The Collision Monitor}{40}{section.5.6}%
 \contentsline {section}{\numberline {5.7}The Link and Its Safety Rules}{41}{section.5.7}%
-\contentsline {section}{\numberline {5.8}Floors and Places}{41}{section.5.8}%
+\contentsline {section}{\numberline {5.8}Floors and Places}{42}{section.5.8}%
 \contentsline {section}{\numberline {5.9}Using Navigation}{42}{section.5.9}%
-\contentsline {section}{\numberline {5.10}Design Choices}{42}{section.5.10}%
-\contentsline {paragraph}{Nav2 on the Orin, not on the perception computer.}{42}{section*.50}%
+\contentsline {section}{\numberline {5.10}Design Choices}{43}{section.5.10}%
+\contentsline {paragraph}{Nav2 on the Orin, not on the perception computer.}{43}{section*.50}%
 \contentsline {paragraph}{terrainAnalysis rather than a flat scan.}{43}{section*.51}%
 \contentsline {paragraph}{The sensors only where they help.}{43}{section*.52}%
 \contentsline {section}{\numberline {5.11}Limitations}{43}{section.5.11}%

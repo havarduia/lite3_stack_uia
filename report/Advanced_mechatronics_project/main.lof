@@ -28,7 +28,7 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {5.1}{\ignorespaces Where navigation runs. The Orin plans and steers; the perception computer keeps the interface and the robot's own sensors, and sends the Orin's velocity on to the walking controller. The link program on each side joins the two over UDP. FAST-LIO2 and the localizer are shown grey, since they are described elsewhere.}}{38}{figure.caption.44}%
 \contentsline {figure}{\numberline {5.2}{\ignorespaces The idea behind MPPI, drawn with nine sampled paths instead of 2000. Each path is scored by the critics; the velocity sent is a weighted blend of all of them, dominated by the cheapest.}}{39}{figure.caption.45}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces The collision monitor's two zones, seen from above, measured from the centre of the robot. They are only as wide as the body and only in front of it.}}{40}{figure.caption.48}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces The collision monitor's two zones, seen from above, measured from the centre of the robot. They are only as wide as the body and only in front of it.}}{41}{figure.caption.48}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {7.1}{\ignorespaces What each sensor delivers, recorded at the same moment with the robot standing in the lab.}}{49}{figure.caption.55}%

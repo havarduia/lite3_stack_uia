@@ -93,7 +93,16 @@ standing there who then stepped away) stayed for as long as he was within 1.5 m 
 live `/scan` showing the place empty, and boxed him in (sonarfix_nov16). 0.6 m was tried the same
 day: a replay showed the blob gone, but on the robot he walked into things, and standing at the
 start he had 11 obstacle points within 1.2 m where 1.5 m gave about 300 (nodecay_nov16), so it
-was put back. Until this is solved properly: nobody within 1.5 m of him when he starts a walk.
+was put back.
+
+The cause, found 2026-12-03: `clearDyObs` drops a kept point only if it lies in a band where the
+lidar should see it now (`minDyObsVFOV`..`maxDyObsVFOV`, in the lidar's frame) and the live scan has
+nothing in its cell. CMU's band is +-16 deg, for their level Velodyne; our Mid-360 is tilted 20 deg
+down and sees -7..52, so nothing above ~0.4 m in front of him was ever re-checked. Now 0..52 (`nav.sh`).
+The bottom is 0, not -7: at -7 an 18 cm car battery 0.57 m ahead (below the lowest beam) flickered
+out of the costmap, the scan being sparse at its edge. Tested 2026-12-03 with 0..52: a person squatting
+0.8 m ahead was gone from the costmap 3 s after leaving; the battery stayed lethal for 99 s. Left: a low
+thing taken away within 1.5 m stays until he steps back far enough to see its place.
 
 The Orin's local costmap has the lidar (CMU terrainAnalysis, `clearDyObs` on) and, from
 perception, the depth camera. `robot/orin_nav.py` decodes 10 of the driver's 30 clouds a second

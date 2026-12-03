@@ -1693,6 +1693,17 @@ height. Points between 15~centimetres and 2~metres above the ground are obstacle
 up for the robot's size: anything higher than 0.7~metres above the ground is treated as something the robot
 can walk under, since the original setting of 1.5~metres made the tops of door frames into obstacles.
 
+terrainAnalysis also keeps a memory of the points: away from the robot they fade after two seconds unless seen
+again, but within 1.5~metres they are kept, because the lidar cannot see low things close to the robot's feet
+and these must not be forgotten as it walks up to them. A kept point is dropped only when it lies where the
+lidar should see it now and the live scan finds nothing there. That band was set to what the tilted lidar
+actually sees, 0 to 52~degrees above its own horizontal, rather than the original $\pm$16~degrees made for a
+level lidar, which never checked anything higher than about 0.4~metres in front of the robot. The bottom of
+the band is kept at 0~degrees rather than the lidar's lowest beam at $-7$~degrees, where its scan is too sparse
+to rely on. With this setting, a person who squatted 0.8~metres in front of the robot and left was gone from
+the costmap within three seconds, while an 18~centimetre car battery 0.57~metres in front of it, below the
+lidar's view, stayed an obstacle for the 99~seconds it was watched.
+
 The route planner is Smac~2D, which looks for the cheapest route through the global costmap. It was chosen
 over Nav2's simplest planner because it can be told to count cost as distance: a route through the middle
 of a door is then cheaper than one that grazes its frame. With the simplest planner, routes cut the corners
@@ -1923,11 +1934,9 @@ front of the robot; the sonar only in the collision monitor. Put anywhere else, 
 \label{sec:nav-limitations}
 
 \begin{itemize}
-  \item \textbf{The terrain memory close to the robot cannot forget.} terrainAnalysis forgets lidar points
-    after two seconds, except within 1.5~metres of the robot, where it keeps them. Once, a person standing
-    behind the robot as it turned left a patch that stayed for as long as the robot was near it, after the
-    person had gone, and boxed the robot in. A shorter distance removed the patch, but made the robot walk into
-    things. Until this is solved, nobody should stand within 1.5~metres of the robot when a walk starts.
+  \item \textbf{Low things close to the robot are kept after they are gone.} An object below the lidar's view
+    within 1.5~metres of the robot stays an obstacle after it is taken away, until the robot steps back far
+    enough to see the place again.
   \item \textbf{One floor at a time.} Nav2 cannot plan from one map to another, so the robot cannot be sent
     to a place on another floor, and a ramp has to be flattened into a single map.
   \item \textbf{Only mapped floor is walked on.} Since never-seen cells count as walls, a place that was not
