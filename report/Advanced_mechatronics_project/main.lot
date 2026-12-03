@@ -23,10 +23,10 @@
 \contentsline {table}{\numberline {7.2}{\ignorespaces Stop tests on the robot, while walking unless stated otherwise.}}{50}{table.caption.58}%
 \contentsline {table}{\numberline {7.3}{\ignorespaces The vendor's obstacle avoider stopping walks of the interface.}}{51}{table.caption.60}%
 \contentsline {table}{\numberline {7.4}{\ignorespaces The perception computer before and after the bridge was limited to 50 messages a second. Per-program figures are in per cent of one core.}}{52}{table.caption.61}%
-\contentsline {table}{\numberline {7.5}{\ignorespaces RPP and MPPI on the same route, from the lab through its door and back.}}{54}{table.caption.63}%
-\contentsline {table}{\numberline {7.6}{\ignorespaces Walks with the final navigation. ``Failures'' counts the cycles in which MPPI found no usable path; ``slowdowns'' counts the times the collision monitor halved the speed.}}{54}{table.caption.64}%
-\contentsline {table}{\numberline {7.7}{\ignorespaces What each sensor sees of a glass door at a measured distance from the robot's nose.}}{55}{table.caption.65}%
-\contentsline {table}{\numberline {7.8}{\ignorespaces Walks between the two stations.}}{55}{table.caption.66}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces RPP and MPPI on the same route, from the lab through its door and back.}}{55}{table.caption.63}%
+\contentsline {table}{\numberline {7.6}{\ignorespaces Walks with the final navigation. ``Failures'' counts the cycles in which MPPI found no usable path; ``slowdowns'' counts the times the collision monitor halved the speed.}}{55}{table.caption.64}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces What each sensor sees of a glass door at a measured distance from the robot's nose.}}{56}{table.caption.65}%
+\contentsline {table}{\numberline {7.8}{\ignorespaces Walks between the two stations.}}{56}{table.caption.66}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces The objectives of Section~\ref {sec:objectives} and how far each was reached.}}{56}{table.caption.67}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces The objectives of Section~\ref {sec:objectives} and how far each was reached.}}{57}{table.caption.67}%
 \addvspace {10\p@ }

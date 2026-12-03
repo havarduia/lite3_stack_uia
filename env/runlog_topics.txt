@@ -24,6 +24,4 @@
 /navigate_to_pose/_action/status
 
 # what he saw, and his state (gait, battery)
-/scan_walls
-/scan
 /robot_state_debug

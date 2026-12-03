@@ -42,9 +42,8 @@ steps. They are ordered so the robot stands up once and the walks come last.
   "lost the depth stream" or "obstacle avoider ... stopped answering".
 - You hold the handheld for all of these. Watch for VOA's "GridMap timeout" warnings
   (`journalctl -u voa_ros2 -f`); they showed up on 2026-12-03 with him lying down.
-- Also, you on the app: flip its obstacle-avoidance switch on and off while I record
-  (`sudo tcpdump -i any -w /tmp/voa_app.pcap udp`) and watch `systemctl is-active voa_ros2`. That shows whether the
-  app's switch is the same service, and what code it sends.
+- DONE 2026-12-03: the app's switch recorded (`report/voa_app_switch.pcap`): code 0x21012109 to jetson2app;
+  off also stops the camera; replaying it from the SDK was ignored.
 
 ## 4. Station runs (fills tab:usecase and Section res-usecase)
 - You choose two spots about 10 to 20 m apart, with a door between them if possible. Tape a mark at each and

@@ -51,7 +51,7 @@ SENSORS = ['/camera/depth/color/points', '/us_publisher/ultrasound_front',
 # `nav`: the floor map view. /plan is the Orin's route and /local_costmap/costmap its local
 # costmap, which perception republishes (robot/orin_nav.py). The Orin's global costmap is not
 # sent: on a big floor it is megabytes. The floor map comes from the Orin (ORIN_TOPICS).
-NAV = ['/scan_walls', '/plan',
+NAV = ['/plan',
        '/us_publisher/ultrasound_front', '/us_publisher/ultrasound_distance', GOAL]
 # ...and from the Orin, whose Nav2 drives: the floor map (latched, so sent once per floor
 # loaded), the local costmap MPPI steers on, the footprint, and its tf. Its odom is FAST-LIO2's, not perception's, so its frames are renamed here

@@ -30,10 +30,10 @@ RS_WHEP = 'http://%s:8889/realsense/whep' % MOTION_IP
 CAMERA_RTC_PORT = 8189
 AP_RTC_PORT = 8190                   # the motion computer forwards it to udp_relay's 8189 (env/robot-nat.sh)
 
-# --- app port (APP_ADDR): the app's AI switch, no longer used ---
-# AI_SERVICES = 0x21012109    # value 0x40 start, 0x00 stop
-# AI_QUERY = 0x2101210D       # reply: same code, value 0x11 up / 0x10 down
-# CAMERA_ON, CAMERA_OFF = 0x40, 0x00
+# --- app port (APP_ADDR): the app's Obstacle Avoidance switch, not used here ---
+# 0x21012109 on starts the camera and voa, off stops BOTH; 0x2101210D is a query whose answer
+# does not change. jetson2app ignored these bytes from anything but the app (2026-12-03):
+# lite3_sdk docs/robot.md has them. voa() and camera() use systemctl instead.
 
 def lookup(name):
     """A code constant in lite3.udp (any case), an ACTIONS name, or a number."""

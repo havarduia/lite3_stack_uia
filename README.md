@@ -159,7 +159,7 @@ robot/                 the library: `from robot.stack import StackRobot`
   rs_stream.py         RealSense colour -> H.264 video          (started by hmi.py)
   udp_relay.py         WebRTC video to the panel                 (started by hmi.py)
   rviz.py              the live robot in rviz2 (run it on the laptop)
-  lio_relay.py         FAST-LIO2's pose from the Orin -> /odom_fused; lidar -> /scan
+  lio_relay.py         FAST-LIO2's pose from the Orin -> /odom_fused
   locate.py            is the robot localized on the floor map? -> /localized
   places.py            named places per floor, in ~/lite3_maps/<floor>/places.json
   mapmaker.py          a floor map from one walk (the panel's Record map)
@@ -180,7 +180,6 @@ demos/                 teaching and regression scripts
   demo.py              the API in 10 lessons
   check_motion.py      StackRobot, Nav2 and maps against a fake robot (no robot needed)
   check_voice.py       the voice on the SDK's speaker              (no robot needed)
-  check_map.py         one live lidar scan drawn on a floor map
   estop_nav.py         proves e-stop works under Nav2              (MOVES THE ROBOT)
 env/                   environment, launchers, services, and patches to vendor code
   lite3_env.sh         source this first: ROS workspaces, CycloneDDS, PYTHONPATH

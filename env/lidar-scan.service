@@ -1,9 +1,8 @@
 # Runs on the ORIN (192.168.1.5), not on the robot's own computers. Install there:
 #   sudo cp lidar-scan.service /etc/systemd/system/ && sudo systemctl enable --now lidar-scan
 [Unit]
-# The lidar cloud flattened to a 2D /scan in base_link, for Nav2's costmaps
-# on the perception computer (robot/lio_relay.py carries it across).
-Description=Lidar as a flat /scan for Nav2 (lidar_nav.launch.py)
+# The lidar's mount, base_link -> livox_frame (the flat scans it made went 2026-12-03, docs/lidar.md).
+Description=Lidar mount transform (lidar_nav.launch.py)
 After=livox-driver.service
 Wants=livox-driver.service
 

@@ -72,28 +72,6 @@ Visualization Manager:
       Value: /orin/local_costmap/costmap_updates
     Use Timestamp: false
     Value: true
-  - Alpha: 1
-    Autocompute Intensity Bounds: true
-    Class: rviz_default_plugins/LaserScan
-    Color: 255; 60; 60
-    Color Transformer: FlatColor
-    Decay Time: 0
-    Enabled: true
-    Name: Walls scan
-    Position Transformer: XYZ
-    Selectable: true
-    Size (Pixels): 3
-    Size (m): 0.04
-    Style: Flat Squares
-    Topic:
-      Depth: 5
-      Durability Policy: Volatile
-      History Policy: Keep Last
-      Reliability Policy: Best Effort
-      Value: /scan_walls
-    Use Fixed Frame: true
-    Use rainbow: true
-    Value: true
   - Class: rviz_default_plugins/Path
     Name: Global path
     Enabled: true

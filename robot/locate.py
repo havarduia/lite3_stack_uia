@@ -10,23 +10,20 @@ answer from one small topic. It is judged from the Orin's 3D fixes on
 /cloud_fix (robot/cloud_locate.py; lio_relay.py makes them map -> odom): a
 recent accepted fix, its walls fitting, its spread narrow (CloudJudge).
 
-Map and its fit() are for demos/check_map.py: a 2D scan against the floor map.
+read_pgm() and grow() read a floor map's picture for robot/maps.py.
 """
 import collections
 import math
-import os
 import sys
 import time
 
 import numpy as np
-import yaml
 
 from .lio_relay import CLOUD_FIX_TOPIC, FIX_NO_MAP as CLOUD_NO_MAP, FIX_OK as CLOUD_OK, \
     FIX_REFUSED as CLOUD_REFUSED, join, wrap
 from lite3 import Lite3Error
 
 TOPIC = '/localized'
-SCAN_TOPIC = '/scan_walls'      # the lidar cut above the furniture: the low /scan is mostly tables and chairs
 Reading = collections.namedtuple('Reading', 'state x y yaw spread_xy spread_yaw fit')
 NO_POSE, LOCALIZED, SPREAD, NO_FIT, NO_SCAN, SETTLING = range(6)
 WHY = {NO_POSE: 'it has not been told where it is',
@@ -38,13 +35,6 @@ WHY = {NO_POSE: 'it has not been told where it is',
 
 PUBLISH_HZ = 2.0
 READ_HZ = 10.0          # odometry is sampled at this, not at its 50 Hz: each message costs Python time
-# demos/check_map.py's fit:
-NEAR_M = 0.15           # a return this close to a mapped wall counts as on it
-FIT_RANGE_M = 10.0      # further returns are left out: a small heading error moves them far
-FIT_EVERY = 2           # every 2nd beam; only about half the 720 have a return at this height
-FIT_MIN = 0.7           # at least this share of the returns on walls. In an empty room on paper a pose
-                        # 0.2 m or 3 deg off still passes, and another room sharing a corner scores 0.62
-MIN_RETURNS = 30
 SPREAD_XY_M = 0.5
 SPREAD_YAW = 0.35       # rad
 FOUND_S = 1.0           # it must look right this long before it is called localized
@@ -91,39 +81,6 @@ def grow(occupied, cells):
         g[:, :-1] |= out[:, 1:]
         out = g
     return out
-
-
-class Map:
-    """A floor map in Nav2's format, as the cells within NEAR_M of a wall."""
-
-    def __init__(self, yaml_path):
-        with open(yaml_path) as f:
-            info = yaml.safe_load(f)
-        self.res = float(info['resolution'])
-        self.x0, self.y0, turned = (float(v) for v in info['origin'])
-        if turned:
-            raise Lite3Error('the map %s is turned (origin yaw %s); only 0 is read' % (yaml_path, turned))
-        picture = read_pgm(os.path.join(os.path.dirname(yaml_path), info['image']))
-        dark = picture / 255.0 if info.get('negate') else (255 - picture.astype(np.float32)) / 255.0
-        # the picture's top row is the map's far edge: row 0 here is y0
-        self.near = grow((dark > float(info.get('occupied_thresh', 0.65)))[::-1].copy(),
-                         int(round(NEAR_M / self.res)))
-
-    def fit(self, pose, angle_min, angle_increment, ranges):
-        """The share of a scan's returns that land on the map's walls, the scan
-        taken at `pose` (x, y, yaw of base_link on the map). None if there
-        are too few returns to say."""
-        r = np.asarray(ranges, dtype=np.float32)[::FIT_EVERY]
-        a = pose[2] + angle_min + angle_increment * FIT_EVERY * np.arange(len(r))
-        ok = np.isfinite(r) & (r > 0) & (r < FIT_RANGE_M)
-        if ok.sum() < MIN_RETURNS:
-            return None
-        r, a = r[ok], a[ok]
-        cx = np.floor((pose[0] + r * np.cos(a) - self.x0) / self.res).astype(int)
-        cy = np.floor((pose[1] + r * np.sin(a) - self.y0) / self.res).astype(int)
-        h, w = self.near.shape
-        on_map = (cx >= 0) & (cx < w) & (cy >= 0) & (cy < h)     # off the map is a miss
-        return float(self.near[cy[on_map], cx[on_map]].sum()) / len(r)
 
 
 class CloudJudge:
@@ -229,55 +186,6 @@ def main():
 
 
 def demo():
-    import tempfile
-
-    def room(w, h, res=0.05, margin=1.0):
-        """A map of an empty room, its corner at (0, 0), in a temporary folder."""
-        cols, rows = int((w + 2 * margin) / res), int((h + 2 * margin) / res)
-        px = np.full((rows, cols), 254, np.uint8)
-        c0, c1, r0, r1 = int(margin / res), int((margin + w) / res), int(margin / res), int((margin + h) / res)
-        px[r0, c0:c1 + 1] = px[r1, c0:c1 + 1] = 0
-        px[r0:r1 + 1, c0] = px[r0:r1 + 1, c1] = 0
-        folder = tempfile.mkdtemp()
-        with open(os.path.join(folder, 'map.pgm'), 'wb') as f:
-            f.write(b'P5\n# made for a check\n%d %d\n255\n' % (cols, rows) + px[::-1].tobytes())
-        with open(os.path.join(folder, 'map.yaml'), 'w') as f:
-            f.write('image: map.pgm\nresolution: %s\norigin: [%s, %s, 0.0]\nnegate: 0\n'
-                    'occupied_thresh: 0.65\nfree_thresh: 0.15\n' % (res, -margin, -margin))
-        return os.path.join(folder, 'map.yaml')
-
-    def scan_in(w, h, pose, n=720):
-        """What a lidar at `pose` in that room would measure."""
-        out = []
-        for i in range(n):
-            a = pose[2] - math.pi + i * 2 * math.pi / n
-            c, s = math.cos(a), math.sin(a)
-            tx = ((w if c > 0 else 0.0) - pose[0]) / c if abs(c) > 1e-9 else math.inf
-            ty = ((h if s > 0 else 0.0) - pose[1]) / s if abs(s) > 1e-9 else math.inf
-            out.append(min(tx, ty))
-        return -math.pi, 2 * math.pi / n, out
-
-    m = Map(room(12.0, 9.0))
-    assert m.res == 0.05 and (m.x0, m.y0) == (-1.0, -1.0) and m.near.shape == (220, 280)
-    cell = lambda x, y: m.near[int((y - m.y0) / m.res), int((x - m.x0) / m.res)]     # noqa: E731
-    assert cell(0.0, 4.0) and cell(0.1, 4.0) and not cell(0.3, 4.0) and not cell(6.0, 4.5)
-    assert cell(6.0, 9.0) and not cell(6.0, 8.5)        # the far wall is at the far y: rows not upside down
-
-    here = (4.0, 3.0, 0.5)
-    scan = scan_in(12.0, 9.0, here)
-    assert m.fit(here, *scan) > 0.95
-    assert m.fit((here[0], here[1], here[2] + math.radians(15)), *scan) < 0.3     # turned
-    assert m.fit((here[0] + 0.5, here[1] + 0.5, here[2]), *scan) < 0.2            # moved off both ways
-    # another floor's room: nothing fits, unless two of its walls happen to lie on two of ours
-    assert m.fit((6.0, 4.5, 0.5), *scan_in(8.0, 5.0, (4.0, 2.5, 0.5))) == 0.0
-    assert 0.5 < m.fit((2.0, 2.0, 0.5), *scan_in(8.0, 5.0, (2.0, 2.0, 0.5))) < FIT_MIN
-    # the blind spot: moved along one pair of walls, the other pair still fits
-    assert 0.3 < m.fit((here[0] + 0.5, here[1], here[2]), *scan) < 0.7
-    assert m.fit((500.0, 500.0, 0.0), *scan) == 0.0                               # off the map: all misses
-    nothing = [math.inf] * 720
-    assert m.fit(here, scan[0], scan[1], nothing) is None                         # nothing in range: cannot say
-    assert m.fit(here, scan[0], scan[1], nothing[:400] + scan[2][400:]) > 0.95    # "nothing there" beams do not count
-
     s = Steady()
     assert not s.update(0.0, True) and not s.update(0.9, True) and s.update(1.0, True)    # held FOUND_S
     assert s.update(5.0, False) and s.update(6.9, False)                # someone walks past: still localized

@@ -184,7 +184,7 @@ nothing running past the limit:
   core, load average, free memory and the top 15 processes every 2 s;
 - **perception computer**: `ros2 bag record` of the topics in
   `env/runlog_topics.txt` (odometry from all three sources, the 3D localizer,
-  `/localized`, `/cmd_vel`, `/plan`, goal status, `/scan_walls`, state).
+  `/localized`, `/cmd_vel`, `/plan`, goal status, state).
   Light topics only: no clouds, no images. A Python logger would cost about
   17% of a core per 50 Hz topic here; the recorder is C++.
 

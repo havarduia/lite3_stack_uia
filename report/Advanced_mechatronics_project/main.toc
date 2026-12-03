@@ -103,34 +103,34 @@
 \contentsline {section}{\numberline {7.3}The Interface}{50}{section.7.3}%
 \contentsline {subsection}{\numberline {7.3.1}Stopping}{50}{subsection.7.3.1}%
 \contentsline {paragraph}{The obstacle avoider.}{50}{section*.59}%
-\contentsline {subsection}{\numberline {7.3.2}Losing the Heartbeat}{50}{subsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.3.2}Losing the Heartbeat}{51}{subsection.7.3.2}%
 \contentsline {subsection}{\numberline {7.3.3}Commands and Turning}{51}{subsection.7.3.3}%
-\contentsline {section}{\numberline {7.4}Sensing}{51}{section.7.4}%
-\contentsline {subsection}{\numberline {7.4.1}Computing Time}{51}{subsection.7.4.1}%
-\contentsline {subsection}{\numberline {7.4.2}Odometry and Ultrasonic Sensors}{51}{subsection.7.4.2}%
+\contentsline {section}{\numberline {7.4}Sensing}{52}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Computing Time}{52}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Odometry and Ultrasonic Sensors}{52}{subsection.7.4.2}%
 \contentsline {section}{\numberline {7.5}Mapping and Localization}{52}{section.7.5}%
 \contentsline {subsection}{\numberline {7.5.1}Odometry Robustness}{52}{subsection.7.5.1}%
-\contentsline {subsection}{\numberline {7.5.2}Map Alignment}{52}{subsection.7.5.2}%
-\contentsline {subsection}{\numberline {7.5.3}Removing People}{52}{subsection.7.5.3}%
-\contentsline {subsection}{\numberline {7.5.4}Floor Maps}{52}{subsection.7.5.4}%
+\contentsline {subsection}{\numberline {7.5.2}Map Alignment}{53}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Removing People}{53}{subsection.7.5.3}%
+\contentsline {subsection}{\numberline {7.5.4}Floor Maps}{53}{subsection.7.5.4}%
 \contentsline {subsection}{\numberline {7.5.5}Localization}{53}{subsection.7.5.5}%
 \contentsline {section}{\numberline {7.6}Navigation}{53}{section.7.6}%
 \contentsline {subsection}{\numberline {7.6.1}MPPI Against RPP}{53}{subsection.7.6.1}%
-\contentsline {subsection}{\numberline {7.6.2}Walks}{54}{subsection.7.6.2}%
-\contentsline {subsection}{\numberline {7.6.3}False Obstacles on the Bridge}{54}{subsection.7.6.3}%
-\contentsline {subsection}{\numberline {7.6.4}The Ultrasonic Sensor and the Slowdowns}{54}{subsection.7.6.4}%
-\contentsline {subsection}{\numberline {7.6.5}Glass}{55}{subsection.7.6.5}%
-\contentsline {subsection}{\numberline {7.6.6}Use Case: Between Two Stations}{55}{subsection.7.6.6}%
-\contentsline {subsection}{\numberline {7.6.7}Open Problems}{55}{subsection.7.6.7}%
-\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{56}{chapter.8}%
-\contentsline {section}{\numberline {8.1}The Objectives}{56}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Commanding the Robot}{56}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Sensing}{57}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Mapping and Localization}{57}{section.8.4}%
-\contentsline {section}{\numberline {8.5}Navigation}{58}{section.8.5}%
-\contentsline {section}{\numberline {8.6}Walking on Multiple Floors}{58}{section.8.6}%
-\contentsline {section}{\numberline {8.7}Added but Not Used}{58}{section.8.7}%
-\contentsline {section}{\numberline {8.8}Further Work}{58}{section.8.8}%
-\contentsline {section}{\numberline {8.9}Conclusion}{59}{section.8.9}%
-\contentsline {chapter}{\numberline {A}Datasheet A}{60}{appendix.A}%
-\contentsline {chapter}{Bibliography}{61}{appendix*.68}%
+\contentsline {subsection}{\numberline {7.6.2}Walks}{55}{subsection.7.6.2}%
+\contentsline {subsection}{\numberline {7.6.3}False Obstacles on the Bridge}{55}{subsection.7.6.3}%
+\contentsline {subsection}{\numberline {7.6.4}The Ultrasonic Sensor and the Slowdowns}{55}{subsection.7.6.4}%
+\contentsline {subsection}{\numberline {7.6.5}Glass}{56}{subsection.7.6.5}%
+\contentsline {subsection}{\numberline {7.6.6}Use Case: Between Two Stations}{56}{subsection.7.6.6}%
+\contentsline {subsection}{\numberline {7.6.7}Open Problems}{56}{subsection.7.6.7}%
+\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{57}{chapter.8}%
+\contentsline {section}{\numberline {8.1}The Objectives}{57}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Commanding the Robot}{57}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Sensing}{58}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Mapping and Localization}{58}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Navigation}{59}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Walking on Multiple Floors}{59}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Added but Not Used}{59}{section.8.7}%
+\contentsline {section}{\numberline {8.8}Further Work}{59}{section.8.8}%
+\contentsline {section}{\numberline {8.9}Conclusion}{60}{section.8.9}%
+\contentsline {chapter}{\numberline {A}Datasheet A}{61}{appendix.A}%
+\contentsline {chapter}{Bibliography}{62}{appendix*.68}%

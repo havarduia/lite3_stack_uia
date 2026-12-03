@@ -243,9 +243,6 @@ The same from the command line: `python3 -m robot.stack floors`,
 - **Places** are `~/lite3_maps/<floor>/places.json` (`robot/places.py`):
   names unique per floor whatever the case, a damaged file moved aside
   and never written over.
-- `demos/check_map.py <floor> <x> <y> <deg>` draws one live scan on the
-  map and finds the best-fitting pose nearby; it is how to find the pose
-  to give, and the first thing to run when he will not localize.
 
 ## What he says on a map goal
 

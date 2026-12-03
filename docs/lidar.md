@@ -20,24 +20,11 @@ It publishes two topics on the robot's graph:
   50 Hz and with its stamps. With the Orin silent it is `/leg_odom2`
   exactly.
 
-- `/scan`: the lidar flattened to a 2D scan (720 beams, 10 Hz, in
-  `base_link`), stamped with this computer's steady clock. The Orin makes
-  it (`lidar-scan.service` there runs its `~/bin/lidar_nav.launch.py`;
-  our copy of the unit is `env/lidar-scan.service`): everything between
-  0.15 m below and 1.0 m above `base_link`, nearer than 0.4 m dropped as
-  the robot itself. It feeds the scan layer of perception's Nav2 costmaps ([What runs where](navigation.md#what-runs-where)).
-  Lying down, the floor is inside that height band and shows as a ring
-  of returns from 0.6 m out, so the relay only passes scans on while the
-  robot is standing (basic state 6). Measured lying down, 2026-10-08:
-  with the mount transform the floor comes out level within 1° both
-  ways, so the 20.4° pitch holds; it lay 0.10 m below `base_link`.
-- `/scan_walls` (2026-10-09): the same, cut 0.9 to 1.7 m above `base_link`,
-  which is above tables and chairs. It is for finding the robot on a floor
-  map (`demos/check_map.py`; AMCL used it until 2026-11-24), because the floor maps show only what
-  runs from floor to ceiling and the low scan is mostly furniture. In the
-  lab, standing on the map's start mark: all of the high scan's returns
-  land on mapped walls, 37% of the low scan's (`demos/check_map.py`).
-  About half its beams have a return, since the lidar is tilted nose-down.
+- The flat scans `/scan` (cut 0.15 m under to 1.0 m over `base_link`, for perception's Nav2
+  costmaps) and `/scan_walls` (0.9 to 1.7 m, for AMCL) were removed on 2026-12-03: nothing
+  read them after perception's Nav2 and AMCL went (2026-11-24); the Orin's Nav2 takes its
+  obstacles from terrainAnalysis. `lidar-scan.service` on the Orin now only publishes the
+  lidar's mount, `base_link -> livox_frame`. The measurements are in docs/history/LIDAR_ORIN_LOG.md.
 
 `/odom_fused` is the robot's odometry: `Lite3.pose`, the sonar node, the
 rviz relay and Nav2 all read it, because goals and obstacle positions pass between them in that

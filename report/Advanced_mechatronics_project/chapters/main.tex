@@ -4,7 +4,7 @@
 
 % DONE (from the supervisor's draft): every claim checked against the code and the logged walks; KPIs added; use case and glass wait for the robot run (red placeholders).
 
-This work develops and integrates an autonomous quadruped robot for industrial transport, built on the DEEP Robotics Lite3 Pro. Firstly, the robot was assembled and extended with a Livox Mid-360S 3D lidar, a FLIR Lepton 3.0 thermal camera and an NVIDIA Jetson Orin Nano Super computer, joined to the robot's own two computers through an added Ethernet switch, and the robot's built-in Intel RealSense depth camera, ultrasonic sensors and inertial sensor were brought into use. This gave a data and computing pipeline in which the robot's computers keep the walking and the robot's own sensors, and the added computer does the mapping and navigation. Secondly, since the robot came without a programming interface, the way to command it was found by recording the network traffic of the manufacturer's app, and a Python interface was built on these findings. It stands, walks and turns the robot from a program, and stops it safely on every failure that was found, including a program crash. Thirdly, lidar--inertial sensor fusion with FAST-LIO2 was adapted to the legged robot and used to map buildings. Post-processing removes the people who walked past during mapping and produces one occupancy map per storey, and a localizer places the robot on a saved map. Fourthly, autonomous navigation with Nav2 and the Model Predictive Path Integral (MPPI) controller runs on the added computer. The depth camera and the ultrasonic sensors cover what the lidar cannot see, and a collision monitor checks every command. The system was tested in the buildings of the University of Agder (UiA). The robot reached every goal on the recorded walks, including a route of more than 100~m across a bridge to another building. MPPI held 0.47~m/s through a door where the earlier controller crept at 0.16--0.18~m/s, and the floor-map processing increased the number of detected wall cells by about 40\,\%. The front ultrasonic sensor stops the robot in front of glass, which the lidar and the depth camera see through: \missing{glass test result}. As a use case, the robot walked between two places on the map that stand for a disassembly station and a sorting station: \missing{station runs: goals reached, time, arrival error}. Carrying and handing over the components were left for further work. All navigation runs on the added computer, so the robot can be returned to its delivered state by taking that computer off.
+This work develops and integrates an autonomous quadruped robot for industrial transport, built on the DEEP Robotics Lite3 Pro. Firstly, the robot was assembled and extended with a Livox Mid-360S 3D lidar, a FLIR Lepton 3.0 thermal camera and an NVIDIA Jetson Orin Nano Super computer, joined to the robot's own two computers through an added Ethernet switch, and the robot's built-in Intel RealSense depth camera, ultrasonic sensors and inertial sensor were brought into use. This gave a data and computing pipeline in which the robot's computers keep the walking and the robot's own sensors, and the added computer does the mapping and navigation. Secondly, since the robot came without a programming interface, the way to command it was found by recording the network traffic of the manufacturer's app, and a Python interface was built on these findings. It stands, walks and turns the robot from a program, and stops it safely on every failure that was found, including a program crash. Thirdly, lidar--inertial sensor fusion with FAST-LIO2 was adapted to the legged robot and used to map buildings. Post-processing removes the people who walked past during mapping and produces one occupancy map per storey, and a localizer places the robot on a saved map. Fourthly, autonomous navigation with Nav2 and the Model Predictive Path Integral (MPPI) controller runs on the added computer. The depth camera and the ultrasonic sensors cover what the lidar cannot see, and a collision monitor checks every command. The system was tested in the buildings of the University of Agder (UiA). The robot reached every goal on the recorded walks, including a route of more than 100~m across a bridge to another building. MPPI held 0.47~m/s through a door where the earlier controller crept at 0.16--0.18~m/s, and the floor-map processing increased the number of detected wall cells by about 40\,\%. The front ultrasonic sensor stops the robot in front of glass, which the lidar and the depth camera see through: \missing{glass test result}. As a use case, the robot walked between two places on the map that stand for a disassembly station and a sorting station, 22~m apart, and reached the goal on all three walks, in 50 to 58~seconds each. Carrying and handing over the components were left for further work. All navigation runs on the added computer, so the robot can be returned to its delivered state by taking that computer off.
 
 % DONE: KPIs from the Results chapter (100 m bridge route, 0.47 vs 0.16-0.18 m/s, 40 % wall cells); ultrasound/glass sentence added, its number waits for the glass test on the robot.
 
@@ -1191,7 +1191,11 @@ that gets no data sees no obstacle, so during the motion the robot is stopped if
 a second old, or if VOA's corrected velocities stop for half a second: from then on, the bridge would let the
 program's velocity through unchecked. VOA corrects every velocity, Nav2's too, so it is switched off whenever
 navigation starts (Chapter~\ref{sec:navigation}), and the next motion call of the interface switches it on
-again. The two never run at the same time.
+again. The two never run at the same time. The app has a switch of its own for VOA. Recording it showed that it
+sends a message to a vendor program on the perception computer, which starts the camera and VOA, or stops both.
+Sent from the interface, the same message was ignored, so the interface starts and stops VOA's service directly,
+which also leaves the camera running for navigation when VOA stops. The app's switch should not be turned off
+while navigation runs, since it takes the depth camera down with it.
 
 The interface still offers the camera's view as readings. With the 20-degree tilt undone and the floor
 removed, \texttt{scan()} gives the nearest obstacle in each 5-degree slice across 90 degrees ahead, and
@@ -2245,9 +2249,23 @@ first stand command after power-on & swallowed, sent again, robot stood up every
 \end{table}
 
 \paragraph{The obstacle avoider.} The vendor's obstacle avoider (Subsection~\ref{sec:depth}) was tried with
-\texttt{walk()} towards a box \missing{N} times at \missing{0.3}~m/s, and with \texttt{walk()} backward towards
-a wall. Table~\ref{tab:voa} gives the results. The avoider's own source code was only read, so these tries are
-the evidence that it stops the robot.
+\texttt{walk(1.0)} at 0.3~m/s towards a person standing in the robot's path and towards a box, and with
+\texttt{walk()} backward towards a wall. Table~\ref{tab:voa} gives the results. The avoider's own source code was only read, so
+these tries are the evidence that it stops the robot.
+
+The robot did not touch the person. The avoider did not simply stop it either: it let the full speed through and
+held the robot at zero in turns, about every 0.3~seconds, and in between tried paths round the person, turning
+right at up to 0.6~rad/s. The walk ended on its time limit after 0.73 of its 1.0~metre, turned 75~degrees to the
+right and 0.33~metres to the side, with the person 0.28~metres in front by the front ultrasonic sensor. Since
+\texttt{walk()} measures only distance, a way round leaves the robot off its line. Towards a box, the
+avoider behaved the same way: it alternated full speed with turning right on the spot, and the walk ended after
+0.67~metres, turned another 75~degrees, facing past the box towards a wall that it also did not touch. Starting the
+avoider took about ten seconds from the call to the first step; once running, it stays on, and the next walk
+started at once. With the box 0.3~metres beside the path instead, the walk reached its target, 1.07~metres with the
+heading 3~degrees off: the avoider only slowed the robot from 0.3 to 0.2~m/s while it passed the box.
+Backing up towards a wall 1~metre behind, \texttt{walk(-1.5)} was let through at 0.08~m/s at first, as the rule of
+Subsection~\ref{sec:depth} gives for a rear reading of 0.99~metres, and then ever more slowly, until the robot stood
+still with the rear ultrasonic sensor reading 0.62~metres, after 0.44~metres and without turning.
 
 \begin{table}[htbp]
 \centering
@@ -2257,9 +2275,10 @@ the evidence that it stops the robot.
 \toprule
 Test & Tries & Stopped or steered round & Distance left \\
 \midrule
-box straight ahead, forward walk & \missing{} & \missing{} & \missing{} \\
-box off to one side, forward walk & \missing{} & \missing{} & \missing{} \\
-wall behind, backward walk & \missing{} & \missing{} & \missing{} \\
+person straight ahead, forward walk & 1 & steered round, held back, no contact & 0.28~m \\
+box straight ahead, forward walk & 1 & steered round to the right, no contact & 0.28~m (a wall) \\
+box 0.3~m beside the path, forward walk & 1 & neither: slowed to 0.2~m/s, walked the full metre & --- \\
+wall 1~m behind, backward walk & 1 & slowed to a stop, no contact & 0.62~m (rear sensor) \\
 camera stopped mid-walk & \missing{} & \missing{} & --- \\
 \bottomrule
 \end{tabular}
@@ -2348,9 +2367,14 @@ properties that kept the sensors out of the interface's stops (Subsection~\ref{s
 Before the IMU threading change (Subsection~\ref{sec:imu_starvation}), all three live mapping runs diverged within
 23--77~s, with single-update position jumps of up to 17.7~m. The diverging runs coincided with a mean scan
 processing time of approximately 50~ms, rising to 106~ms during walking, which exceeded the 50~ms held by the
-original IMU queue. After the IMU and lidar were handled by separate threads and the queue extended to 2~s,
-\missing{N} subsequent runs of up to \missing{T}~min completed without triggering the divergence check, and no IMU
-gaps were reported in the diagnostic log.
+original IMU queue. After the IMU and lidar were handled by separate threads and the queue extended to 2~s, the
+diagnostic log of every run was kept with its map. Of the 28 live runs saved since then, lasting from a few seconds to
+40~minutes of mapping (one more ran for six hours with the robot standing in the lab), 27 completed without
+diverging. In all of them the IMU arrived without a gap longer than 19~ms, far inside the 2~s queue, and the longest
+single position step was 0.6~m, except for one run with a single 2.8~m step that did not grow. The one run that
+diverged, after about a minute, had no IMU gaps, so its cause was not the one fixed here and was not found. A run
+recorded to a file and mapped afterwards, instead of live, also flew off: the recording lacked 22\,\% of the IMU
+samples, with gaps of up to 1.1~s, while the live run of the same walk had none.
 
 The lidar odometry was also compared with the leg odometry on a closed loop. After a 10.4-metre loop that ended
 where it started, FAST-LIO2's estimate ended 0.05~metres from the start, and the leg odometry 0.21~metres.
@@ -2378,12 +2402,14 @@ made from.
 \begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{\linewidth}\centering
-\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\missing{floor map big\_walk\_to\_arcade with the path walked, the lab, the bridge and the slope marked}}}
-\caption{Floor map used for navigation.}\end{subfigure}\\[3mm]
+\includegraphics[width=0.95\linewidth]{Figures/results/uia-floor.png}
+\caption{Floor map used for navigation, with 0.1-metre cells: white is free floor, black is wall, grey was not
+seen.}\end{subfigure}\\[3mm]
 \begin{subfigure}[b]{\linewidth}\centering
-\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\missing{3D viewer screenshot of the same walk, coloured by height}}}
-\caption{The 3D map it was made from.}\end{subfigure}
-\caption{The UiA floor map: \missing{size} by \missing{size} metres, from a walk of \missing{length} metres.}
+\includegraphics[width=0.85\linewidth]{Figures/results/uia-3d.png}
+\caption{The 3D map it was made from, one point in 80 shown, coloured by height.}\end{subfigure}
+\caption{The UiA floor map, about 130 by 80~metres, from a mapping walk of 270~metres that started in the lab.
+The red line is the path walked.}
 \label{fig:uia-map}
 \end{figure}
 
@@ -2514,20 +2540,23 @@ Distance (tape) & Front ultrasonic & Depth camera & Lidar \\
 \subsection{Use Case: Between Two Stations}
 \label{sec:res-usecase}
 
-The transport task was tested as walks between two saved places that stand for the two stations: \missing{where}
-for the disassembly station and \missing{where} for the sorting station, \missing{distance} metres apart by the
-planned route. Each place was marked on the floor with tape, and after each arrival the distance from the robot's
-\missing{reference point} to the mark was measured. The results are given in Table~\ref{tab:usecase}.
+The transport task was tested as Nav2 walks between two places saved on one floor map, standing for the two
+stations, the disassembly station~A and the sorting station~B, 22~metres apart in a straight line. Where they
+are can be seen in the video of the walks. The walks were filmed, not recorded on the robot, so the times and results in
+Table~\ref{tab:usecase} come from the navigation log on the Orin. Three walks were
+taken, there, back and there again. Nav2 ran none of its recovery behaviours during the session.
 
 \begin{table}[htbp]
 \centering
 \caption{Walks between the two stations.}
 \label{tab:usecase}
-\begin{tabular}{@{}lllll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-Walk & Goal reached & Time & Arrival error & Recoveries \\
+Walk & Goal reached & Time & Recoveries \\
 \midrule
-\missing{1--N} & \missing{} & \missing{} & \missing{} & \missing{} \\
+A to B & yes & 50~s & none \\
+B to A & yes & 57~s & none \\
+A to B & yes & 58~s & none \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2580,14 +2609,14 @@ sensor integration & yes; the thermal camera is streamed but not used to decide 
 lidar--inertial SLAM & yes, without loop closure & Chapter~\ref{sec:slam}, Section~\ref{sec:res-slam} \\
 autonomous navigation & on one floor at a time & Chapter~\ref{sec:navigation}, Table~\ref{tab:walks} \\
 safety and reliability & yes, with software stops only & Chapter~\ref{ch:safety}, Table~\ref{tab:voa} \\
-real world use case & \missing{yes / partly} & Section~\ref{sec:res-usecase} \\
+real world use case & partly: walking between the stations &  Section~\ref{sec:res-usecase} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The use case was reached as far as walking between the two stations goes. Carrying a component and handing it
-over were not tried: nothing was built for holding a component, and whether the arrival error of
-Section~\ref{sec:res-usecase} is small enough for a handover depends on how that is done. These are the next steps
+over were not tried: nothing was built for holding a component, and how close to a station the robot stops was
+not measured, so whether it stops close enough for a handover is still open. These are the next steps
 towards the task, and are listed in Section~\ref{sec:further}. The added hardware also left the robot easy to return
 to its delivered state, since all the navigation runs on the Orin (Section~\ref{sec:nav-where}).
 

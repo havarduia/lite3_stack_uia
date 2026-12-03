@@ -7,16 +7,13 @@
 
 Publishes /lio_odom (FAST-LIO2's pose as it comes), /odom_fused
 (/leg_odom2 with FAST-LIO2's correction; plain /leg_odom2 whenever the Orin
-is silent or its pose jumps), /scan and /scan_walls (the lidar flattened
-to 2D by the Orin's lidar-scan.service: low for Nav2's costmaps, high for
-finding itself on a floor map) and the odom -> base_link transform for Nav2.
+is silent or its pose jumps) and the odom -> base_link transform.
 
 The Orin is Humble with Fast DDS on domain 42; the robot's nodes are
 CycloneDDS on domain 0 and crash on meeting it. So this file runs on the
-Orin too, as `send`, and passes each pose and scan over as a UDP datagram.
+Orin too, as `send`, and passes each pose over as a UDP datagram.
 docs/lidar.md.
 """
-import array
 import collections
 import json
 import math
@@ -33,8 +30,7 @@ OUT_TOPIC = '/lio_odom'     # the same motion as odom -> base_link, shaped like 
 ORIN = '192.168.1.5'
 ROBOT = ('192.168.1.103', 8042)     # the perception computer and the port this relay listens on
 POSE = struct.Struct('<c9d')        # P, when sent (the Orin's clock), stamp, position xyz, quaternion xyzw
-SCAN = struct.Struct('<c4d')        # S or W, angle_min, angle_increment, range_min, range_max; the ranges follow
-# base_link -> lidar, as the Orin's lidar-scan.service has it. The pitch is
+# base_link -> lidar, as the Orin's lidar-scan.service publishes it. The pitch is
 # measured (20.4 deg nose-down); x, y, z are good to about 2 cm (2026-10-09).
 MOUNT_XYZ = (0.20, 0.0, 0.14)
 MOUNT_PITCH = 0.356
@@ -44,10 +40,6 @@ LEG_TOPIC = 'leg_odom2'
 FUSED_TOPIC = '/odom_fused'
 LEGS_KEPT = 100         # leg poses remembered, 2 s of them: a pose older than that is not used
 CLOCK_DRIFT = 2e-4      # s per pose the two computers' clocks may drift apart
-# Same names both sides; in base_link, by the Orin's mount transform. S is cut
-# low (0.15 m under to 1.0 m over base_link): what he could walk into. W is cut
-# above the furniture (0.9 to 1.7 m over): the walls a floor map shows.
-SCANS = {b'S': '/scan', b'W': '/scan_walls'}
 # The 3D localizer on the Orin (robot/cloud_locate.py): its fixes come here as 'L' (base_link's pose on
 # the map at a FAST-LIO2 stamp, how well it fits, a state); "I am here" and the floor's cloud go to it.
 FIX = struct.Struct('<cdd4d3dB3dB')     # L, sent (Orin clock), stamp, x y z yaw, fitness, walls, rmse, weak bits, var x y yaw, state
@@ -59,7 +51,6 @@ CLOUD_FIX_TOPIC = '/cloud_fix'       # the fixes as map -> odom, for robot/locat
 MAP_TF_EVERY = 5                    # map -> odom with every 5th leg message: 10 Hz
 FIX_OK, FIX_NO_MAP, FIX_NO_LIO, FIX_TILTED, FIX_SEARCHING, FIX_REFUSED = range(6)
 FIX_STATES = ('ok', 'no map', 'no FAST-LIO2', 'tilted', 'searching', 'refused')
-SCAN_DELAY_S = 0.1      # a scan gathers 0.1 s of points before it is sent; not measured
 GAP_S = 1.0             # longer than this between poses: a new run, or it stalled. A few go missing on the way
 STEP_TOL = (0.15, 0.2)  # m, rad: a step differing more than this from the legs' is not believed
 # FAST-LIO2 is started from here, not from the Orin: it has to start with the
@@ -229,18 +220,6 @@ def should_start(basic, legs, lio_age):
     return still and (lio_age is None or lio_age > GAP_S)
 
 
-def scan_packet(kind, angle_min, angle_increment, range_min, range_max, ranges):
-    """A scan as one datagram; scan_fields() reads it back. The ranges go as
-    the float32s they already are: no work per beam at either end. Both
-    computers are little-endian."""
-    return SCAN.pack(kind, angle_min, angle_increment, range_min, range_max) + array.array('f', ranges).tobytes()
-
-
-def scan_fields(data):
-    """A scan datagram -> (angle_min, angle_increment, range_min, range_max, ranges)."""
-    return SCAN.unpack_from(data)[1:] + (array.array('f', data[SCAN.size:]),)
-
-
 def pack_fix(sent, stamp, pose, fitness, walls, rmse, weak, var, state):
     bits = sum(1 << i for i, a in enumerate(FIX_AXES) if a in weak)
     return FIX.pack(b'L', sent, stamp, *pose, fitness, walls, min(rmse, 1e3), bits, *var, state)
@@ -253,20 +232,17 @@ def unpack_fix(data):
 
 
 def well_formed(data):
-    """Is this datagram a pose, a scan or a 3D fix, whole?"""
+    """Is this datagram a pose or a 3D fix, whole?"""
     if data[:1] == b'P':
         return len(data) == POSE.size
-    if data[:1] == b'L':
-        return len(data) == FIX.size
-    return data[:1] in SCANS and len(data) > SCAN.size and (len(data) - SCAN.size) % 4 == 0
+    return data[:1] == b'L' and len(data) == FIX.size
 
 
 def send():
-    """On the Orin, on its own DDS: each FAST-LIO2 pose and each scan to the relay."""
+    """On the Orin, on its own DDS: each FAST-LIO2 pose to the relay."""
     import rclpy
     from nav_msgs.msg import Odometry
     from rclpy.qos import qos_profile_sensor_data
-    from sensor_msgs.msg import LaserScan
 
     out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
@@ -274,15 +250,9 @@ def send():
         p, q, s = m.pose.pose.position, m.pose.pose.orientation, m.header.stamp
         out.sendto(POSE.pack(b'P', time.time(), s.sec + s.nanosec * 1e-9, p.x, p.y, p.z, q.x, q.y, q.z, q.w), ROBOT)
 
-    def scan(kind):
-        return lambda m: out.sendto(
-            scan_packet(kind, m.angle_min, m.angle_increment, m.range_min, m.range_max, m.ranges), ROBOT)
-
     rclpy.init()
     node = rclpy.create_node('lio_send')
     node.create_subscription(Odometry, LIO_TOPIC, pose, qos_profile_sensor_data)
-    for kind, topic in SCANS.items():
-        node.create_subscription(LaserScan, topic, scan(kind), qos_profile_sensor_data)
     rclpy.spin(node)
 
 
@@ -291,8 +261,6 @@ def main():
     from geometry_msgs.msg import PoseWithCovarianceStamped, TransformStamped
     from nav_msgs.msg import Odometry
     from rclpy.clock import Clock, ClockType
-    from rclpy.duration import Duration
-    from sensor_msgs.msg import LaserScan
     from std_msgs.msg import Float64MultiArray, Int32MultiArray
     from tf2_ros import TransformBroadcaster
 
@@ -300,7 +268,6 @@ def main():
     node = rclpy.create_node('lio_relay')
     lio_pub = node.create_publisher(Odometry, OUT_TOPIC, 10)
     fused_pub = node.create_publisher(Odometry, FUSED_TOPIC, 10)
-    scan_pubs = {kind: node.create_publisher(LaserScan, topic, 5) for kind, topic in SCANS.items()}
     # odom -> base_link for Nav2, from here: the vendor's node for it cost a fifth of a core
     tf_pub = TransformBroadcaster(node)
     tf = TransformStamped()
@@ -312,18 +279,6 @@ def main():
     cloud_fix = CloudFix()
     steady = Clock(clock_type=ClockType.STEADY_TIME)    # what /leg_odom2 is stamped with
     box = {}                # 'lio': the newest (arrival, sent, stamp, position, quaternion)
-
-    def send_scan(data):
-        if state['basic'] != STANDING:      # lying down, the floor is inside the scan's height band
-            return
-        m = LaserScan()
-        # the Orin's clock is not this graph's: stamp it as it was a moment ago here
-        m.header.stamp = (steady.now() - Duration(seconds=SCAN_DELAY_S)).to_msg()
-        m.header.frame_id = 'base_link'
-        m.angle_min, m.angle_increment, m.range_min, m.range_max, m.ranges = scan_fields(data)
-        m.angle_max = m.angle_min + m.angle_increment * (len(m.ranges) - 1)
-        m.scan_time = 0.1
-        scan_pubs[data[:1]].publish(m)
 
     def read():
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -338,9 +293,7 @@ def main():
             data, (host, _) = sock.recvfrom(65535)
             if host != ORIN or not well_formed(data):
                 continue
-            if data[:1] in SCANS:
-                send_scan(data)
-            elif data[:1] == b'L':
+            if data[:1] == b'L':
                 box['fix'] = unpack_fix(data)
             else:
                 v = POSE.unpack(data)[1:]
@@ -500,14 +453,10 @@ def demo():
     # a pose is matched to where the legs were at its own time, however late it comes
     walk = collections.deque([(10.0 + i * 0.02, (i * 0.02, 0.0, 0.0)) for i in range(100)], maxlen=100)   # 1 m/s
     assert near(leg_at(walk, 10.5), (0.5, 0.0, 0.0)) and leg_at(walk, 9.0) is None
-    # a scan survives the trip, its "nothing there" readings included
-    sent = scan_packet(b'S', -3.14159, 0.00873, 0.4, 30.0, [1.25, float('inf'), 0.5])
-    back = scan_fields(sent)
-    assert back[:4] == (-3.14159, 0.00873, 0.4, 30.0) and list(back[4]) == [1.25, float('inf'), 0.5]
-    # only whole poses and scans are taken
-    assert well_formed(sent) and well_formed(b'W' + sent[1:]) and well_formed(POSE.pack(b'P', *[0.0] * 9))
-    assert not well_formed(sent[:-1]) and not well_formed(b'P' + sent[1:]) and not well_formed(b'') \
-        and not well_formed(SCAN.pack(b'S', 0, 0, 0, 0)) and not well_formed(b'X' * POSE.size)
+    # only whole poses and fixes are taken; the old scan packets (S, W) are not
+    pose = POSE.pack(b'P', *[0.0] * 9)
+    assert well_formed(pose) and not well_formed(pose[:-1]) and not well_formed(b'') and not well_formed(b'X' * POSE.size)
+    assert not well_formed(b'S' + bytes(44)) and not well_formed(b'W' + bytes(44))
     # starting FAST-LIO2: only standing, still, and with nothing coming from it
     still = collections.deque([(i * 0.02, (1.0, 2.0, 0.5)) for i in range(LEGS_KEPT)], maxlen=LEGS_KEPT)
     moving = collections.deque([(i * 0.02, (1.0 + i * 0.01, 2.0, 0.5)) for i in range(LEGS_KEPT)], maxlen=LEGS_KEPT)
