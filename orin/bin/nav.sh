@@ -32,14 +32,15 @@ run)
     # noDecayDis stays 1.5: 0.6 was tried 2026-11-16 and he walked into things (docs/navigation.md)
     # DyObsVFOV: the band, in the lidar's own frame, where a remembered point should be seen again and is
     # dropped if not. CMU's +-16 fits their level Velodyne; the Mid-360 sees -7..52 tilted 20 deg down, so
-    # +-16 never re-checked anything above ~0.4 m ahead: a person who left stayed (2026-12-03).
+    # +-16 never re-checked anything above ~0.4 m ahead: a person who left stayed (2026-12-03). The bottom
+    # is 0, not -7: the scan is sparse at its edge, and with -7 an 18 cm battery 0.5 m ahead was dropped.
     ta=$(sed -n 's/.*name="\([^"]*\)" value="\([^"]*\)".*/-p \1:=\2/p' \
          ~/cmu_ws/src/terrain_analysis/launch/terrain_analysis.launch)
     {
         ~/cmu_ws/install/lite3_terrain/lib/lite3_terrain/terrain_level >> $log 2>&1 & echo $!
         ~/cmu_ws/install/terrain_analysis/lib/terrain_analysis/terrainAnalysis --ros-args $ta \
             -p maxElevBelowVeh:=-0.9 -p noDecayDis:=1.5 -p vehicleHeight:=0.7 -p clearDyObs:=true \
-            -p minDyObsVFOV:=-7.0 -p maxDyObsVFOV:=52.0 >> $log 2>&1 & echo $!
+            -p minDyObsVFOV:=0.0 -p maxDyObsVFOV:=52.0 >> $log 2>&1 & echo $!
         python3 orin_nav.py >> $log 2>&1 & echo $!
         L=/opt/ros/humble/lib
         $L/nav2_map_server/map_server $P -p yaml_filename:=$map >> $log 2>&1 & echo $!
