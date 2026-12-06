@@ -1,0 +1,37 @@
+[Unit]
+# The MID360 driver. Without it the panel's buttons have no /livox/lidar to
+# read, so it is part of "works again after a battery change".
+Description=Livox MID360 ROS 2 driver
+Wants=network-online.target
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=simple
+User=lite3
+Group=lite3
+WorkingDirectory=/home/lite3
+Environment=HOME=/home/lite3
+Environment=ROS_DOMAIN_ID=42
+
+# network-online.target is empty on this machine (NetworkManager-wait-online is
+# disabled), so ordering after it guarantees nothing: measured on the first
+# reboot, the driver called bind() one second before NetworkManager gave eno1
+# its address, printed "bind failed", and kept running with a dead SDK. Wait for
+# the address itself - that is the condition bind() actually needs.
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 60); do ip -4 addr show eno1 2>/dev/null | grep -q "inet 192.168.1.5/" && exit 0; sleep 1; done; echo "eno1 never received 192.168.1.5" >&2; exit 1'
+
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash; source /home/lite3/livox_ws/install/setup.bash; exec ros2 launch livox_ros_driver2 msg_MID360s_launch.py'
+
+# The node does NOT exit when the SDK fails to init, so Restart= alone cannot
+# see that failure: the unit sits there "active" and publishes nothing. Prove
+# data is flowing, and let the restart policy handle it if none is.
+ExecStartPost=/bin/bash -c 'source /opt/ros/humble/setup.bash; for i in 1 2 3 4 5 6; do timeout 8 ros2 topic echo --once /livox/lidar >/dev/null 2>&1 && exit 0; done; echo "no data on /livox/lidar - sensor unreachable or SDK init failed" >&2; exit 1'
+
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStartSec=180
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+os:       Ubuntu 22.04.5 LTS
+kernel:   5.15.199-tegra
+jetson:   # R36 (release), REVISION: 5.2, GCID: 46426093, BOARD: generic, EABI: aarch64, DATE: Thu Jul 16 18:56:22 UTC 2026
+board:    NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+ros:      humble
+python:   Python 3.10.12, numpy 1.21.5
+livox-sdk2: https://github.com/Livox-SDK/Livox-SDK2.git 08f523c930b2f0ba1e98a6afaa8d7476bf479908

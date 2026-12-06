@@ -1,0 +1,1 @@
+@reboot /home/lite3/bin/thermal_start.sh >/dev/null 2>&1

@@ -1,0 +1,42 @@
+# The Orin's local changes to livox_ros_driver2 (~/livox_ws/src/livox_ros_driver2), from https://github.com/Livox-SDK/livox_ros_driver2.git
+# at 4a1def9 (master): the host IP on the robot's switch (192.168.1.102) and PointCloud2 output (xfer_format 0) for FAST-LIO2.
+# Apply with git apply there.
+diff --git a/config/MID360_config.json b/config/MID360_config.json
+index e3df5d1..a3d760c 100644
+--- a/config/MID360_config.json
++++ b/config/MID360_config.json
+@@ -25,7 +25,7 @@
+   },
+   "lidar_configs" : [
+     {
+-      "ip" : "192.168.1.12",
++      "ip" : "192.168.1.102",
+       "pcl_data_type" : 1,
+       "pattern_mode" : 0,
+       "extrinsic_parameter" : {
+diff --git a/config/MID360s_config.json b/config/MID360s_config.json
+index 455f740..3b265c2 100644
+--- a/config/MID360s_config.json
++++ b/config/MID360s_config.json
+@@ -23,7 +23,7 @@
+   },
+   "lidar_configs" : [
+     {
+-      "ip" : "192.168.1.12",
++      "ip" : "192.168.1.102",
+       "pcl_data_type" : 1,
+       "pattern_mode" : 0,
+       "extrinsic_parameter" : {
+diff --git a/launch_ROS2/msg_MID360s_launch.py b/launch_ROS2/msg_MID360s_launch.py
+index 1c9e4ca..024097b 100644
+--- a/launch_ROS2/msg_MID360s_launch.py
++++ b/launch_ROS2/msg_MID360s_launch.py
+@@ -5,7 +5,7 @@ from launch_ros.actions import Node
+ import launch
+ 
+ ################### user configure parameters for ros2 start ###################
+-xfer_format   = 1    # 0-Pointcloud2(PointXYZRTL), 1-customized pointcloud format
++xfer_format   = 0    # 0-Pointcloud2(PointXYZRTL), 1-customized pointcloud format
+ multi_topic   = 0    # 0-All LiDARs share the same topic, 1-One LiDAR one topic
+ data_src      = 0    # 0-lidar, others-Invalid data src
+ publish_freq  = 10.0 # freqency of publish, 5.0, 10.0, 20.0, 50.0, etc.

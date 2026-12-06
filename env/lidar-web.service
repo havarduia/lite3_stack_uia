@@ -1,0 +1,27 @@
+[Unit]
+# Web control panel on port 8000: scan, record, view.
+# Battery swaps kill the whole machine, so the panel has to come back by
+# itself - nobody wants to SSH in just to get a browser page back.
+Description=MID360 web control panel
+Documentation=file:/home/lite3/bin/lidar_web.py
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=lite3
+Group=lite3
+WorkingDirectory=/home/lite3
+# The scripts are written against $HOME; systemd populates it for User=, but
+# spelling it out means the unit does not depend on that behaviour.
+Environment=HOME=/home/lite3
+Environment=ROS_DOMAIN_ID=42
+ExecStart=/home/lite3/bin/map_serve.sh 8000
+Restart=always
+RestartSec=3
+# A scan or a SLAM run must not be killed just because the panel restarts.
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
