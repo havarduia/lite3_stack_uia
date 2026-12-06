@@ -1,0 +1,21 @@
+{
+ "floor": "test_record_2",
+ "places": [
+  {
+   "name": "start",
+   "x": -0.2,
+   "y": 0.0,
+   "yaw_deg": 0.0,
+   "tag_id": null,
+   "created_at": "2026-12-03T11:56:26Z"
+  },
+  {
+   "name": "station",
+   "x": -7.218,
+   "y": 20.877,
+   "yaw_deg": -164.5,
+   "tag_id": null,
+   "created_at": "2026-12-03T12:08:31Z"
+  }
+ ]
+}

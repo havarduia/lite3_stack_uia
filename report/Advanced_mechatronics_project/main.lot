@@ -4,29 +4,22 @@
 \contentsline {table}{\numberline {2.1}{\ignorespaces General specifications of the DEEP Robotics Lite3 Pro.}}{5}{table.caption.6}%
 \contentsline {table}{\numberline {2.2}{\ignorespaces Onboard sensors of the DEEP Robotics Lite3 Pro.}}{5}{table.caption.7}%
 \contentsline {table}{\numberline {2.3}{\ignorespaces Hardware added to the Lite3 Pro.}}{6}{table.caption.8}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces The sensors on the robot, before and after this project.}}{11}{table.caption.16}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces The sensors on the robot, before and after this project.}}{10}{table.caption.16}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces What each finding added, and what was still missing.}}{16}{table.caption.23}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces The short commands the interface sends to the walking controller, and where each was found.}}{18}{table.caption.25}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces The values of the robot's state number that the interface relies on.}}{19}{table.caption.26}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Silent failures of the robot, and how the interface handles them.}}{22}{table.caption.30}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces The robot's own sensors, where they are read, and what the interface uses them for, directly or through the vendor's obstacle avoider.}}{25}{table.caption.34}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces The short commands the interface sends to the walking controller, and where each was found.}}{18}{table.caption.25}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Silent failures of the robot, and how the interface handles them.}}{22}{table.caption.30}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces FAST-LIO2 parameters adapted for the robot.}}{31}{table.caption.39}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Safeguards in the dynamic object removal and the failure modes they address.}}{33}{table.caption.41}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces FAST-LIO2 parameters changed for the robot.}}{30}{table.caption.37}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces What is saved for each mapping run, and what is made from it afterwards.}}{31}{table.caption.38}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Safeguards in the removal of dynamic objects, and what each prevents.}}{32}{table.caption.40}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces The ways the robot is stopped, what triggers each, and what it depends on.}}{44}{table.caption.53}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces The layers of collision checking, which sensors each uses, and what it does.}}{46}{table.caption.54}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Stop tests on the robot, while walking unless stated otherwise.}}{46}{table.caption.55}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces The rate of each data stream where it is used. ``Measured'' values were read on the robot.}}{49}{table.caption.56}%
-\contentsline {table}{\numberline {7.2}{\ignorespaces Stop tests on the robot, while walking unless stated otherwise.}}{49}{table.caption.57}%
-\contentsline {table}{\numberline {7.3}{\ignorespaces The vendor's obstacle avoider stopping walks of the interface.}}{50}{table.caption.59}%
-\contentsline {table}{\numberline {7.4}{\ignorespaces The perception computer in its final setup, over ten seconds with the robot standing. Per-program figures are in per cent of one core.}}{51}{table.caption.60}%
-\contentsline {table}{\numberline {7.5}{\ignorespaces RPP and MPPI on the same route, from the lab through its door and back.}}{52}{table.caption.62}%
-\contentsline {table}{\numberline {7.6}{\ignorespaces Walks with the final navigation.}}{54}{table.caption.63}%
-\contentsline {table}{\numberline {7.7}{\ignorespaces What each sensor sees of a glass door at a measured distance from the robot's nose.}}{54}{table.caption.64}%
-\contentsline {table}{\numberline {7.8}{\ignorespaces Walks between the two stations.}}{54}{table.caption.65}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces The rate of each data stream where it is used.}}{48}{table.caption.57}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Two mapping runs made with FAST-LIO2 on the robot.}}{53}{table.caption.65}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Accumulated error between two passes of the same place on the outside walk. The match is the share of points that lined up within 0.2~m after alignment.}}{54}{table.caption.67}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Load on the Orin (6 CPU cores, 7.6~GB memory).}}{57}{table.caption.71}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Walks with the final navigation.}}{58}{table.caption.73}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces The objectives of Section~\ref {sec:objectives} and how far each was reached.}}{56}{table.caption.66}%
-\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces The objectives of Section~\ref {sec:objectives} and how far each was reached.}}{61}{table.caption.77}%

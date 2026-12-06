@@ -1,15 +1,3 @@
-@article{einstein,
-    author = "Albert Einstein",
-    title = "{Zur Elektrodynamik bewegter K{\"o}rper}. ({German})
-    [{On} the electrodynamics of moving bodies]",
-    journal = "Annalen der Physik",
-    volume = "322",
-    number = "10",
-    pages = "891--921",
-    year = "1905",
-    DOI = "http://dx.doi.org/10.1002/andp.19053221004",
-    keywords = "physics"
-}
 @online{deeprobotics_lite3,
   author  = {{DEEP Robotics}},
   title   = {{DEEP Robotics Lite3}},
@@ -95,6 +83,7 @@
   title        = {{TL-SG105 / TL-SG108} 5/8-Port 10/100/1000Mbps Desktop Switch -- Datasheet ({V4})},
   author       = {{TP-Link}},
   year         = {2018},
+  sortkey      = {TPLink},
   howpublished = {Datasheet},
   url          = {https://static.tp-link.com/2018/201801/20180119/TL-SG105TL-SG108%20V4%20Datasheet.pdf},
   urldate      = {2026-11-19}
@@ -146,33 +135,6 @@
   note         = {Continuous walking load (4 kg) and maximum slope}
 }
 
-@book{dirac,
-    title = {The Principles of Quantum Mechanics},
-    author = {Paul Adrien Maurice Dirac},
-    isbn = {9780198520115},
-    series = {International series of monographs on physics},
-    year = {1981},
-    publisher = {Clarendon Press},
-    keywords = {physics}
-}
- 
-@online{knuthwebsite,
-    author = "Donald Knuth",
-    title = "Knuth: Computers and Typesetting",
-    url  = "http://www-cs-faculty.stanford.edu/~uno/abcde.html",
-    addendum = "(accessed: 01.09.2016)",
-    keywords = "latex,knuth"
-}
- 
-@inbook{knuth-fa,
-    author = "Donald E. Knuth",
-    title = "Fundamental Algorithms",
-    publisher = "Addison-Wesley",
-    year = "1973",
-    chapter = "1.2",
-    keywords  = "knuth,programming"
-}
-
 @misc{motionsdk,
   author       = {{DEEP Robotics}},
   title        = {{Lite3\_MotionSDK}: Motion control SDK for the {Lite3} quadruped robot},
@@ -193,17 +155,19 @@
   title     = {The Marathon 2: A Navigation System},
   booktitle = {2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
   pages     = {2718--2725},
-  year      = {2020}
+  year      = {2020},
+  doi       = {10.1109/IROS45743.2020.9341207}
 }
 
 @article{macenski2022ros2,
-  author  = {Macenski, Steven and Foote, Tully and Gerkey, Brian and Lalancette, Chris and Woodall, William},
+  author  = {Macenski, Steve and Foote, Tully and Gerkey, Brian and Lalancette, Chris and Woodall, William},
   title   = {Robot Operating System 2: Design, architecture, and uses in the wild},
   journal = {Science Robotics},
   volume  = {7},
   number  = {66},
   pages   = {eabm6074},
-  year    = {2022}
+  year    = {2022},
+  doi       = {10.1126/scirobotics.abm6074}
 }
 
 @article{macenski2023desks,
@@ -212,7 +176,8 @@
   journal = {Robotics and Autonomous Systems},
   volume  = {168},
   pages   = {104493},
-  year    = {2023}
+  year    = {2023},
+  doi       = {10.1016/j.robot.2023.104493}
 }
 
 @article{macenski2023rpp,
@@ -221,7 +186,8 @@
   journal = {Autonomous Robots},
   volume  = {47},
   pages   = {685--694},
-  year    = {2023}
+  year    = {2023},
+  doi       = {10.1007/s10514-023-10097-6}
 }
 
 @inproceedings{williams2016mppi,
@@ -229,7 +195,8 @@
   title     = {Aggressive driving with model predictive path integral control},
   booktitle = {2016 IEEE International Conference on Robotics and Automation (ICRA)},
   pages     = {1433--1440},
-  year      = {2016}
+  year      = {2016},
+  doi       = {10.1109/ICRA.2016.7487277}
 }
 
 @article{macenski2020stvl,
@@ -238,14 +205,17 @@
   journal = {International Journal of Advanced Robotic Systems},
   volume  = {17},
   number  = {2},
-  year    = {2020}
+  year    = {2020},
+  doi       = {10.1177/1729881420910530}
 }
 
 @inproceedings{cao2022exploration,
   author    = {Cao, Chao and Zhu, Hongbiao and Yang, Fan and Xia, Yukun and Choset, Howie and Oh, Jean and Zhang, Ji},
   title     = {Autonomous Exploration Development Environment and the Planning Algorithms},
   booktitle = {2022 International Conference on Robotics and Automation (ICRA)},
-  year      = {2022}
+  year      = {2022},
+  pages     = {8921--8928},
+  doi       = {10.1109/ICRA46639.2022.9812330}
 }
 
 @misc{intel2026d435i,
@@ -254,4 +224,30 @@
   howpublished = {Product page and specifications},
   url          = {https://www.intelrealsense.com/depth-camera-d435i/},
   urldate      = {2026-11-25}
+}
+
+@inproceedings{kim2018scancontext,
+  author    = {Kim, Giseop and Kim, Ayoung},
+  title     = {Scan Context: Egocentric Spatial Descriptor for Place Recognition within {3D} Point Cloud Map},
+  booktitle = {2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {4802--4809},
+  year      = {2018}
+}
+
+@misc{fastlioslamros2,
+  author       = {Feng, Yunlong},
+  title        = {{FAST\_LIO\_SLAM\_ros2}: {FAST-LIO} with {Scan Context} loop closure, ported to {ROS}~2},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/rohrschacht/FAST_LIO_SLAM_ros2},
+  urldate      = {2026-12-03}
+}
+
+@article{koide2024glim,
+  author  = {Koide, Kenji and Yokozuka, Masashi and Oishi, Shuji and Banno, Atsuhiko},
+  title   = {{GLIM}: {3D} range-inertial localization and mapping with {GPU}-accelerated scan matching factors},
+  journal = {Robotics and Autonomous Systems},
+  volume  = {179},
+  pages   = {104750},
+  year    = {2024},
+  doi     = {10.1016/j.robot.2024.104750}
 }

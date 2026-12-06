@@ -2368,7 +2368,7 @@
     <bcf:citekey order="3" intorder="4">roboticscenter2026lite3pro</bcf:citekey>
     <bcf:citekey order="4" intorder="1">deeprobotics_lite3</bcf:citekey>
     <bcf:citekey order="5" intorder="1">deeprobotics_lite3</bcf:citekey>
-    <bcf:citekey order="6" intorder="1">livox2026mid360s</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">intel2026d435i</bcf:citekey>
     <bcf:citekey order="7" intorder="1">livox2026mid360s</bcf:citekey>
     <bcf:citekey order="8" intorder="1">livox2026mid360s</bcf:citekey>
     <bcf:citekey order="9" intorder="1">livox2026mid360s</bcf:citekey>
@@ -2378,35 +2378,33 @@
     <bcf:citekey order="13" intorder="1">livox2026mid360s</bcf:citekey>
     <bcf:citekey order="14" intorder="1">livox2026mid360s</bcf:citekey>
     <bcf:citekey order="15" intorder="1">livox2026mid360s</bcf:citekey>
-    <bcf:citekey order="16" intorder="1">flir2018lepton35</bcf:citekey>
+    <bcf:citekey order="16" intorder="1">livox2026mid360s</bcf:citekey>
     <bcf:citekey order="17" intorder="1">flir2018lepton35</bcf:citekey>
     <bcf:citekey order="18" intorder="1">flir2018lepton35</bcf:citekey>
     <bcf:citekey order="19" intorder="1">flir2018lepton35</bcf:citekey>
     <bcf:citekey order="20" intorder="1">flir2018lepton35</bcf:citekey>
-    <bcf:citekey order="21" intorder="1">flir2018lepton35</bcf:citekey>
-    <bcf:citekey order="22" intorder="1">cnx2024orinnanosuper</bcf:citekey>
-    <bcf:citekey order="23" intorder="1">cnx2024orinnanosuper</bcf:citekey>
-    <bcf:citekey order="24" intorder="1">cnx2024orinnanosuper</bcf:citekey>
+    <bcf:citekey order="21" intorder="1">nvidia2024orinnanosuperds</bcf:citekey>
+    <bcf:citekey order="21" intorder="2">cnx2024orinnanosuper</bcf:citekey>
+    <bcf:citekey order="22" intorder="1">nvidia2024orinnanosuperds</bcf:citekey>
+    <bcf:citekey order="22" intorder="2">cnx2024orinnanosuper</bcf:citekey>
+    <bcf:citekey order="23" intorder="1">tplink2018sg105</bcf:citekey>
+    <bcf:citekey order="24" intorder="1">tplink2018sg105</bcf:citekey>
     <bcf:citekey order="25" intorder="1">tplink2018sg105</bcf:citekey>
-    <bcf:citekey order="26" intorder="1">tplink2018sg105</bcf:citekey>
-    <bcf:citekey order="27" intorder="1">tplink2018sg105</bcf:citekey>
-    <bcf:citekey order="27" intorder="2">adorama2026sg105</bcf:citekey>
-    <bcf:citekey order="28" intorder="1">deeprobotics_lite3</bcf:citekey>
-    <bcf:citekey order="29" intorder="1">deeprobotics_lite3</bcf:citekey>
-    <bcf:citekey order="30" intorder="1">groupgets2017purethermal2</bcf:citekey>
-    <bcf:citekey order="31" intorder="1">motionsdk</bcf:citekey>
-    <bcf:citekey order="32" intorder="1">motionsdk</bcf:citekey>
-    <bcf:citekey order="33" intorder="1">tcpdump</bcf:citekey>
-    <bcf:citekey order="34" intorder="1">xu2022fastlio2</bcf:citekey>
-    <bcf:citekey order="35" intorder="1">macenski2020marathon</bcf:citekey>
-    <bcf:citekey order="35" intorder="2">macenski2022ros2</bcf:citekey>
-    <bcf:citekey order="36" intorder="1">cao2022exploration</bcf:citekey>
-    <bcf:citekey order="37" intorder="1">williams2016mppi</bcf:citekey>
-    <bcf:citekey order="37" intorder="2">macenski2023desks</bcf:citekey>
-    <bcf:citekey order="38" intorder="1">macenski2023rpp</bcf:citekey>
-    <bcf:citekey order="39" intorder="1">macenski2020stvl</bcf:citekey>
-    <bcf:citekey order="40" intorder="1">guadagnino2025kissslam</bcf:citekey>
-    <bcf:citekey order="41" intorder="1">vizzo2023kissicp</bcf:citekey>
+    <bcf:citekey order="25" intorder="2">adorama2026sg105</bcf:citekey>
+    <bcf:citekey order="26" intorder="1">deeprobotics_lite3</bcf:citekey>
+    <bcf:citekey order="27" intorder="1">deeprobotics_lite3</bcf:citekey>
+    <bcf:citekey order="28" intorder="1">groupgets2017purethermal2</bcf:citekey>
+    <bcf:citekey order="29" intorder="1">motionsdk</bcf:citekey>
+    <bcf:citekey order="30" intorder="1">motionsdk</bcf:citekey>
+    <bcf:citekey order="31" intorder="1">tcpdump</bcf:citekey>
+    <bcf:citekey order="32" intorder="1">xu2022fastlio2</bcf:citekey>
+    <bcf:citekey order="33" intorder="1">macenski2020marathon</bcf:citekey>
+    <bcf:citekey order="33" intorder="2">macenski2022ros2</bcf:citekey>
+    <bcf:citekey order="34" intorder="1">cao2022exploration</bcf:citekey>
+    <bcf:citekey order="35" intorder="1">williams2016mppi</bcf:citekey>
+    <bcf:citekey order="35" intorder="2">macenski2023desks</bcf:citekey>
+    <bcf:citekey order="36" intorder="1">macenski2023rpp</bcf:citekey>
+    <bcf:citekey order="37" intorder="1">macenski2020stvl</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nty">

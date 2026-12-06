@@ -1,0 +1,51 @@
+% Source of Figures/collision-layers.eps. Rebuild: pdflatex collision-layers.tex && pdftops -eps collision-layers.pdf ../../Advanced_mechatronics_project/Figures/collision-layers.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[none]{hyphenat}\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{stock}{HTML}{DCE8F5}
+\definecolor{added}{HTML}{FBEBD9}
+\definecolor{cmap}{HTML}{E4E4E4}
+\definecolor{clidar}{HTML}{F5B971}
+\definecolor{cdepth}{HTML}{8FB8E0}
+\definecolor{cfront}{HTML}{9ED49A}
+\definecolor{crear}{HTML}{C9B3E0}
+\tikzset{
+  layer/.style={draw, thick, rounded corners=3pt, align=left, font=\footnotesize, text width=50mm, inner sep=4pt},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+  head/.style={font=\small\bfseries, align=center},
+  chip/.style={draw, rounded corners=1.5pt, font=\scriptsize, inner sep=1.5pt, minimum height=3.6mm},
+}
+\newcommand{\cp}[2]{\tikz[baseline=-0.6ex]\node[chip, fill=#1]{#2};}
+\newcommand{\Map}{\cp{cmap}{floor map}}
+\newcommand{\Lid}{\cp{clidar}{lidar}}
+\newcommand{\Dep}{\cp{cdepth}{depth camera}}
+\newcommand{\Fro}{\cp{cfront}{front sonar}}
+\newcommand{\Rea}{\cp{crear}{rear sonar}}
+\newcommand{\ly}[3]{\textbf{\small #1}\\[1pt]#2\\[3pt]#3}
+\newcommand{\lyy}[2]{\textbf{\small #1}\\[1pt]#2}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+  % navigation column
+  \node[head] (h1) at (0,0) {During navigation (the Orin)};
+  \node[layer, fill=added, below=8mm of h1] (pl) {\ly{Route planner}{plans routes that keep away from walls}{\Map\ \Lid}};
+  \node[layer, fill=added, below=of pl] (mp) {\ly{MPPI}{steers round obstacles on the way}{\Lid\ \Dep}};
+  \node[layer, fill=added, below=of mp] (cm) {\ly{Collision monitor}{stops or halves every command when something is right in front}{\Lid\ \Dep\ \Fro}};
+  \node[layer, fill=added, below=of cm] (sr) {\ly{Front sonar rule}{no forward speed within 0.35\,m (glass)}{\Fro}};
+  \node[layer, fill=added, below=of sr] (lk) {\ly{Link rules}{send nothing when a sensor or the other computer goes quiet, checking that these keep arriving}{\Lid\ \Dep\ \Fro\ \Rea}};
+
+  % interface column
+  \node[head] (h2) at (7.2,0) {Interface walks, without navigation};
+  \node[layer, fill=stock, text width=44mm, below=8mm of h2] (ic) {\lyy{Motion call}{\texttt{walk}, \texttt{turn}, \texttt{steer}, the panel's joystick}};
+  \node[layer, fill=stock, text width=44mm, below=of ic] (va) {\ly{Vendor obstacle avoider}{steers round or stops for an obstacle ahead, slows and stops backing up}{\Dep\ \Rea}};
+  \node[layer, fill=stock, text width=44mm, below=of va] (iw) {\ly{Interface watchdog}{stops when the camera or the avoider goes quiet}{\Dep}};
+
+  % walking controller
+  \node[draw, thick, rounded corners=3pt, fill=stock, font=\small\bfseries, minimum height=9mm, align=center]
+    (wc) at ($(lk.south)!0.5!(iw.south |- lk.south) + (0,-1.5)$) {Walking controller};
+
+  \foreach \a/\b in {pl/mp, mp/cm, cm/sr, sr/lk, ic/va, va/iw} \draw[flow] (\a) -- (\b);
+  \draw[flow] (lk.south) |- ($(wc.west)$);
+  \draw[flow] (iw.south) |- ($(wc.east)$);
+  \draw[flow] ($(pl.north)+(0,0.45)$) node[font=\scriptsize, right] {goal} -- (pl.north);
+\end{tikzpicture}
+\end{document}

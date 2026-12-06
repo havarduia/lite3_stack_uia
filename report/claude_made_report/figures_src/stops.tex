@@ -1,0 +1,37 @@
+% Source of Figures/stops.eps. Rebuild: pdflatex stops.tex && pdftops -eps stops.pdf ../../Advanced_mechatronics_project/Figures/stops.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{calc}
+\definecolor{nodep}{HTML}{E4E4E4}
+\definecolor{stock}{HTML}{DCE8F5}
+\definecolor{added}{HTML}{FBEBD9}
+\begin{document}
+\begin{tikzpicture}
+  \def\rz{1.15}\def\bw{0.88}
+  % bands from the outside in, so inner ones paint over
+  \foreach \i/\col in {7/added,6/added,5/added,4/added,3/stock,2/nodep,1/nodep} {
+    \pgfmathsetmacro\r{\rz+\i*\bw}
+    \fill[\col, draw=black!60, thick] (-\r,0) arc (180:0:\r) -- cycle;
+  }
+  \fill[white, draw=black!60, thick] (-\rz,0) arc (180:0:\rz) -- cycle;
+  \node[font=\small\bfseries] at (0,0.42) {robot};
+  \draw[thick, black!60] (-\rz-7*\bw-0.2,0) -- (\rz+7*\bw+0.2,0);
+  % labels, one per band, at the top
+  \foreach \i/\name/\why in {
+      1/power switch/a person at the robot,
+      2/walking controller's own stop/no velocity for about 1.5\,s,
+      3/the app's joysticks/touching a stick,
+      4/Ctrl-C/a person at the terminal,
+      5/panel E-STOP/the button or the space bar,
+      6/panel dead-man/no joystick message for 0.3\,s,
+      7/link silence rules/no message between the computers} {
+    \pgfmathsetmacro\y{\rz+(\i-0.5)*\bw}
+    \node[font=\scriptsize, align=center, inner sep=0pt] at (0,\y) {\textbf{\name}\\[-1pt]\why};
+  }
+  % legend
+  \node[font=\scriptsize, align=left, anchor=north west] at (-\rz-7*\bw-0.2,-0.25) {%
+    \tikz\node[draw=black!60, fill=nodep, minimum size=3mm]{};\ needs nothing from this project\quad
+    \tikz\node[draw=black!60, fill=stock, minimum size=3mm]{};\ needs the app connected\quad
+    \tikz\node[draw=black!60, fill=added, minimum size=3mm]{};\ needs this project's programs (and for the panel, the network)};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,37 @@
+{
+ "floor": "big_walk_to_arcade",
+ "places": [
+  {
+   "name": "start",
+   "x": -0.2,
+   "y": 0.0,
+   "yaw_deg": 0.0,
+   "tag_id": null,
+   "created_at": "2026-10-15T12:41:34Z"
+  },
+  {
+   "name": "hallway_outside_lab",
+   "x": 2.58,
+   "y": 8.118,
+   "yaw_deg": -92.2,
+   "tag_id": null,
+   "created_at": "2026-11-04T16:52:26Z"
+  },
+  {
+   "name": "p78_25",
+   "x": -77.85,
+   "y": -24.6,
+   "yaw_deg": -90.0,
+   "tag_id": null,
+   "created_at": "2026-11-13T16:29:32Z"
+  },
+  {
+   "name": "p94_56",
+   "x": -94.5,
+   "y": -55.9,
+   "yaw_deg": 0.0,
+   "tag_id": null,
+   "created_at": "2026-11-13T16:29:32Z"
+  }
+ ]
+}

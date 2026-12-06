@@ -1,0 +1,28 @@
+% Source of Figures/mppi-rpp.eps. Rebuild: pdflatex mppi-rpp.tex && pdftops -eps mppi-rpp.pdf ../../Advanced_mechatronics_project/Figures/mppi-rpp.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\definecolor{rpp}{HTML}{C8C8C8}
+\definecolor{mppi}{HTML}{F5B971}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=22mm},
+  ybar, height=5.6cm, ymin=0, axis x line*=bottom, axis y line*=left,
+  ymajorgrids, grid style={gray!25}, xticklabel style={font=\small}, yticklabel style={font=\small},
+  ylabel style={font=\small}, nodes near coords, nodes near coords style={font=\footnotesize},
+]
+\nextgroupplot[width=5.4cm, ylabel={speed through the door (m/s)}, ymax=0.6, bar width=9mm,
+  xtick={1,2}, xticklabels={RPP, MPPI}, xmin=0.4, xmax=2.6, bar shift=0pt,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}}]
+\addplot[fill=rpp, draw=black!70, error bars/.cd, y dir=both, y explicit] coordinates {(1,0.17) +- (0,0.01)};
+\addplot[fill=mppi, draw=black!70] coordinates {(2,0.47)};
+\nextgroupplot[width=7.6cm, ylabel={time (s)}, ymax=21, bar width=7mm,
+  symbolic x coords={out,back}, xtick=data, xticklabels={lab to door, door to lab}, enlarge x limits=0.45,
+  legend style={font=\small, draw=none, at={(0.5,1.0)}, anchor=north, /tikz/every even column/.append style={column sep=4mm}}, legend columns=2]
+\addplot[fill=rpp, draw=black!70] coordinates {(out,15) (back,14)};
+\addplot[fill=mppi, draw=black!70] coordinates {(out,10) (back,9.5)};
+\legend{RPP, MPPI}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

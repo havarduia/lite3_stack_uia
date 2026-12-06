@@ -1,133 +1,134 @@
 \babel@toc {USenglish}{}\relax 
 \contentsline {chapter}{List of Figures}{v}{chapter*.2}%
-\contentsline {chapter}{List of Tables}{vii}{chapter*.3}%
+\contentsline {chapter}{List of Tables}{vi}{chapter*.3}%
 \contentsline {chapter}{\numberline {1}Introduction}{2}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Background}{2}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Contributions}{2}{section.1.2}%
 \contentsline {section}{\numberline {1.3}Objective}{3}{section.1.3}%
 \contentsline {section}{\numberline {1.4}Report Outline}{3}{section.1.4}%
 \contentsline {chapter}{\numberline {2}Hardware}{4}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Robotic quadruped baseline}{4}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Hardware added to the robot}{4}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Hardware mounting}{7}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Lidar mount}{7}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Orin mount}{8}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Network switch mount}{8}{subsection.2.3.3}%
-\contentsline {subsection}{\numberline {2.3.4}The complete robot with the added hardware}{9}{subsection.2.3.4}%
-\contentsline {section}{\numberline {2.4}The Robot Before and After}{10}{section.2.4}%
+\contentsline {section}{\numberline {2.1}The Lite3 Pro as Delivered}{4}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Sensors and Computer Added to the Robot}{5}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Mounts for the Added Hardware}{6}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Lidar Mount}{6}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Orin Mount}{7}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Network Switch Mount}{8}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}The Complete Robot with the Added Hardware}{8}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}The Robot Before and After}{9}{section.2.4}%
 \contentsline {chapter}{\numberline {3}Software}{12}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Robot Manipulation}{12}{section.3.1}%
-\contentsline {subsection}{\numberline {3.1.1}Requirements}{12}{subsection.3.1.1}%
+\contentsline {section}{\numberline {3.1}Gaining Control of the Robot}{12}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Requirements for Controlling the Robot}{12}{subsection.3.1.1}%
 \contentsline {subsection}{\numberline {3.1.2}Access to the Robot}{13}{subsection.3.1.2}%
 \contentsline {subsection}{\numberline {3.1.3}The ROS~2 Bridge}{14}{subsection.3.1.3}%
 \contentsline {subsection}{\numberline {3.1.4}The Walking Controller and the Motion SDK}{14}{subsection.3.1.4}%
 \contentsline {subsection}{\numberline {3.1.5}Standing Up Without the App}{14}{subsection.3.1.5}%
-\contentsline {subsection}{\numberline {3.1.6}Auto Mode}{15}{subsection.3.1.6}%
-\contentsline {subsection}{\numberline {3.1.7}The Missing Piece}{15}{subsection.3.1.7}%
-\contentsline {subsection}{\numberline {3.1.8}Listening to the Network}{15}{subsection.3.1.8}%
-\contentsline {subsection}{\numberline {3.1.9}Summary of the Findings}{16}{subsection.3.1.9}%
-\contentsline {section}{\numberline {3.2}Robot Interface}{17}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Design Goals}{17}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Structure}{17}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.1.6}The App's Auto Mode}{15}{subsection.3.1.6}%
+\contentsline {subsection}{\numberline {3.1.7}Walking Without the App}{15}{subsection.3.1.7}%
+\contentsline {subsection}{\numberline {3.1.8}Recording the App on the Network}{15}{subsection.3.1.8}%
+\contentsline {subsection}{\numberline {3.1.9}Summary of How the Robot Is Controlled}{16}{subsection.3.1.9}%
+\contentsline {section}{\numberline {3.2}The Python Interface to the Robot}{17}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Interface Design Goals}{17}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Interface Structure}{18}{subsection.3.2.2}%
 \contentsline {subsection}{\numberline {3.2.3}Connecting and Reading State}{19}{subsection.3.2.3}%
-\contentsline {subsection}{\numberline {3.2.4}Holding the Controller}{19}{subsection.3.2.4}%
-\contentsline {subsection}{\numberline {3.2.5}Posture}{19}{subsection.3.2.5}%
-\contentsline {subsection}{\numberline {3.2.6}Motion}{20}{subsection.3.2.6}%
+\contentsline {subsection}{\numberline {3.2.4}Holding the Walking Controller}{19}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Posture Commands}{19}{subsection.3.2.5}%
+\contentsline {subsection}{\numberline {3.2.6}Motion Commands}{20}{subsection.3.2.6}%
 \contentsline {subsection}{\numberline {3.2.7}Stopping Safely}{22}{subsection.3.2.7}%
-\contentsline {subsection}{\numberline {3.2.8}Errors}{22}{subsection.3.2.8}%
-\contentsline {subsection}{\numberline {3.2.9}Testing Without the Robot}{23}{subsection.3.2.9}%
-\contentsline {subsection}{\numberline {3.2.10}Design Choices}{23}{subsection.3.2.10}%
-\contentsline {paragraph}{A Python library, not a ROS~2 node.}{23}{section*.31}%
-\contentsline {paragraph}{Calls that wait until the motion is done.}{23}{section*.32}%
-\contentsline {paragraph}{Fix what is safe to fix, refuse the rest.}{23}{section*.33}%
-\contentsline {subsection}{\numberline {3.2.11}Limitations}{23}{subsection.3.2.11}%
-\contentsline {subsection}{\numberline {3.2.12}Summary}{24}{subsection.3.2.12}%
-\contentsline {section}{\numberline {3.3}Sensing}{24}{section.3.3}%
+\contentsline {subsection}{\numberline {3.2.8}Error Handling}{22}{subsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.2.9}Testing Without the Robot}{22}{subsection.3.2.9}%
+\contentsline {subsection}{\numberline {3.2.10}Interface Design Choices}{23}{subsection.3.2.10}%
+\contentsline {paragraph}{Interface as a Python library.}{23}{section*.31}%
+\contentsline {paragraph}{Blocking motion calls.}{23}{section*.32}%
+\contentsline {paragraph}{Handling of silent failures.}{23}{section*.33}%
+\contentsline {subsection}{\numberline {3.2.11}Interface Limitations}{23}{subsection.3.2.11}%
+\contentsline {subsection}{\numberline {3.2.12}Interface Summary}{24}{subsection.3.2.12}%
+\contentsline {section}{\numberline {3.3}Reading the Robot's Sensors}{24}{section.3.3}%
 \contentsline {subsection}{\numberline {3.3.1}The Robot's Sensors}{24}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Getting the Data Out}{25}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}The Depth Camera and the Obstacle Avoider}{25}{subsection.3.3.3}%
-\contentsline {subsection}{\numberline {3.3.4}Ultrasonic Sensors}{26}{subsection.3.3.4}%
-\contentsline {subsection}{\numberline {3.3.5}Tilt and Odometry}{26}{subsection.3.3.5}%
-\contentsline {subsection}{\numberline {3.3.6}Front Camera}{27}{subsection.3.3.6}%
-\contentsline {subsection}{\numberline {3.3.7}Limitations}{27}{subsection.3.3.7}%
-\contentsline {subsection}{\numberline {3.3.8}Summary}{27}{subsection.3.3.8}%
-\contentsline {section}{\numberline {3.4}The Web Panel}{28}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Reaching the Panel}{28}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}What the Panel Shows}{28}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}What the Panel Controls}{28}{subsection.3.4.3}%
-\contentsline {chapter}{\numberline {4}Mapping and Localization}{29}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Lidar-inertial odometry with FAST-LIO2}{30}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Parameters}{30}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}Point timestamps}{30}{subsection.4.1.2}%
-\contentsline {subsection}{\numberline {4.1.3}IMU starvation}{32}{subsection.4.1.3}%
-\contentsline {subsection}{\numberline {4.1.4}Gravity alignment}{32}{subsection.4.1.4}%
-\contentsline {subsection}{\numberline {4.1.5}Live map and divergence detection}{32}{subsection.4.1.5}%
-\contentsline {subsection}{\numberline {4.1.6}Map output}{32}{subsection.4.1.6}%
-\contentsline {section}{\numberline {4.2}Dynamic object removal}{32}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Floor map generation}{34}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Storey segmentation}{34}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Occupancy grid}{35}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Drift compensation for single-storey maps}{35}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Visualisation}{35}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Localization on a Saved Map}{35}{section.4.5}%
-\contentsline {chapter}{\numberline {5}Navigation}{37}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Requirements}{37}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Distribution Between the Computers}{37}{section.5.2}%
-\contentsline {section}{\numberline {5.3}The Nav2 Framework}{38}{section.5.3}%
-\contentsline {section}{\numberline {5.4}The MPPI Controller}{39}{section.5.4}%
-\contentsline {section}{\numberline {5.5}The Robot's Sensors in Navigation}{40}{section.5.5}%
-\contentsline {paragraph}{The depth camera.}{40}{section*.46}%
-\contentsline {paragraph}{The ultrasonic sensors.}{40}{section*.47}%
-\contentsline {section}{\numberline {5.6}The Collision Monitor}{40}{section.5.6}%
-\contentsline {section}{\numberline {5.7}The Link and Its Safety Rules}{41}{section.5.7}%
-\contentsline {section}{\numberline {5.8}Floors and Places}{42}{section.5.8}%
-\contentsline {section}{\numberline {5.9}Using Navigation}{42}{section.5.9}%
-\contentsline {section}{\numberline {5.10}Design Choices}{43}{section.5.10}%
-\contentsline {paragraph}{Nav2 on the Orin, not on the perception computer.}{43}{section*.50}%
-\contentsline {paragraph}{terrainAnalysis rather than a flat scan.}{43}{section*.51}%
-\contentsline {paragraph}{The sensors only where they help.}{43}{section*.52}%
-\contentsline {section}{\numberline {5.11}Limitations}{43}{section.5.11}%
-\contentsline {section}{\numberline {5.12}Summary}{43}{section.5.12}%
-\contentsline {chapter}{\numberline {6}Safety}{44}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Emergency Stop}{44}{section.6.1}%
-\contentsline {section}{\numberline {6.2}People Avoidance}{45}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Collision Monitoring}{45}{section.6.3}%
-\contentsline {section}{\numberline {6.4}Robot Safety Measures}{45}{section.6.4}%
-\contentsline {subsection}{\numberline {6.4.1}Robot Pickup}{46}{subsection.6.4.1}%
-\contentsline {section}{\numberline {6.5}Privacy}{46}{section.6.5}%
-\contentsline {section}{\numberline {6.6}Summary}{47}{section.6.6}%
-\contentsline {chapter}{\numberline {7}Results}{48}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Hardware}{48}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Sensor Outputs}{48}{section.7.2}%
-\contentsline {section}{\numberline {7.3}The Interface}{48}{section.7.3}%
-\contentsline {subsection}{\numberline {7.3.1}Stopping}{48}{subsection.7.3.1}%
-\contentsline {paragraph}{The obstacle avoider.}{48}{section*.58}%
-\contentsline {subsection}{\numberline {7.3.2}Losing the Heartbeat}{50}{subsection.7.3.2}%
-\contentsline {subsection}{\numberline {7.3.3}Commands and Turning}{50}{subsection.7.3.3}%
-\contentsline {section}{\numberline {7.4}Sensing}{51}{section.7.4}%
-\contentsline {subsection}{\numberline {7.4.1}Computing Time}{51}{subsection.7.4.1}%
-\contentsline {subsection}{\numberline {7.4.2}Odometry and Ultrasonic Sensors}{51}{subsection.7.4.2}%
-\contentsline {section}{\numberline {7.5}Mapping and Localization}{51}{section.7.5}%
-\contentsline {subsection}{\numberline {7.5.1}Odometry Robustness}{51}{subsection.7.5.1}%
-\contentsline {subsection}{\numberline {7.5.2}Map Alignment}{52}{subsection.7.5.2}%
-\contentsline {subsection}{\numberline {7.5.3}Removing People}{52}{subsection.7.5.3}%
-\contentsline {subsection}{\numberline {7.5.4}Floor Maps}{52}{subsection.7.5.4}%
-\contentsline {subsection}{\numberline {7.5.5}Localization}{52}{subsection.7.5.5}%
-\contentsline {section}{\numberline {7.6}Navigation}{52}{section.7.6}%
-\contentsline {subsection}{\numberline {7.6.1}MPPI Against RPP}{52}{subsection.7.6.1}%
-\contentsline {subsection}{\numberline {7.6.2}Walks}{52}{subsection.7.6.2}%
-\contentsline {subsection}{\numberline {7.6.3}Glass}{54}{subsection.7.6.3}%
-\contentsline {subsection}{\numberline {7.6.4}Use Case: Between Two Stations}{54}{subsection.7.6.4}%
-\contentsline {subsection}{\numberline {7.6.5}Open Problems}{54}{subsection.7.6.5}%
-\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{56}{chapter.8}%
-\contentsline {section}{\numberline {8.1}The Objectives}{56}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Commanding the Robot}{56}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Sensing}{57}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Mapping and Localization}{57}{section.8.4}%
-\contentsline {section}{\numberline {8.5}Navigation}{58}{section.8.5}%
-\contentsline {section}{\numberline {8.6}Walking on Multiple Floors}{58}{section.8.6}%
-\contentsline {section}{\numberline {8.7}Added but Not Used}{58}{section.8.7}%
-\contentsline {section}{\numberline {8.8}Further Work}{58}{section.8.8}%
-\contentsline {section}{\numberline {8.9}Conclusion}{59}{section.8.9}%
-\contentsline {chapter}{\numberline {A}Datasheet A}{60}{appendix.A}%
-\contentsline {chapter}{Bibliography}{61}{appendix*.67}%
+\contentsline {subsection}{\numberline {3.3.2}Getting Sensor Data Off the Robot}{24}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}The Depth Camera and the Obstacle Avoider}{24}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Ultrasonic Sensors}{25}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Tilt and Odometry}{25}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Front Camera}{26}{subsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.3.7}Limitations of the Robot's Sensors}{26}{subsection.3.3.7}%
+\contentsline {subsection}{\numberline {3.3.8}Sensing Summary}{26}{subsection.3.3.8}%
+\contentsline {section}{\numberline {3.4}The Web Control Panel}{26}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Reaching the Panel}{27}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}What the Panel Shows}{27}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}What the Panel Controls}{27}{subsection.3.4.3}%
+\contentsline {chapter}{\numberline {4}Mapping and Localization}{28}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Lidar-Inertial Odometry with FAST-LIO2}{28}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}FAST-LIO2 Parameters}{30}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Point Timestamps}{30}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Separate IMU Thread}{30}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Gravity Alignment}{30}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}The Mapping Node}{30}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Live Map and Divergence Check}{30}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Saved Map}{31}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Dynamic Object Removal}{31}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Floor Map Generation}{32}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Splitting the Map into Storeys}{32}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Occupancy Grid}{33}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Drift Correction for Single-Storey Maps}{34}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Mapping Web Interface}{34}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Localization on a Saved Map}{34}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Mapping and Localization Limitations}{35}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Mapping and Localization Summary}{35}{section.4.8}%
+\contentsline {chapter}{\numberline {5}Navigation}{36}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Navigation Requirements}{36}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Splitting Navigation Between the Two Computers}{36}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Route Planning and Following with Nav2}{37}{section.5.3}%
+\contentsline {section}{\numberline {5.4}The MPPI Controller}{38}{section.5.4}%
+\contentsline {section}{\numberline {5.5}The Robot's Sensors in Navigation}{39}{section.5.5}%
+\contentsline {paragraph}{The depth camera.}{39}{section*.46}%
+\contentsline {paragraph}{The ultrasonic sensors.}{39}{section*.47}%
+\contentsline {section}{\numberline {5.6}The Collision Monitor}{39}{section.5.6}%
+\contentsline {section}{\numberline {5.7}The Link Between the Orin and the Robot}{40}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Floor Maps and Saved Places}{40}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Sending the Robot to a Place}{41}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Navigation Design Choices}{41}{section.5.10}%
+\contentsline {paragraph}{Nav2 placed on the Orin.}{41}{section*.50}%
+\contentsline {paragraph}{Lidar obstacles from terrainAnalysis.}{41}{section*.51}%
+\contentsline {paragraph}{Sensor roles in navigation.}{42}{section*.52}%
+\contentsline {section}{\numberline {5.11}Navigation Limitations}{42}{section.5.11}%
+\contentsline {section}{\numberline {5.12}Navigation Summary}{42}{section.5.12}%
+\contentsline {chapter}{\numberline {6}Safety}{43}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Emergency Stop}{43}{section.6.1}%
+\contentsline {section}{\numberline {6.2}People Avoidance}{44}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Collision Monitoring}{44}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Protecting the Robot from Falls}{45}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Picking Up the Robot}{46}{subsection.6.4.1}%
+\contentsline {section}{\numberline {6.5}Stop Tests on the Robot}{46}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Losing the Heartbeat}{46}{subsection.6.5.1}%
+\contentsline {section}{\numberline {6.6}Safety Summary}{46}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Results}{47}{chapter.7}%
+\contentsline {section}{\numberline {7.1}The Assembled Robot}{47}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Output of Each Sensor}{47}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Front Camera}{48}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Depth Camera}{48}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Lidar}{49}{subsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.2.4}Thermal Camera}{49}{subsection.7.2.4}%
+\contentsline {subsection}{\numberline {7.2.5}Ultrasonic Sensors and Body State}{50}{subsection.7.2.5}%
+\contentsline {subsection}{\numberline {7.2.6}All Sensors Combined}{50}{subsection.7.2.6}%
+\contentsline {section}{\numberline {7.3}Accuracy of the Odometry and Ultrasonic Sensors}{51}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Mapping and Localization Results}{52}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Mapping Runs}{52}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Map Alignment}{53}{subsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4.3}Mapping Accuracy}{53}{subsection.7.4.3}%
+\contentsline {subsection}{\numberline {7.4.4}Removing People}{54}{subsection.7.4.4}%
+\contentsline {subsection}{\numberline {7.4.5}Floor Map of the Campus Walk}{55}{subsection.7.4.5}%
+\contentsline {subsection}{\numberline {7.4.6}Computing Load While Mapping}{57}{subsection.7.4.6}%
+\contentsline {subsection}{\numberline {7.4.7}Localization on Saved Maps}{57}{subsection.7.4.7}%
+\contentsline {section}{\numberline {7.5}Navigation Results}{57}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}MPPI Against RPP}{57}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Navigation Walks}{57}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Terrain Memory Test}{58}{subsection.7.5.3}%
+\contentsline {subsection}{\numberline {7.5.4}Glass Door Test}{58}{subsection.7.5.4}%
+\contentsline {subsection}{\numberline {7.5.5}Use Case: Carrying Components Between Two Stations}{59}{subsection.7.5.5}%
+\contentsline {chapter}{\numberline {8}Discussion and Conclusion}{61}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Fulfilment of the Objectives}{61}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Commanding the Robot Without a Documented Interface}{61}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Use of the Robot's Own Sensors}{62}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Map Drift and Localization}{62}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Controller Choice and Testing of Navigation}{62}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Conclusion}{62}{section.8.6}%
+\contentsline {chapter}{Bibliography}{64}{chapter*.78}%

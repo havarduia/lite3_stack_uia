@@ -16,11 +16,11 @@
 \begin{tikzpicture}
   % computers
   \node[comp, fill=stock] (mc) at (0,0) {\cname{Motion computer}{RK3588, as delivered}
-    \footnotesize walking controller\\ state stream, 160\,Hz\\ front video (RTSP)\\ speaker};
+    \footnotesize walking controller\\ state stream, 160\,Hz\\ front video (RTSP)};
   \node[comp, fill=stock] (pc) at (7.0,0) {\cname{Perception computer}{Xavier NX, as delivered}
     \footnotesize ROS~2 bridge (changed)\\ interface \texttt{lite3}\\ web panel\\ link to the Orin\\ depth-camera driver};
   \node[comp, fill=added] (orin) at (14.4,0) {\cname{Orin}{Orin Nano Super, added}
-    \footnotesize FAST-LIO2 odometry\\ mapping and map web page\\ localizer\\ terrainAnalysis\\ Nav2: Smac, MPPI, STVL,\\ \quad collision monitor\\ speech synthesis\\ thermal camera node};
+    \footnotesize FAST-LIO2 odometry\\ mapping and map web page\\ localizer\\ terrainAnalysis\\ Nav2: Smac, MPPI, STVL,\\ \quad collision monitor\\ thermal camera node};
   \node[draw, thick, rounded corners=2pt, fill=added, font=\footnotesize, align=center, inner sep=3pt] (sw)
     at ($(pc.north east)!0.5!(orin.north west) + (0,-1.6)$) {Ethernet\\switch};
 
@@ -36,7 +36,7 @@
   \draw[flow] (th.south) -- node[lbl] {9\,fps} ++(0,-14mm);
 
   % motion <-> perception
-  \draw[flow] ([yshift=-8mm]mc.north east) -- node[lbl, above] {state, 50\,Hz\\ video} ([yshift=-8mm]pc.north west);
+  \draw[flow] ([yshift=-8mm]mc.north east) -- node[lbl, above] {state, 160\,Hz\\ video} ([yshift=-8mm]pc.north west);
   \draw[flow] ([yshift=-20mm]pc.north west) -- node[lbl, below] {heartbeat 2\,Hz,\\ posture, mode,\\ velocity 10--20\,Hz} ([yshift=-20mm]mc.north east);
 
   % perception <-> Orin, through the switch

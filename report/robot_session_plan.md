@@ -38,7 +38,7 @@ steps. They are ordered so the robot stands up once and the walks come last.
 - `walk(3.0, speed=0.3)` towards a box straight ahead, 3 tries; then a box 0.3 m off the line, 3 tries.
   Record: stopped or steered round, distance left (tape), the result's `reason`.
 - `walk(-1.5)` backward towards a wall, 3 tries (rear sonar: should slow, then stop at about 0.6 m).
-- Camera stopped mid-walk (`python3 -m robot.protocol camera off` from a second shell): should stop with
+- DONE 2026-12-03: camera stopped mid-walk -> "the obstacle avoider (voa) stopped answering", 0.89 m into walk(3.0). Was: (`python3 -m robot.protocol camera off` from a second shell): should stop with
   "lost the depth stream" or "obstacle avoider ... stopped answering".
 - You hold the handheld for all of these. Watch for VOA's "GridMap timeout" warnings
   (`journalctl -u voa_ros2 -f`); they showed up on 2026-12-03 with him lying down.
@@ -50,3 +50,19 @@ steps. They are ordered so the robot stands up once and the walks come last.
   save them as places `disassembly` and `sorting`.
 - 5 round trips driven by a script, recorded. Per arrival: reached or not, time, recoveries, and the distance
   from a fixed point on the robot (its nose) to the tape mark.
+
+## 5. Walks for two more figures (added 2026-12-04)
+These replace tab:voa and tab:revisits with figures. The tables stay until the data is in.
+
+### 5a. Obstacle avoider, top view (fig for tab:voa; Nav2 OFF)
+- The same four tries as the table: a person straight ahead, a box straight ahead, a box 0.3 m beside the path,
+  a wall 1 m behind. One recorded try each is enough, more if one looks odd.
+- Me: log the robot's pose at 20 Hz to a CSV during each walk (leg odometry, and FAST-LIO2 from the Orin if it
+  runs), plus the result's `moved` and `reason`.
+- You: tape the start point and the obstacle's position (distance ahead, offset sideways, size) before each try.
+- Out of this: four small top-view plots of the real path, the obstacle and where the robot stopped.
+
+### 5b. Drift over time (fig for tab:revisits; your peer's call)
+- A walk that passes the same places several times, at known minutes, recorded as a normal live mapping run.
+- The error between passes is found the same way as for the table (ICP between the passes), and plotted against
+  the minutes between them. Check with your peer first, since this is mapping data.

@@ -99,6 +99,11 @@
       \field{booktitle}{2022 International Conference on Robotics and Automation (ICRA)}
       \field{title}{Autonomous Exploration Development Environment and the Planning Algorithms}
       \field{year}{2022}
+      \field{pages}{8921\bibrangedash 8928}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1109/ICRA46639.2022.9812330
+      \endverb
     \endentry
     \entry{cnx2024orinnanosuper}{misc}{}
       \name{author}{1}{}{%
@@ -314,81 +319,33 @@
       \verb https://cdn.sparkfun.com/assets/9/d/1/4/a/PureThermal_2_-_Datasheet_-_1.1.pdf
       \endverb
     \endentry
-    \entry{guadagnino2025kissslam}{article}{}
-      \name{author}{6}{}{%
-        {{hash=3d492bb26b0efcc34e07a669bbe2735d}{%
-           family={Guadagnino},
-           familyi={G\bibinitperiod},
-           given={Tiziano},
-           giveni={T\bibinitperiod}}}%
-        {{hash=f8db12c395912f5a86ec199ecf92b513}{%
-           family={Mersch},
-           familyi={M\bibinitperiod},
-           given={Benedikt},
-           giveni={B\bibinitperiod}}}%
-        {{hash=d911dc0980eee427099fd8a37bc58968}{%
-           family={Gupta},
-           familyi={G\bibinitperiod},
-           given={Saurabh},
-           giveni={S\bibinitperiod}}}%
-        {{hash=fdfed540d7ae5bbcf541673174634df7}{%
-           family={Vizzo},
-           familyi={V\bibinitperiod},
-           given={Ignacio},
-           giveni={I\bibinitperiod}}}%
-        {{hash=1aa4adfed9f6f5be21fca54e130eacb5}{%
-           family={Grisetti},
-           familyi={G\bibinitperiod},
-           given={Giorgio},
-           giveni={G\bibinitperiod}}}%
-        {{hash=5d87e0c36213202151bff64fdd9346a3}{%
-           family={Stachniss},
-           familyi={S\bibinitperiod},
-           given={Cyrill},
-           giveni={C\bibinitperiod}}}%
-      }
-      \strng{namehash}{bab5365edd98615e2ba02e93f77de00d}
-      \strng{fullhash}{d91646721b2ecae57f0138daab8be49a}
-      \strng{bibnamehash}{bab5365edd98615e2ba02e93f77de00d}
-      \strng{authorbibnamehash}{bab5365edd98615e2ba02e93f77de00d}
-      \strng{authornamehash}{bab5365edd98615e2ba02e93f77de00d}
-      \strng{authorfullhash}{d91646721b2ecae57f0138daab8be49a}
-      \field{sortinit}{G}
-      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2503.12660}
-      \field{title}{{KISS-SLAM}: A Simple, Robust, and Accurate {3D LiDAR SLAM} System With Enhanced Generalization Capabilities}
-      \field{year}{2025}
-    \endentry
-    \entry{tplink2018sg105}{misc}{}
+    \entry{intel2026d435i}{misc}{}
       \name{author}{1}{}{%
-        {{hash=2a6fc4549378275a7f9c28d65525df68}{%
-           family={{TP-Link}},
-           familyi={T\bibinitperiod}}}%
+        {{hash=b7f0fb90e404efb48f8a85a517dec3c9}{%
+           family={{Intel Corporation}},
+           familyi={I\bibinitperiod}}}%
       }
-      \strng{namehash}{2a6fc4549378275a7f9c28d65525df68}
-      \strng{fullhash}{2a6fc4549378275a7f9c28d65525df68}
-      \strng{bibnamehash}{2a6fc4549378275a7f9c28d65525df68}
-      \strng{authorbibnamehash}{2a6fc4549378275a7f9c28d65525df68}
-      \strng{authornamehash}{2a6fc4549378275a7f9c28d65525df68}
-      \strng{authorfullhash}{2a6fc4549378275a7f9c28d65525df68}
-      \field{sortinit}{L}
-      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \strng{namehash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \strng{fullhash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \strng{bibnamehash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \strng{authorbibnamehash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \strng{authornamehash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \strng{authorfullhash}{b7f0fb90e404efb48f8a85a517dec3c9}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{Datasheet}
-      \field{title}{{TL-SG105 / TL-SG108} 5/8-Port 10/100/1000Mbps Desktop Switch -- Datasheet ({V4})}
-      \field{urlday}{19}
+      \field{howpublished}{Product page and specifications}
+      \field{title}{Intel {RealSense} Depth Camera {D435i}}
+      \field{urlday}{25}
       \field{urlmonth}{11}
       \field{urlyear}{2026}
-      \field{year}{2018}
       \field{urldateera}{ce}
       \verb{urlraw}
-      \verb https://static.tp-link.com/2018/201801/20180119/TL-SG105TL-SG108%20V4%20Datasheet.pdf
+      \verb https://www.intelrealsense.com/depth-camera-d435i/
       \endverb
       \verb{url}
-      \verb https://static.tp-link.com/2018/201801/20180119/TL-SG105TL-SG108%20V4%20Datasheet.pdf
+      \verb https://www.intelrealsense.com/depth-camera-d435i/
       \endverb
     \endentry
     \entry{livox2026mid360s}{misc}{}
@@ -453,6 +410,9 @@
       \field{title}{Spatio-temporal voxel layer: A view on robot perception for the dynamic world}
       \field{volume}{17}
       \field{year}{2020}
+      \verb{doi}
+      \verb 10.1177/1729881420910530
+      \endverb
     \endentry
     \entry{macenski2023desks}{article}{}
       \name{author}{5}{}{%
@@ -499,6 +459,9 @@
       \field{year}{2023}
       \field{pages}{104493}
       \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.robot.2023.104493
+      \endverb
     \endentry
     \entry{macenski2023rpp}{article}{}
       \name{author}{4}{}{%
@@ -540,6 +503,59 @@
       \field{year}{2023}
       \field{pages}{685\bibrangedash 694}
       \range{pages}{10}
+      \verb{doi}
+      \verb 10.1007/s10514-023-10097-6
+      \endverb
+    \endentry
+    \entry{macenski2022ros2}{article}{}
+      \name{author}{5}{}{%
+        {{hash=32de857faf63cd1f724ac8acd558e91b}{%
+           family={Macenski},
+           familyi={M\bibinitperiod},
+           given={Steve},
+           giveni={S\bibinitperiod}}}%
+        {{hash=0d11ace6e44e4742ea1692d7ddf4819e}{%
+           family={Foote},
+           familyi={F\bibinitperiod},
+           given={Tully},
+           giveni={T\bibinitperiod}}}%
+        {{hash=a8ad4a5f43253f69552460c946e34e49}{%
+           family={Gerkey},
+           familyi={G\bibinitperiod},
+           given={Brian},
+           giveni={B\bibinitperiod}}}%
+        {{hash=4e2c9f9d04cf548117105f50a9c8a7a1}{%
+           family={Lalancette},
+           familyi={L\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+        {{hash=fe838d86b89f8983167a3747e11998bb}{%
+           family={Woodall},
+           familyi={W\bibinitperiod},
+           given={William},
+           giveni={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{7e50f9da548a8963dec23dce06a35fa9}
+      \strng{fullhash}{7b3b62b95c889ecc76be786bf4c55f2c}
+      \strng{bibnamehash}{7e50f9da548a8963dec23dce06a35fa9}
+      \strng{authorbibnamehash}{7e50f9da548a8963dec23dce06a35fa9}
+      \strng{authornamehash}{7e50f9da548a8963dec23dce06a35fa9}
+      \strng{authorfullhash}{7b3b62b95c889ecc76be786bf4c55f2c}
+      \field{extraname}{3}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science Robotics}
+      \field{number}{66}
+      \field{title}{Robot Operating System 2: Design, architecture, and uses in the wild}
+      \field{volume}{7}
+      \field{year}{2022}
+      \field{pages}{eabm6074}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1126/scirobotics.abm6074
+      \endverb
     \endentry
     \entry{macenski2020marathon}{inproceedings}{}
       \name{author}{4}{}{%
@@ -570,7 +586,7 @@
       \strng{authorbibnamehash}{7e50f9da548a8963dec23dce06a35fa9}
       \strng{authornamehash}{7e50f9da548a8963dec23dce06a35fa9}
       \strng{authorfullhash}{6c083b9ee961ad72cec3b402d5714ae5}
-      \field{extraname}{3}
+      \field{extraname}{4}
       \field{sortinit}{M}
       \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
       \field{labelnamesource}{author}
@@ -580,53 +596,38 @@
       \field{year}{2020}
       \field{pages}{2718\bibrangedash 2725}
       \range{pages}{8}
+      \verb{doi}
+      \verb 10.1109/IROS45743.2020.9341207
+      \endverb
     \endentry
-    \entry{macenski2022ros2}{article}{}
-      \name{author}{5}{}{%
-        {{hash=7b84d10a03303cd00f198fefb38a5da3}{%
-           family={Macenski},
-           familyi={M\bibinitperiod},
-           given={Steven},
-           giveni={S\bibinitperiod}}}%
-        {{hash=0d11ace6e44e4742ea1692d7ddf4819e}{%
-           family={Foote},
-           familyi={F\bibinitperiod},
-           given={Tully},
-           giveni={T\bibinitperiod}}}%
-        {{hash=a8ad4a5f43253f69552460c946e34e49}{%
-           family={Gerkey},
-           familyi={G\bibinitperiod},
-           given={Brian},
-           giveni={B\bibinitperiod}}}%
-        {{hash=4e2c9f9d04cf548117105f50a9c8a7a1}{%
-           family={Lalancette},
-           familyi={L\bibinitperiod},
-           given={Chris},
-           giveni={C\bibinitperiod}}}%
-        {{hash=fe838d86b89f8983167a3747e11998bb}{%
-           family={Woodall},
-           familyi={W\bibinitperiod},
-           given={William},
-           giveni={W\bibinitperiod}}}%
+    \entry{nvidia2024orinnanosuperds}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=a2fe9051fe051f819bd739ef3e340377}{%
+           family={{NVIDIA}},
+           familyi={N\bibinitperiod}}}%
       }
-      \strng{namehash}{4a195e02383364d4009f77ca22451e11}
-      \strng{fullhash}{c321d95ccac4f92536f0f1ed99f34d05}
-      \strng{bibnamehash}{4a195e02383364d4009f77ca22451e11}
-      \strng{authorbibnamehash}{4a195e02383364d4009f77ca22451e11}
-      \strng{authornamehash}{4a195e02383364d4009f77ca22451e11}
-      \strng{authorfullhash}{c321d95ccac4f92536f0f1ed99f34d05}
-      \field{extraname}{4}
-      \field{sortinit}{M}
-      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \strng{namehash}{a2fe9051fe051f819bd739ef3e340377}
+      \strng{fullhash}{a2fe9051fe051f819bd739ef3e340377}
+      \strng{bibnamehash}{a2fe9051fe051f819bd739ef3e340377}
+      \strng{authorbibnamehash}{a2fe9051fe051f819bd739ef3e340377}
+      \strng{authornamehash}{a2fe9051fe051f819bd739ef3e340377}
+      \strng{authorfullhash}{a2fe9051fe051f819bd739ef3e340377}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Science Robotics}
-      \field{number}{66}
-      \field{title}{Robot Operating System 2: Design, architecture, and uses in the wild}
-      \field{volume}{7}
-      \field{year}{2022}
-      \field{pages}{eabm6074}
-      \range{pages}{-1}
+      \field{howpublished}{Datasheet}
+      \field{title}{{NVIDIA Jetson Orin Nano Super Developer Kit} -- Datasheet}
+      \field{urlday}{19}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.electrokit.com/upload/quick/db/0e/bff7_datasheet.pdf
+      \endverb
+      \verb{url}
+      \verb https://www.electrokit.com/upload/quick/db/0e/bff7_datasheet.pdf
+      \endverb
     \endentry
     \entry{roboticscenter2026lite3pro}{misc}{}
       \name{author}{1}{}{%
@@ -716,58 +717,34 @@
       \verb https://www.tcpdump.org
       \endverb
     \endentry
-    \entry{vizzo2023kissicp}{article}{}
-      \name{author}{6}{}{%
-        {{hash=fdfed540d7ae5bbcf541673174634df7}{%
-           family={Vizzo},
-           familyi={V\bibinitperiod},
-           given={Ignacio},
-           giveni={I\bibinitperiod}}}%
-        {{hash=3d492bb26b0efcc34e07a669bbe2735d}{%
-           family={Guadagnino},
-           familyi={G\bibinitperiod},
-           given={Tiziano},
-           giveni={T\bibinitperiod}}}%
-        {{hash=f8db12c395912f5a86ec199ecf92b513}{%
-           family={Mersch},
-           familyi={M\bibinitperiod},
-           given={Benedikt},
-           giveni={B\bibinitperiod}}}%
-        {{hash=27603f19f7d7ac242231e7d90c8c9e8d}{%
-           family={Wiesmann},
-           familyi={W\bibinitperiod},
-           given={Louis},
-           giveni={L\bibinitperiod}}}%
-        {{hash=3ac3ee498a8d6eefc3fad74646f2d659}{%
-           family={Behley},
-           familyi={B\bibinitperiod},
-           given={Jens},
-           giveni={J\bibinitperiod}}}%
-        {{hash=5d87e0c36213202151bff64fdd9346a3}{%
-           family={Stachniss},
-           familyi={S\bibinitperiod},
-           given={Cyrill},
-           giveni={C\bibinitperiod}}}%
+    \entry{tplink2018sg105}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=2a6fc4549378275a7f9c28d65525df68}{%
+           family={{TP-Link}},
+           familyi={T\bibinitperiod}}}%
       }
-      \strng{namehash}{5ca76649ac68283198bf98c607fe9995}
-      \strng{fullhash}{bb8846a76132a6dabc38f3374cfb004a}
-      \strng{bibnamehash}{5ca76649ac68283198bf98c607fe9995}
-      \strng{authorbibnamehash}{5ca76649ac68283198bf98c607fe9995}
-      \strng{authornamehash}{5ca76649ac68283198bf98c607fe9995}
-      \strng{authorfullhash}{bb8846a76132a6dabc38f3374cfb004a}
-      \field{sortinit}{V}
-      \field{sortinithash}{afb52128e5b4dc4b843768c0113d673b}
+      \strng{namehash}{2a6fc4549378275a7f9c28d65525df68}
+      \strng{fullhash}{2a6fc4549378275a7f9c28d65525df68}
+      \strng{bibnamehash}{2a6fc4549378275a7f9c28d65525df68}
+      \strng{authorbibnamehash}{2a6fc4549378275a7f9c28d65525df68}
+      \strng{authornamehash}{2a6fc4549378275a7f9c28d65525df68}
+      \strng{authorfullhash}{2a6fc4549378275a7f9c28d65525df68}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{IEEE Robotics and Automation Letters}
-      \field{number}{2}
-      \field{title}{{KISS-ICP}: In Defense of Point-to-Point {ICP} -- Simple, Accurate, and Robust Registration If Done the Right Way}
-      \field{volume}{8}
-      \field{year}{2023}
-      \field{pages}{1029\bibrangedash 1036}
-      \range{pages}{8}
-      \verb{doi}
-      \verb 10.1109/LRA.2023.3236571
+      \field{howpublished}{Datasheet}
+      \field{title}{{TL-SG105 / TL-SG108} 5/8-Port 10/100/1000Mbps Desktop Switch -- Datasheet ({V4})}
+      \field{urlday}{19}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{year}{2018}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://static.tp-link.com/2018/201801/20180119/TL-SG105TL-SG108%20V4%20Datasheet.pdf
+      \endverb
+      \verb{url}
+      \verb https://static.tp-link.com/2018/201801/20180119/TL-SG105TL-SG108%20V4%20Datasheet.pdf
       \endverb
     \endentry
     \entry{williams2016mppi}{inproceedings}{}
@@ -813,6 +790,9 @@
       \field{year}{2016}
       \field{pages}{1433\bibrangedash 1440}
       \range{pages}{8}
+      \verb{doi}
+      \verb 10.1109/ICRA.2016.7487277
+      \endverb
     \endentry
     \entry{xu2022fastlio2}{article}{}
       \name{author}{5}{}{%

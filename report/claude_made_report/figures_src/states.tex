@@ -1,0 +1,34 @@
+% Source of Figures/states.eps. Rebuild: pdflatex states.tex && pdftops -eps states.pdf ../../Advanced_mechatronics_project/Figures/states.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{lie}{HTML}{DCE8F5}
+\definecolor{stand}{HTML}{DFF0DC}
+\definecolor{dead}{HTML}{EEEEEE}
+\tikzset{
+  stbox/.style={draw, thick, rounded corners=3pt, align=center, font=\small, minimum width=27mm, minimum height=12mm, inner sep=3pt},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+}
+\newcommand{\stnum}[2]{{\Large\bfseries #1}\\[-1pt]\footnotesize #2}
+\begin{document}
+\begin{tikzpicture}
+  \node[stbox, fill=dead, dashed] (s8) at (0,0) {\stnum{8}{lying, no heartbeat,\\commands ignored}};
+  \node[stbox, fill=dead, dashed] (s9) at (4.6,0) {\stnum{9}{on the way,\\not safe to command}};
+  \node[stbox, fill=lie] (s1) at (9.2,0) {\stnum{1}{lying, ready}};
+  \node[stbox, fill=lie] (s98) at (9.2,-3.4) {\stnum{98}{lying, just\\switched on}};
+  \node[stbox, fill=stand] (s6) at (13.4,-1.7) {\stnum{6}{standing}};
+
+  \draw[flow] (s8) -- node[lbl, above=1pt] {heartbeat\\starts} (s9);
+  \draw[flow] (s9) -- node[lbl, above=1pt] {about 2\,s} (s1);
+  \draw[flow] ([yshift=3mm]s1.east) to[bend left=18] node[lbl, above right=-1pt] {stand\\toggle} (s6.north);
+  \draw[flow] (s6.west) to[bend left=10] node[lbl, below left=-2pt and -4pt] {stand toggle} ([yshift=-3mm]s1.east);
+  \draw[flow] (s98.east) to[bend right=18] node[lbl, below right=-1pt, text width=27mm] {stand toggle, sent twice\\(the first is swallowed)} (s6.south);
+
+  % legend
+  \node[font=\scriptsize, align=left, anchor=north west] at (-1.4,-2.3) {%
+    \tikz\node[draw, thick, rounded corners=1pt, fill=lie, minimum size=3mm]{};\ lying, accepts commands\\[2pt]
+    \tikz\node[draw, thick, rounded corners=1pt, fill=stand, minimum size=3mm]{};\ standing\\[2pt]
+    \tikz\node[draw, thick, dashed, rounded corners=1pt, fill=dead, minimum size=3mm]{};\ not ready, the interface waits};
+\end{tikzpicture}
+\end{document}

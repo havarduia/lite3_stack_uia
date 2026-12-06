@@ -1,0 +1,27 @@
+% Source of Figures/findings.eps. Rebuild: pdflatex findings.tex && pdftops -eps findings.pdf ../../Advanced_mechatronics_project/Figures/findings.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[none]{hyphenat}\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{stock}{HTML}{DCE8F5}
+\definecolor{done}{HTML}{DFF0DC}
+\definecolor{miss}{HTML}{C0392B}
+\definecolor{gain}{HTML}{1E7B34}
+\tikzset{
+  fstep/.style={draw, thick, rounded corners=3pt, fill=stock, align=left, font=\footnotesize, text width=31mm, inner sep=4pt, anchor=south west},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+}
+\newcommand{\fs}[3]{\textbf{\small #1}\\[2pt]{\color{gain}+ #2}\\[1pt]{\color{miss}-- #3}}
+\begin{document}
+\begin{tikzpicture}
+  \node[fstep] (a) at (0,0)    {\fs{ROS~2 bridge}{velocity reaches the robot}{it is ignored}};
+  \node[fstep] (b) at (4.0,1.1) {\fs{Motion SDK}{stand up without the app}{velocity still ignored}};
+  \node[fstep] (c) at (8.0,2.2) {\fs{Auto mode}{walks on velocity}{needs the app running}};
+  \node[fstep] (d) at (12.0,3.3) {\fs{Heartbeat}{no app needed}{nothing}};
+  \node[draw, thick, rounded corners=3pt, fill=done, font=\small\bfseries, align=center, anchor=south, text width=31mm]
+     (e) at ($(d.north)+(0,0.5)$) {robot controlled from a program, without the app};
+  \draw[flow] (a.east) -- ++(2.5mm,0) |- (b.west);
+  \draw[flow] (b.east) -- ++(2.5mm,0) |- (c.west);
+  \draw[flow] (c.east) -- ++(2.5mm,0) |- (d.west);
+  \draw[flow] (d.north) -- (e.south);
+\end{tikzpicture}
+\end{document}

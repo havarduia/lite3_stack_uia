@@ -19,7 +19,7 @@
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[dev, minimum width=60mm] (user) {A program: \texttt{bot.stand()}, \texttt{bot.walk(2.0)}};
   % the class and its parts
-  \node[prog, below=12mm of user, xshift=-36mm] (post) {Posture\\ \footnotesize heartbeat, stand, sit,\\ \footnotesize auto mode, tricks};
+  \node[prog, below=12mm of user, xshift=-36mm] (post) {Posture\\ \footnotesize heartbeat, stand, sit,\\ \footnotesize auto mode};
   \node[prog, right=of post] (mot) {Motion\\ \footnotesize walk, turn, steer,\\ \footnotesize halt};
   \node[prog, right=of mot] (core) {Robot\\ \footnotesize connection, state,\\ \footnotesize stop, close};
   \node[prog, below=5mm of post] (udp) {Commands\\ \footnotesize the short UDP\\ \footnotesize commands};

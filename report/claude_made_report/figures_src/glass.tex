@@ -1,0 +1,34 @@
+% Source of Figures/glass.eps. Rebuild: pdflatex glass.tex && pdftops -eps glass.pdf ../../Advanced_mechatronics_project/Figures/glass.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
+\definecolor{cfront}{HTML}{9ED49A}
+\definecolor{cdepth}{HTML}{8FB8E0}
+\definecolor{clidar}{HTML}{F5B971}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=14cm, height=7cm, bar width=5.5mm,
+  ymin=0, ymax=1.25, ylabel={distance read (m)}, ylabel style={font=\small},
+  symbolic x coords={a,b,c,d,e},
+  xtick=data, xticklabels={{1.0\,m,\\facing}, {0.5\,m,\\facing}, {0.5\,m, turned\\about 30$^\circ$}, {against\\the glass}, {pressed to\\the glass}},
+  xticklabel style={font=\small, align=center}, yticklabel style={font=\small},
+  enlarge x limits=0.13, axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={gray!25},
+  legend style={font=\small, at={(0.99,0.98)}, anchor=north east, draw=none, fill=white, legend columns=1},
+  legend cell align=left,
+]
+\addplot[fill=cfront, draw=black!70] coordinates {(a,1.02) (b,0.50) (c,0.56) (d,0.28) (e,0.28)};
+\addplot[fill=cdepth, draw=black!70] coordinates {(a,1.05) (b,0.53) (c,0.60) (d,0) (e,0)};
+\addplot[fill=clidar, draw=black!70] coordinates {(a,1.035) (b,0.54) (c,0.58) (d,0.12) (e,0.02)};
+% taped distance
+\addplot[only marks, mark=-, mark size=11pt, line width=1.6pt] coordinates {(a,1.0) (b,0.5) (c,0.5) (d,0) (e,0)};
+\legend{front ultrasonic sensor, depth camera, lidar, taped distance}
+% sonar rule
+\draw[dashed, thick, red!70!black] ({rel axis cs:0,0} |- {axis cs:a,0.35}) -- ({rel axis cs:1,0} |- {axis cs:a,0.35})
+  node[pos=0.36, above, font=\scriptsize, fill=white, inner sep=1pt, text=red!70!black] {sonar rule, 0.35\,m};
+% depth camera saw nothing up close
+\node[font=\scriptsize, rotate=90, anchor=west] at (axis cs:d,0.03) {nothing};
+\node[font=\scriptsize, rotate=90, anchor=west] at (axis cs:e,0.03) {nothing};
+\end{axis}
+\end{tikzpicture}
+\end{document}

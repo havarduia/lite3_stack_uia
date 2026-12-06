@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.8)  3 DEC 2026 15:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.8)  6 DEC 2026 18:26
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1081,7 +1081,7 @@ Package: fancyhdr 2022/11/09 v4.1 Extensive control of page headers and footers
 \f@nch@O@olf=\skip90
 \f@nch@O@orf=\skip91
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 102.
+Package hyperref Info: Option `colorlinks' set `true' on input line 104.
 )
 Package csquotes Info: Checking for multilingual support...
 Package csquotes Info: ... found 'babel' package.
@@ -1233,7 +1233,11 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 44.
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-<Figures/Frontpage/forside_master_eng.pdf, id=501, 597.50829pt x 845.0471pt>
+Underfull \hbox (badness 10000) in paragraph at lines 46--46
+[]|\T1/cmr/bx/sc/17.28 Learning to Walk and Think:
+ []
+
+<Figures/Frontpage/forside_master_eng.pdf, id=248, 597.50829pt x 845.0471pt>
 File: Figures/Frontpage/forside_master_eng.pdf Graphic file (type pdf)
 <use Figures/Frontpage/forside_master_eng.pdf>
 Package pdftex.def Info: Figures/Frontpage/forside_master_eng.pdf  used on inpu
@@ -1253,166 +1257,152 @@ e_master_eng.pdf>]) (./main.toc [1
 
 
 
-] [2])
+])
 \tf@toc=\write7
 \openout7 = `main.toc'.
 
- [3] (./main.lof
-LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 1
-9.
+ [2] (./main.lof
+LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 2
+1.
 
 (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
-) [4
+) [3
 
-])
+] [4])
 \tf@lof=\write8
 \openout8 = `main.lof'.
 
- [5] [6
-
-]
+ [5]
 (./main.lot)
 \tf@lot=\write9
 \openout9 = `main.lot'.
 
- [7
+ [6
+
 
 ] (./chapters/main.tex
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.12 \chapter
+l.34 \chapter
              {Introduction} [1
 
 
 ]
 Chapter 1.
-
-Overfull \hbox (7.28333pt too wide) in paragraph at lines 49--50
-[]\T1/cmr/m/n/10.95 This work de-vel-ops an au-tonomous nav-i-ga-tion frame-wor
-k for the DEEP Robotics Lite3 Pro quadruped
- []
-
 [2
 
 ] [3]
 Chapter 2.
-<Figures/hardware/lite3pro.png, id=863, 803.0pt x 602.25pt>
+<Figures/hardware/lite3pro.png, id=586, 803.0pt x 602.25pt>
 File: Figures/hardware/lite3pro.png Graphic file (type png)
 <use Figures/hardware/lite3pro.png>
-Package pdftex.def Info: Figures/hardware/lite3pro.png  used on input line 131.
+Package pdftex.def Info: Figures/hardware/lite3pro.png  used on input line 152.
 
 (pdftex.def)             Requested size: 234.73523pt x 176.05403pt.
-
-Underfull \hbox (badness 10000) in paragraph at lines 194--194
-[]|\T1/cmr/m/n/10.95 Intel Re-alSense
- []
-
-
-Underfull \hbox (badness 3861) in paragraph at lines 233--233
-[]|\T1/cmr/m/n/10.95 Protection / tem-per-a-
- []
-
 [4
 
- <./Figures/hardware/lite3pro.png (PNG copy)>] [5] [6]
-<Figures/hardware/isometriclidarcage.png, id=918, 598.235pt x 583.17876pt>
+ <./Figures/hardware/lite3pro.png (PNG copy)>]
+Underfull \hbox (badness 1320) in paragraph at lines 209--209
+[]|\T1/cmr/m/n/10.95 Intel Re-alSense D435i
+ []
+
+[5]
+<Figures/hardware/isometriclidarcage.png, id=630, 598.235pt x 583.17876pt>
 File: Figures/hardware/isometriclidarcage.png Graphic file (type png)
 <use Figures/hardware/isometriclidarcage.png>
 Package pdftex.def Info: Figures/hardware/isometriclidarcage.png  used on input
- line 280.
+ line 284.
 (pdftex.def)             Requested size: 225.34381pt x 219.67033pt.
-<Figures/hardware/isometriclidarmount.png, id=919, 861.2175pt x 645.41125pt>
+<Figures/hardware/isometriclidarmount.png, id=631, 861.2175pt x 645.41125pt>
 File: Figures/hardware/isometriclidarmount.png Graphic file (type png)
 <use Figures/hardware/isometriclidarmount.png>
 Package pdftex.def Info: Figures/hardware/isometriclidarmount.png  used on inpu
-t line 287.
+t line 291.
 (pdftex.def)             Requested size: 225.34381pt x 168.87642pt.
-<Figures/hardware/lidarfullassem.png, id=922, 871.255pt x 717.68124pt>
+ [6]
+<Figures/hardware/lidarfullassem.png, id=650, 871.255pt x 717.68124pt>
 File: Figures/hardware/lidarfullassem.png Graphic file (type png)
 <use Figures/hardware/lidarfullassem.png>
 Package pdftex.def Info: Figures/hardware/lidarfullassem.png  used on input lin
-e 304.
+e 308.
 (pdftex.def)             Requested size: 234.73523pt x 193.34944pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [7 <./Figures/hardware/isometriclidarcage.png (PNG copy)> <./Figures/hardware/
-isometriclidarmount.png (PNG copy)>]
-<Figures/hardware/Jetsonmount.png, id=929, 870.25125pt x 728.7225pt>
+<Figures/hardware/Jetsonmount.png, id=652, 870.25125pt x 728.7225pt>
 File: Figures/hardware/Jetsonmount.png Graphic file (type png)
 <use Figures/hardware/Jetsonmount.png>
 Package pdftex.def Info: Figures/hardware/Jetsonmount.png  used on input line 3
-19.
+23.
 (pdftex.def)             Requested size: 234.73523pt x 196.55756pt.
-<Figures/hardware/switchmount.png, id=931, 913.4125pt x 689.57625pt>
+ [7 <./Figures/hardware/isometriclidarcage.png (PNG copy)> <./Figures/hardware/
+isometriclidarmount.png (PNG copy)> <./Figures/hardware/lidarfullassem.png (PNG
+ copy)>]
+<Figures/hardware/switchmount.png, id=659, 913.4125pt x 689.57625pt>
 File: Figures/hardware/switchmount.png Graphic file (type png)
 <use Figures/hardware/switchmount.png>
 Package pdftex.def Info: Figures/hardware/switchmount.png  used on input line 3
-30.
+34.
 (pdftex.def)             Requested size: 234.73523pt x 177.21274pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [8 <./Figures/hardware/lidarfullassem.png (PNG copy)> <./Figures/hardware/Jets
-onmount.png (PNG copy)>]
-<Figures/hardware/fullassem.png, id=938, 810.02625pt x 682.55pt>
+<Figures/hardware/fullassem.png, id=662, 810.02625pt x 682.55pt>
 File: Figures/hardware/fullassem.png Graphic file (type png)
 <use Figures/hardware/fullassem.png>
-Package pdftex.def Info: Figures/hardware/fullassem.png  used on input line 346
+Package pdftex.def Info: Figures/hardware/fullassem.png  used on input line 350
 .
 (pdftex.def)             Requested size: 225.34381pt x 189.87332pt.
-<Figures/hardware/fullassemisorear.png, id=939, 763.85374pt x 747.79375pt>
+<Figures/hardware/fullassemisorear.png, id=663, 763.85374pt x 747.79375pt>
 File: Figures/hardware/fullassemisorear.png Graphic file (type png)
 <use Figures/hardware/fullassemisorear.png>
 Package pdftex.def Info: Figures/hardware/fullassemisorear.png  used on input l
-ine 353.
+ine 357.
 (pdftex.def)             Requested size: 225.34381pt x 220.59724pt.
-<Figures/hardware/sensorfull.png, id=940, 3783.13374pt x 2259.44125pt>
+ [8 <./Figures/hardware/Jetsonmount.png (PNG copy)> <./Figures/hardware/switchm
+ount.png (PNG copy)>]
+<Figures/hardware/sensorfull.png, id=670, 3783.13374pt x 2259.44125pt>
 File: Figures/hardware/sensorfull.png Graphic file (type png)
 <use Figures/hardware/sensorfull.png>
 Package pdftex.def Info: Figures/hardware/sensorfull.png  used on input line 36
-4.
+8.
 (pdftex.def)             Requested size: 469.47046pt x 280.36089pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [9 <./Figures/hardware/switchmount.png (PNG copy)> <./Figures/hardware/fullass
-em.png (PNG copy)> <./Figures/hardware/fullassemisorear.png (PNG copy)>]
 File: Figures/hardware/lite3pro.png Graphic file (type png)
 <use Figures/hardware/lite3pro.png>
-Package pdftex.def Info: Figures/hardware/lite3pro.png  used on input line 381.
+Package pdftex.def Info: Figures/hardware/lite3pro.png  used on input line 385.
 
 (pdftex.def)             Requested size: 211.26027pt x 158.44678pt.
-<Figures/results/frontisomentric.png, id=950, 947.54pt x 994.71625pt>
+<Figures/results/frontisomentric.png, id=675, 947.54pt x 994.71625pt>
 File: Figures/results/frontisomentric.png Graphic file (type png)
 <use Figures/results/frontisomentric.png>
 Package pdftex.def Info: Figures/results/frontisomentric.png  used on input lin
-e 388.
+e 392.
 (pdftex.def)             Requested size: 179.57251pt x 188.51234pt.
- [10 <./Figures/hardware/sensorfull.png (PNG copy)> <./Figures/results/frontiso
-mentric.png (PNG copy)>]
+ [9 <./Figures/hardware/fullassem.png (PNG copy)> <./Figures/hardware/fullassem
+isorear.png (PNG copy)> <./Figures/hardware/sensorfull.png (PNG copy)>]
 Package epstopdf Info: Source file: <Figures/system-overview.eps>
-(epstopdf)                    date: 2026-12-03 11:31:55
-(epstopdf)                    size: 254998 bytes
+(epstopdf)                    date: 2026-12-06 18:07:59
+(epstopdf)                    size: 255080 bytes
 (epstopdf)             Output file: <Figures/system-overview-eps-converted-to.p
 df>
-(epstopdf)                    date: 2026-12-03 11:37:01
-(epstopdf)                    size: 23468 bytes
+(epstopdf)                    date: 2026-12-06 18:08:12
+(epstopdf)                    size: 23573 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/system-overview-ep
 s-converted-to.pdf Figures/system-overview.eps>
-(epstopdf)             \includegraphics on input line 429.
+(epstopdf)             \includegraphics on input line 432.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/system-overview-eps-converted-to.pdf, id=961, 594.22pt x 252.945pt>
+<Figures/system-overview-eps-converted-to.pdf, id=685, 594.22pt x 252.945pt>
 File: Figures/system-overview-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/system-overview-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/system-overview-eps-converted-to.pdf  used on 
-input line 429.
+input line 432.
 (pdftex.def)             Requested size: 469.47046pt x 199.85138pt.
- [11 <./Figures/system-overview-eps-converted-to.pdf>]
+ [10 <./Figures/results/frontisomentric.png (PNG copy)>] [11 <./Figures/system-
+overview-eps-converted-to.pdf>]
 Chapter 3.
+<Figures/hardware/20261203_121310.jpg, id=716, 4015.0pt x 1854.93pt>
+File: Figures/hardware/20261203_121310.jpg Graphic file (type jpg)
+<use Figures/hardware/20261203_121310.jpg>
+Package pdftex.def Info: Figures/hardware/20261203_121310.jpg  used on input li
+ne 487.
+(pdftex.def)             Requested size: 469.47046pt x 216.89291pt.
 [12
 
 ]
@@ -1425,16 +1415,17 @@ df>
 (epstopdf)                    size: 17121 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/system-as-found-ep
 s-converted-to.pdf Figures/system-as-found.eps>
-(epstopdf)             \includegraphics on input line 518.
+(epstopdf)             \includegraphics on input line 512.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/system-as-found-eps-converted-to.pdf, id=1009, 383.4325pt x 214.8025pt
->
+<Figures/system-as-found-eps-converted-to.pdf, id=724, 383.4325pt x 214.8025pt>
+
 File: Figures/system-as-found-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/system-as-found-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/system-as-found-eps-converted-to.pdf  used on 
-input line 518.
+input line 512.
 (pdftex.def)             Requested size: 383.43156pt x 214.80197pt.
- [13 <./Figures/system-as-found-eps-converted-to.pdf>]
+ [13 <./Figures/hardware/20261203_121310.jpg> <./Figures/system-as-found-eps-co
+nverted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/sdk-demo.eps>
 (epstopdf)                    date: 2026-12-03 10:01:56
 (epstopdf)                    size: 129677 bytes
@@ -1443,15 +1434,15 @@ Package epstopdf Info: Source file: <Figures/sdk-demo.eps>
 (epstopdf)                    size: 10865 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/sdk-demo-eps-conve
 rted-to.pdf Figures/sdk-demo.eps>
-(epstopdf)             \includegraphics on input line 579.
+(epstopdf)             \includegraphics on input line 569.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/sdk-demo-eps-converted-to.pdf, id=1033, 465.74pt x 121.45375pt>
+<Figures/sdk-demo-eps-converted-to.pdf, id=748, 465.74pt x 121.45375pt>
 File: Figures/sdk-demo-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/sdk-demo-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/sdk-demo-eps-converted-to.pdf  used on input l
-ine 579.
+ine 569.
 (pdftex.def)             Requested size: 465.73886pt x 121.45343pt.
- [14 <./Figures/sdk-demo-eps-converted-to.pdf>]
+ [14] [15 <./Figures/sdk-demo-eps-converted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/capture.eps>
 (epstopdf)                    date: 2026-12-03 10:01:56
 (epstopdf)                    size: 162885 bytes
@@ -1460,42 +1451,75 @@ Package epstopdf Info: Source file: <Figures/capture.eps>
 (epstopdf)                    size: 14869 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/capture-eps-conver
 ted-to.pdf Figures/capture.eps>
-(epstopdf)             \includegraphics on input line 644.
+(epstopdf)             \includegraphics on input line 627.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/capture-eps-converted-to.pdf, id=1057, 463.7325pt x 145.54375pt>
+<Figures/capture-eps-converted-to.pdf, id=780, 463.7325pt x 145.54375pt>
 File: Figures/capture-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/capture-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/capture-eps-converted-to.pdf  used on input li
-ne 644.
+ne 627.
 (pdftex.def)             Requested size: 463.73135pt x 145.54338pt.
- [15]
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 664.
- [16{/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc} <./Figures/capt
-ure-eps-converted-to.pdf>]
+nput line 644.
+Package epstopdf Info: Source file: <Figures/findings.eps>
+(epstopdf)                    date: 2026-12-06 18:18:46
+(epstopdf)                    size: 128945 bytes
+(epstopdf)             Output file: <Figures/findings-eps-converted-to.pdf>
+(epstopdf)                    date: 2026-12-06 18:18:50
+(epstopdf)                    size: 11559 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/findings-eps-conve
+rted-to.pdf Figures/findings.eps>
+(epstopdf)             \includegraphics on input line 664.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/findings-eps-converted-to.pdf, id=783, 442.65375pt x 195.73125pt>
+File: Figures/findings-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/findings-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/findings-eps-converted-to.pdf  used on input l
+ine 664.
+(pdftex.def)             Requested size: 442.65265pt x 195.73076pt.
+
+[16{/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc} <./Figures/captu
+re-eps-converted-to.pdf>] [17 <./Figures/findings-eps-converted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/structure.eps>
-(epstopdf)                    date: 2026-12-03 10:01:56
-(epstopdf)                    size: 282798 bytes
+(epstopdf)                    date: 2026-12-04 12:45:52
+(epstopdf)                    size: 282709 bytes
 (epstopdf)             Output file: <Figures/structure-eps-converted-to.pdf>
-(epstopdf)                    date: 2026-12-03 11:30:33
-(epstopdf)                    size: 20219 bytes
+(epstopdf)                    date: 2026-12-04 12:45:54
+(epstopdf)                    size: 20242 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/structure-eps-conv
 erted-to.pdf Figures/structure.eps>
-(epstopdf)             \includegraphics on input line 748.
+(epstopdf)             \includegraphics on input line 715.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/structure-eps-converted-to.pdf, id=1107, 365.365pt x 280.04625pt>
+<Figures/structure-eps-converted-to.pdf, id=831, 365.365pt x 278.03876pt>
 File: Figures/structure-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/structure-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/structure-eps-converted-to.pdf  used on input 
-line 748.
-(pdftex.def)             Requested size: 365.3641pt x 280.04555pt.
- [17] [18 <./Figures/structure-eps-converted-to.pdf>]
+line 715.
+(pdftex.def)             Requested size: 365.3641pt x 278.03807pt.
+
+[18 <./Figures/structure-eps-converted-to.pdf>]
+Package epstopdf Info: Source file: <Figures/states.eps>
+(epstopdf)                    date: 2026-12-04 12:43:59
+(epstopdf)                    size: 220816 bytes
+(epstopdf)             Output file: <Figures/states-eps-converted-to.pdf>
+(epstopdf)                    date: 2026-12-04 12:45:08
+(epstopdf)                    size: 15426 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/states-eps-convert
+ed-to.pdf Figures/states.eps>
+(epstopdf)             \includegraphics on input line 773.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/states-eps-converted-to.pdf, id=857, 470.75874pt x 151.56625pt>
+File: Figures/states-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/states-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/states-eps-converted-to.pdf  used on input lin
+e 773.
+(pdftex.def)             Requested size: 469.47046pt x 151.15189pt.
 LaTeX Font Info:    Trying to load font information for TS1+pcr on input line 8
-64.
+09.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1pcr.fd
 File: ts1pcr.fd 2001/06/04 font definitions for TS1/pcr.
-) [19]
+) [19 <./Figures/states-eps-converted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/loop.eps>
 (epstopdf)                    date: 2026-12-03 11:56:28
 (epstopdf)                    size: 139264 bytes
@@ -1504,74 +1528,68 @@ Package epstopdf Info: Source file: <Figures/loop.eps>
 (epstopdf)                    size: 13091 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/loop-eps-converted
 -to.pdf Figures/loop.eps>
-(epstopdf)             \includegraphics on input line 906.
+(epstopdf)             \includegraphics on input line 842.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/loop-eps-converted-to.pdf, id=1156, 311.1625pt x 320.19624pt>
+<Figures/loop-eps-converted-to.pdf, id=885, 311.1625pt x 320.19624pt>
 File: Figures/loop-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/loop-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/loop-eps-converted-to.pdf  used on input line 
-906.
+842.
 (pdftex.def)             Requested size: 311.16174pt x 320.19545pt.
  [20] [21 <./Figures/loop-eps-converted-to.pdf>]
-Underfull \vbox (badness 1292) has occurred while \output is active []
-
- [22]
-[23] [24] [25] [26] [27] [28]
+[22] [23] [24] [25] [26] [27]
 Chapter 4.
-<Figures/slam/map_pipeline.png, id=1289, 1156.32pt x 722.7pt>
-File: Figures/slam/map_pipeline.png Graphic file (type png)
-<use Figures/slam/map_pipeline.png>
-Package pdftex.def Info: Figures/slam/map_pipeline.png  used on input line 1383
-.
-(pdftex.def)             Requested size: 469.47046pt x 293.41971pt.
+<Figures/slam/mapping_pipeline.png, id=996, 445.1832pt x 218.4963pt>
+File: Figures/slam/mapping_pipeline.png Graphic file (type png)
+<use Figures/slam/mapping_pipeline.png>
+Package pdftex.def Info: Figures/slam/mapping_pipeline.png  used on input line 
+1214.
+(pdftex.def)             Requested size: 469.47046pt x 230.42807pt.
+[28
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [29
-
-]
-<Figures/slam/fastlio_pipeline.png, id=1299, 1156.32pt x 607.068pt>
+ <./Figures/slam/mapping_pipeline.png (PNG copy)>]
+<Figures/slam/fastlio_pipeline.png, id=1003, 432.6564pt x 181.6386pt>
 File: Figures/slam/fastlio_pipeline.png Graphic file (type png)
 <use Figures/slam/fastlio_pipeline.png>
 Package pdftex.def Info: Figures/slam/fastlio_pipeline.png  used on input line 
-1404.
-(pdftex.def)             Requested size: 469.47046pt x 246.47255pt.
-<Figures/slam/iterated_update.png, id=1300, 963.6pt x 477.785pt>
+1235.
+(pdftex.def)             Requested size: 469.47046pt x 197.10631pt.
+<Figures/slam/iterated_update.png, id=1005, 267.1581pt x 121.1727pt>
 File: Figures/slam/iterated_update.png Graphic file (type png)
 <use Figures/slam/iterated_update.png>
 Package pdftex.def Info: Figures/slam/iterated_update.png  used on input line 1
-412.
-(pdftex.def)             Requested size: 328.62788pt x 162.94049pt.
-
-[30 <./Figures/slam/map_pipeline.png>] [31 <./Figures/slam/fastlio_pipeline.png
-> <./Figures/slam/iterated_update.png (PNG copy)>]
-<Figures/slam/ghost_cleared.png, id=1314, 963.6pt x 477.785pt>
+249.
+(pdftex.def)             Requested size: 375.57779pt x 170.3469pt.
+ [29 <./Figures/slam/fastlio_pipeline.png (PNG copy)> <./Figures/slam/iterated_
+update.png (PNG copy)>]
+[30]
+<Figures/slam/ghost_cleared.png, id=1025, 434.3427pt x 160.9212pt>
 File: Figures/slam/ghost_cleared.png Graphic file (type png)
 <use Figures/slam/ghost_cleared.png>
-Package pdftex.def Info: Figures/slam/ghost_cleared.png  used on input line 148
+Package pdftex.def Info: Figures/slam/ghost_cleared.png  used on input line 137
 8.
-(pdftex.def)             Requested size: 352.10284pt x 174.58327pt.
-
-Underfull \hbox (badness 1365) in paragraph at lines 1523--1523
-[]|\T1/cmr/m/n/10.95 Evaluation over 30 cm neigh-bour-
- []
-
-[32] [33 <./Figures/slam/ghost_cleared.png (PNG copy)>]
-<Figures/slam/storey_split.png, id=1329, 963.6pt x 477.785pt>
+(pdftex.def)             Requested size: 469.47046pt x 173.94699pt.
+ [31] [32 <./Figures/slam/ghost_cleared.png (PNG copy)>]
+<Figures/slam/storey_split.png, id=1044, 963.6pt x 477.785pt>
 File: Figures/slam/storey_split.png Graphic file (type png)
 <use Figures/slam/storey_split.png>
-Package pdftex.def Info: Figures/slam/storey_split.png  used on input line 1548
+Package pdftex.def Info: Figures/slam/storey_split.png  used on input line 1440
 .
 (pdftex.def)             Requested size: 469.47046pt x 232.77525pt.
- [34 <./Figures/slam/storey_split.png (PNG copy)>]
-<Figures/slam/wall_detection.png, id=1340, 963.6pt x 477.785pt>
+<Figures/slam/wall_detection.png, id=1047, 436.5108pt x 139.722pt>
 File: Figures/slam/wall_detection.png Graphic file (type png)
 <use Figures/slam/wall_detection.png>
-Package pdftex.def Info: Figures/slam/wall_detection.png  used on input line 15
-73.
-(pdftex.def)             Requested size: 469.47046pt x 232.77525pt.
- [35 <./Figures/slam/wall_detection.png (PNG copy)>]
-[36]
+Package pdftex.def Info: Figures/slam/wall_detection.png  used on input line 14
+58.
+(pdftex.def)             Requested size: 469.47046pt x 150.27496pt.
+ [33 <./Figures/slam/storey_split.png (PNG copy)>]
+<Figures/slam/localizer.png, id=1058, 430.2474pt x 145.5036pt>
+File: Figures/slam/localizer.png Graphic file (type png)
+<use Figures/slam/localizer.png>
+Package pdftex.def Info: Figures/slam/localizer.png  used on input line 1492.
+(pdftex.def)             Requested size: 469.47046pt x 158.77782pt.
+ [34 <./Figures/slam/wall_detection.png (PNG copy)>] [35 <./Figures/slam/locali
+zer.png (PNG copy)>]
 Chapter 5.
 Package epstopdf Info: Source file: <Figures/nav-where.eps>
 (epstopdf)                    date: 2026-12-03 10:01:56
@@ -1581,21 +1599,17 @@ Package epstopdf Info: Source file: <Figures/nav-where.eps>
 (epstopdf)                    size: 22776 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/nav-where-eps-conv
 erted-to.pdf Figures/nav-where.eps>
-(epstopdf)             \includegraphics on input line 1655.
+(epstopdf)             \includegraphics on input line 1569.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/nav-where-eps-converted-to.pdf, id=1369, 437.635pt x 296.10625pt>
+<Figures/nav-where-eps-converted-to.pdf, id=1075, 437.635pt x 296.10625pt>
 File: Figures/nav-where-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/nav-where-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/nav-where-eps-converted-to.pdf  used on input 
-line 1655.
+line 1569.
 (pdftex.def)             Requested size: 437.63393pt x 296.10551pt.
+[36
 
-Underfull \vbox (badness 3281) has occurred while \output is active []
-
- [37
-
-]
-[38 <./Figures/nav-where-eps-converted-to.pdf>]
+] [37 <./Figures/nav-where-eps-converted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/mppi.eps>
 (epstopdf)                    date: 2026-12-03 10:01:56
 (epstopdf)                    size: 119632 bytes
@@ -1604,15 +1618,15 @@ Package epstopdf Info: Source file: <Figures/mppi.eps>
 (epstopdf)                    size: 8861 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/mppi-eps-converted
 -to.pdf Figures/mppi.eps>
-(epstopdf)             \includegraphics on input line 1727.
+(epstopdf)             \includegraphics on input line 1630.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/mppi-eps-converted-to.pdf, id=1402, 365.365pt x 93.34875pt>
+<Figures/mppi-eps-converted-to.pdf, id=1108, 365.365pt x 93.34875pt>
 File: Figures/mppi-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/mppi-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/mppi-eps-converted-to.pdf  used on input line 
-1727.
+1630.
 (pdftex.def)             Requested size: 365.3641pt x 93.34851pt.
- [39 <./Figures/mppi-eps-converted-to.pdf>]
+ [38 <./Figures/mppi-eps-converted-to.pdf>]
 Package epstopdf Info: Source file: <Figures/zones.eps>
 (epstopdf)                    date: 2026-12-03 10:01:54
 (epstopdf)                    size: 69777 bytes
@@ -1621,124 +1635,245 @@ Package epstopdf Info: Source file: <Figures/zones.eps>
 (epstopdf)                    size: 6940 bytes
 (epstopdf)             Command: <repstopdf --outfile=Figures/zones-eps-converte
 d-to.pdf Figures/zones.eps>
-(epstopdf)             \includegraphics on input line 1808.
+(epstopdf)             \includegraphics on input line 1703.
 Package epstopdf Info: Output file is already uptodate.
-<Figures/zones-eps-converted-to.pdf, id=1430, 337.26pt x 115.43124pt>
+<Figures/zones-eps-converted-to.pdf, id=1132, 337.26pt x 115.43124pt>
 File: Figures/zones-eps-converted-to.pdf Graphic file (type pdf)
 <use Figures/zones-eps-converted-to.pdf>
 Package pdftex.def Info: Figures/zones-eps-converted-to.pdf  used on input line
- 1808.
+ 1703.
 (pdftex.def)             Requested size: 337.25917pt x 115.43095pt.
- [40] [41 <./Figures/zones-eps-converted-to.pdf>]
-Underfull \vbox (badness 1275) has occurred while \output is active []
-
- [42]
-[43]
+ [39 <./Figures/zones-eps-converted-to.pdf>] [40] [41] [42]
 Chapter 6.
-[44
+Package epstopdf Info: Source file: <Figures/stops.eps>
+(epstopdf)                    date: 2026-12-04 12:51:07
+(epstopdf)                    size: 179484 bytes
+(epstopdf)             Output file: <Figures/stops-eps-converted-to.pdf>
+(epstopdf)                    date: 2026-12-04 12:51:23
+(epstopdf)                    size: 13712 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/stops-eps-converte
+d-to.pdf Figures/stops.eps>
+(epstopdf)             \includegraphics on input line 1872.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/stops-eps-converted-to.pdf, id=1174, 504.88625pt x 238.8925pt>
+File: Figures/stops-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/stops-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/stops-eps-converted-to.pdf  used on input line
+ 1872.
+(pdftex.def)             Requested size: 469.47046pt x 222.13855pt.
+[43
 
-] [45]
-Underfull \vbox (badness 2027) has occurred while \output is active []
-
- [46]
-[47]
+ <./Figures/stops-eps-converted-to.pdf>]
+Package epstopdf Info: Source file: <Figures/collision-layers.eps>
+(epstopdf)                    date: 2026-12-04 12:44:25
+(epstopdf)                    size: 256382 bytes
+(epstopdf)             Output file: <Figures/collision-layers-eps-converted-to.
+pdf>
+(epstopdf)                    date: 2026-12-04 12:45:09
+(epstopdf)                    size: 20869 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/collision-layers-e
+ps-converted-to.pdf Figures/collision-layers.eps>
+(epstopdf)             \includegraphics on input line 1928.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/collision-layers-eps-converted-to.pdf, id=1198, 378.41376pt x 473.77pt
+>
+File: Figures/collision-layers-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/collision-layers-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/collision-layers-eps-converted-to.pdf  used on
+ input line 1928.
+(pdftex.def)             Requested size: 378.41283pt x 473.76884pt.
+ [44] [45 <./Figures/collision-layers-eps-converted-to.pdf>] [46]
 Chapter 7.
-<Figures/results/streams-front.jpg, id=1544, 1284.8pt x 722.7pt>
+<Figures/results/rearisometric.png, id=1230, 993.7125pt x 994.71625pt>
+File: Figures/results/rearisometric.png Graphic file (type png)
+<use Figures/results/rearisometric.png>
+Package pdftex.def Info: Figures/results/rearisometric.png  used on input line 
+2030.
+(pdftex.def)             Requested size: 211.26027pt x 211.46167pt.
+[47
+
+ <./Figures/results/rearisometric.png (PNG copy)>]
+<Figures/results/streams-front.jpg, id=1237, 1284.8pt x 722.7pt>
 File: Figures/results/streams-front.jpg Graphic file (type jpg)
 <use Figures/results/streams-front.jpg>
 Package pdftex.def Info: Figures/results/streams-front.jpg  used on input line 
-2170.
-(pdftex.def)             Requested size: 161.8543pt x 91.04872pt.
+2070.
+(pdftex.def)             Requested size: 352.10284pt x 198.0539pt.
+<Figures/results/streams-cloud.png, id=1239, 629.83305pt x 201.27196pt>
+File: Figures/results/streams-cloud.png Graphic file (type png)
+<use Figures/results/streams-cloud.png>
+Package pdftex.def Info: Figures/results/streams-cloud.png  used on input line 
+2084.
+(pdftex.def)             Requested size: 469.47046pt x 150.02916pt.
+ [48 <./Figures/results/streams-front.jpg>]
+<Figures/results/Lidarrvis.png, id=1249, 1606.0pt x 1003.75pt>
+File: Figures/results/Lidarrvis.png Graphic file (type png)
+<use Figures/results/Lidarrvis.png>
+Package pdftex.def Info: Figures/results/Lidarrvis.png  used on input line 2097
+.
+(pdftex.def)             Requested size: 399.05275pt x 249.40529pt.
+<Figures/results/thermal_outputs_comparison.png, id=1251, 857.70036pt x 300.065
+03pt>
+File: Figures/results/thermal_outputs_comparison.png Graphic file (type png)
+<use Figures/results/thermal_outputs_comparison.png>
+Package pdftex.def Info: Figures/results/thermal_outputs_comparison.png  used o
+n input line 2113.
+(pdftex.def)             Requested size: 469.47046pt x 164.24417pt.
+ [49 <./Figures/results/streams-cloud.png> <./Figures/results/Lidarrvis.png (PN
+G copy)>]
+<Figures/results/streams-panel.png, id=1262, 380.42125pt x 451.6875pt>
+File: Figures/results/streams-panel.png Graphic file (type png)
+<use Figures/results/streams-panel.png>
+Package pdftex.def Info: Figures/results/streams-panel.png  used on input line 
+2127.
+(pdftex.def)             Requested size: 178.40106pt x 211.82448pt.
+<Figures/results/streams-3d.png, id=1263, 744.7825pt x 421.575pt>
+File: Figures/results/streams-3d.png Graphic file (type png)
+<use Figures/results/streams-3d.png>
+Package pdftex.def Info: Figures/results/streams-3d.png  used on input line 213
+1.
+(pdftex.def)             Requested size: 272.29372pt x 154.13411pt.
+<Figures/results/streams-rviz.png, id=1265, 1124.2pt x 892.33376pt>
+File: Figures/results/streams-rviz.png Graphic file (type png)
+<use Figures/results/streams-rviz.png>
+Package pdftex.def Info: Figures/results/streams-rviz.png  used on input line 2
+144.
+(pdftex.def)             Requested size: 352.10284pt x 279.47995pt.
+ [50 <./Figures/results/thermal_outputs_comparison.png> <./Figures/results/stre
+ams-panel.png (PNG copy)> <./Figures/results/streams-3d.png (PNG copy)>]
+<Figures/results/odometry.png, id=1275, 498.08484pt x 707.95692pt>
+File: Figures/results/odometry.png Graphic file (type png)
+<use Figures/results/odometry.png>
+Package pdftex.def Info: Figures/results/odometry.png  used on input line 2165.
 
-Overfull \hbox (11.62032pt too wide) in paragraph at lines 2170--2171
- [][] 
- []
-
-<Figures/results/streams-depth.png, id=1545, 425.59pt x 240.9pt>
-File: Figures/results/streams-depth.png Graphic file (type png)
-<use Figures/results/streams-depth.png>
-Package pdftex.def Info: Figures/results/streams-depth.png  used on input line 
-2173.
-(pdftex.def)             Requested size: 160.84918pt x 91.04872pt.
-
-Overfull \hbox (10.6152pt too wide) in paragraph at lines 2173--2174
- [][] 
- []
-
-<Figures/results/streams-thermal.jpg, id=1546, 120.45pt x 160.6pt>
-File: Figures/results/streams-thermal.jpg Graphic file (type jpg)
-<use Figures/results/streams-thermal.jpg>
-Package pdftex.def Info: Figures/results/streams-thermal.jpg  used on input lin
-e 2176.
-(pdftex.def)             Requested size: 68.28778pt x 91.04872pt.
-
-Overfull \hbox (0.956pt too wide) in paragraph at lines 2240--2244
- []\T1/cmr/bx/n/10.95 The ob-sta-cle avoider.[] \T1/cmr/m/n/10.95 The ven-dor's
- ob-sta-cle avoider (Sub-sec-tion [][]3.3.3[][]) was tried with \T1/cmtt/m/n/10
-.95 walk(1.0)
- []
-
-[48
-
-] [49 <./Figures/results/streams-front.jpg> <./Figures/results/streams-depth.pn
-g (PNG copy)> <./Figures/results/streams-thermal.jpg>]
-Overfull \hbox (59.44864pt too wide) in paragraph at lines 2263--2274
- [][] 
- []
-
-[50] [51]
-<Figures/results/uia-floor.png, id=1584, 578.16pt x 421.18956pt>
+(pdftex.def)             Requested size: 281.68513pt x 400.3853pt.
+ [51 <./Figures/results/streams-rviz.png (PNG copy)>]
+[52 <./Figures/results/odometry.png>]
+<Figures/results/outside_seq_25.png, id=1290, 1927.2pt x 1003.75pt>
+File: Figures/results/outside_seq_25.png Graphic file (type png)
+<use Figures/results/outside_seq_25.png>
+Package pdftex.def Info: Figures/results/outside_seq_25.png  used on input line
+ 2216.
+(pdftex.def)             Requested size: 230.04309pt x 119.80153pt.
+<Figures/results/outside_seq_50.png, id=1291, 1927.2pt x 1003.75pt>
+File: Figures/results/outside_seq_50.png Graphic file (type png)
+<use Figures/results/outside_seq_50.png>
+Package pdftex.def Info: Figures/results/outside_seq_50.png  used on input line
+ 2222.
+(pdftex.def)             Requested size: 230.04309pt x 119.80153pt.
+<Figures/results/outside_seq_75.png, id=1292, 1927.2pt x 1003.75pt>
+File: Figures/results/outside_seq_75.png Graphic file (type png)
+<use Figures/results/outside_seq_75.png>
+Package pdftex.def Info: Figures/results/outside_seq_75.png  used on input line
+ 2229.
+(pdftex.def)             Requested size: 230.04309pt x 119.80153pt.
+<Figures/results/outside_final.png, id=1293, 1927.2pt x 1003.75pt>
+File: Figures/results/outside_final.png Graphic file (type png)
+<use Figures/results/outside_final.png>
+Package pdftex.def Info: Figures/results/outside_final.png  used on input line 
+2235.
+(pdftex.def)             Requested size: 230.04309pt x 119.80153pt.
+ [53 <./Figures/results/outside_seq_25.png (PNG copy)> <./Figures/results/outsi
+de_seq_50.png (PNG copy)> <./Figures/results/outside_seq_75.png (PNG copy)> <./
+Figures/results/outside_final.png (PNG copy)>]
+<Figures/results/outside_drift.png, id=1302, 619.20937pt x 200.04337pt>
+File: Figures/results/outside_drift.png Graphic file (type png)
+<use Figures/results/outside_drift.png>
+Package pdftex.def Info: Figures/results/outside_drift.png  used on input line 
+2279.
+(pdftex.def)             Requested size: 469.47046pt x 151.67128pt.
+<Figures/results/outside_ghosts.png, id=1304, 578.16pt x 433.62pt>
+File: Figures/results/outside_ghosts.png Graphic file (type png)
+<use Figures/results/outside_ghosts.png>
+Package pdftex.def Info: Figures/results/outside_ghosts.png  used on input line
+ 2297.
+(pdftex.def)             Requested size: 399.05275pt x 299.29076pt.
+ [54 <./Figures/results/outside_drift.png>]
+<Figures/results/uia-floor.png, id=1313, 578.16pt x 421.18956pt>
 File: Figures/results/uia-floor.png Graphic file (type png)
 <use Figures/results/uia-floor.png>
-Package pdftex.def Info: Figures/results/uia-floor.png  used on input line 2392
+Package pdftex.def Info: Figures/results/uia-floor.png  used on input line 2311
 .
 (pdftex.def)             Requested size: 445.9955pt x 324.90822pt.
-<Figures/results/uia-3d.png, id=1585, 578.16pt x 361.35pt>
+<Figures/results/uia-3d.png, id=1314, 578.16pt x 361.35pt>
 File: Figures/results/uia-3d.png Graphic file (type png)
 <use Figures/results/uia-3d.png>
-Package pdftex.def Info: Figures/results/uia-3d.png  used on input line 2396.
+Package pdftex.def Info: Figures/results/uia-3d.png  used on input line 2315.
 (pdftex.def)             Requested size: 399.05275pt x 249.40897pt.
- [52] [53 <./Figures/results/uia-floor.png> <./Figures/results/uia-3d.png>] [54
-] [55]
+ [55 <./Figures/results/outside_ghosts.png>] [56 <./Figures/results/uia-floor.p
+ng> <./Figures/results/uia-3d.png>]
+Package epstopdf Info: Source file: <Figures/mppi-rpp.eps>
+(epstopdf)                    date: 2026-12-04 12:51:08
+(epstopdf)                    size: 144166 bytes
+(epstopdf)             Output file: <Figures/mppi-rpp-eps-converted-to.pdf>
+(epstopdf)                    date: 2026-12-04 12:51:24
+(epstopdf)                    size: 11283 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/mppi-rpp-eps-conve
+rted-to.pdf Figures/mppi-rpp.eps>
+(epstopdf)             \includegraphics on input line 2369.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/mppi-rpp-eps-converted-to.pdf, id=1329, 385.44pt x 149.55875pt>
+File: Figures/mppi-rpp-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/mppi-rpp-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/mppi-rpp-eps-converted-to.pdf  used on input l
+ine 2369.
+(pdftex.def)             Requested size: 385.43906pt x 149.55838pt.
+ [57 <./Figures/mppi-rpp-eps-converted-to.pdf>]
+<Figures/results/glass-door.jpg, id=1354, 1053.9375pt x 1405.25pt>
+File: Figures/results/glass-door.jpg Graphic file (type jpg)
+<use Figures/results/glass-door.jpg>
+Package pdftex.def Info: Figures/results/glass-door.jpg  used on input line 242
+6.
+(pdftex.def)             Requested size: 234.73523pt x 312.9727pt.
+ [58]
+Package epstopdf Info: Source file: <Figures/glass.eps>
+(epstopdf)                    date: 2026-12-04 12:44:27
+(epstopdf)                    size: 151907 bytes
+(epstopdf)             Output file: <Figures/glass-eps-converted-to.pdf>
+(epstopdf)                    date: 2026-12-04 12:45:11
+(epstopdf)                    size: 13514 bytes
+(epstopdf)             Command: <repstopdf --outfile=Figures/glass-eps-converte
+d-to.pdf Figures/glass.eps>
+(epstopdf)             \includegraphics on input line 2436.
+Package epstopdf Info: Output file is already uptodate.
+<Figures/glass-eps-converted-to.pdf, id=1359, 395.4775pt x 191.71625pt>
+File: Figures/glass-eps-converted-to.pdf Graphic file (type pdf)
+<use Figures/glass-eps-converted-to.pdf>
+Package pdftex.def Info: Figures/glass-eps-converted-to.pdf  used on input line
+ 2436.
+(pdftex.def)             Requested size: 395.47653pt x 191.71577pt.
+ [59 <./Figures/results/glass-door.jpg> <./Figures/glass-eps-converted-to.pdf>]
+<Figures/results/stations.png, id=1378, 498.08484pt x 750.74075pt>
+File: Figures/results/stations.png Graphic file (type png)
+<use Figures/results/stations.png>
+Package pdftex.def Info: Figures/results/stations.png  used on input line 2458.
+
+(pdftex.def)             Requested size: 281.68513pt x 424.58171pt.
+ [60 <./Figures/results/stations.png>]
 Chapter 8.
-[56
-
-]
-Underfull \vbox (badness 4144) has occurred while \output is active []
-
- [57]
-[58]) (./appendices/appendix.tex [59]
-Appendix A.
-) [60
-
-]
-Overfull \hbox (4.57695pt too wide) in paragraph at lines 62--62
-[]\T1/cmr/m/n/10.95 DEEP Robotics. \T1/cmr/m/it/10.95 DEEP Robotics Lite3\T1/cm
-r/m/n/10.95 . 2026. \T1/cmr/m/sc/10.95 url\T1/cmr/m/n/10.95 : [][]$\T1/cmtt/m/n
-/10.95 https : / / www . deeprobotics . us / products /
- []
-
 [61
 
-] [62] (./main.aux)
+] [62]) [63] [64
+
+] [65] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: DF1AE210E195A9E4F5F95CA54822133F;17913.
+(rerunfilecheck)             Checksum: 72D81C8992798B786FCBE07AC4A72A29;10680.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 38689 strings out of 476106
- 771815 string characters out of 5793933
- 2019975 words of memory out of 5000000
- 59809 multiletter control sequences out of 15000+600000
+ 38700 strings out of 476106
+ 775007 string characters out of 5793933
+ 1988975 words of memory out of 5000000
+ 59808 multiletter control sequences out of 15000+600000
  578129 words of font info for 78 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 89i,12n,96p,2517b,2996s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 89i,12n,96p,1563b,3000s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </home/havard/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/eccc1095.60
 0pk> </home/havard/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1200.
 600pk> </home/havard/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ecti109
@@ -1760,17 +1895,20 @@ nts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm
 pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texmf
-/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9
-.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts
-/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></u
-sr/share/texmf/fonts/type1/public/lm/lmr9.pfb></usr/share/texmf/fonts/type1/pub
-lic/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/shar
-e/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/l
-m/lmtt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb>
-Output written on main.pdf (70 pages, 4158811 bytes).
+/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx1
+2.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx8.pfb></usr/share/texmf/fonts
+/type1/public/lm/lmbx9.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb><
+/usr/share/texmf/fonts/type1/public/lm/lmmi9.pfb></usr/share/texmf/fonts/type1/
+public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/shar
+e/texmf/fonts/type1/public/lm/lmr9.pfb></usr/share/texmf/fonts/type1/public/lm/
+lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/
+fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10
+.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/urw/courier/ucrr8a.pfb>
+Output written on main.pdf (72 pages, 12391814 bytes).
 PDF statistics:
- 2446 PDF objects out of 2487 (max. 8388607)
- 1732 compressed objects within 18 object streams
- 341 named destinations out of 1000 (max. 500000)
- 1152 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2180 PDF objects out of 2487 (max. 8388607)
+ 1451 compressed objects within 15 object streams
+ 356 named destinations out of 1000 (max. 500000)
+ 758 words of extra memory for PDF output out of 10000 (max. 10000000)
 

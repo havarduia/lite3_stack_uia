@@ -1,0 +1,23 @@
+% Source of Figures/cpu.eps. Rebuild: pdflatex cpu.tex && pdftops -eps cpu.pdf ../../Advanced_mechatronics_project/Figures/cpu.eps
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
+\definecolor{bar}{HTML}{8FB8E0}
+\definecolor{vend}{HTML}{C8C8C8}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar shift=0pt, width=11cm, height=7.2cm, bar width=4.2mm,
+  xmin=0, xmax=55, xlabel={per cent of one core}, xlabel style={font=\small},
+  ytick={1,...,8}, ymin=0.4, ymax=8.6,
+  yticklabels={localization check, program reading the ultrasonic sensors, sensor checker (vendor),
+    ROS~2 bridge (vendor), depth camera driver, odometry relay, web panel, link to the Orin's navigation},
+  yticklabel style={font=\small}, xticklabel style={font=\small},
+  nodes near coords, nodes near coords style={font=\footnotesize},
+  axis x line*=bottom, axis y line*=left, xmajorgrids, grid style={gray!25},
+]
+\addplot[fill=bar, draw=black!70] coordinates {(45,8) (34,7) (33,6) (27,5) (12,2) (7,1)};
+\addplot[fill=vend, draw=black!70] coordinates {(19,4) (16,3)};
+\end{axis}
+\end{tikzpicture}
+\end{document}
