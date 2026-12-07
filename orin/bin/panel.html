@@ -255,7 +255,7 @@ $('bcancel').onclick=()=>{
 const LV={st:{},tiles:{},path:[],pathV:-1,pathBusy:false,queued:false};
 function lReq(){if(!LV.queued){LV.queued=true;requestAnimationFrame(()=>{LV.queued=false;lDraw();});}}
 function lDraw(){
-  const c=$('lcv'),d=devicePixelRatio,s=LV.st,m=s.map;
+  const c=$('lcv'),d=devicePixelRatio,s=LV.st,m=s.tilemap;
   c.width=c.clientWidth*d; c.height=c.clientHeight*d;
   const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
   const keys=Object.keys(LV.tiles).filter(k=>LV.tiles[k].img);
@@ -321,7 +321,7 @@ async function lTick(){
   if(s.hz!=null)$('lhz').textContent=s.hz+' Hz'+(s.ms!=null?' · '+s.ms+' ms':'');
   if(s.lag!=null)$('llag').textContent=s.lag+' / '+s.dropped;
   $('lcl').textContent=s.engine||'KISS-SLAM';
-  lTiles(s.map,stamp);
+  lTiles(s.tilemap,stamp);
   if(s.path_v)lPath(s.path_v);
   lReq();
 }

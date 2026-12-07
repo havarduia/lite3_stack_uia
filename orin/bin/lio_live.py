@@ -382,7 +382,8 @@ class Live:
             "lag": 0, "tilt": round(self.tilt, 1),
             "pose": pose, "path_v": self.path_v, "dist": round(self.dist, 1),
             "closures": None, "nodes": None,
-            "map": {"v": self.map_v, "res": VOX, "tile": TILE,
+            # "tilemap", not "map": that key is the map-run flag below (a dict literal keeps the last)
+            "tilemap": {"v": self.map_v, "res": VOX, "tile": TILE,
                     "bounds": self.bounds, "tiles": self.tile_v}
                    if self.tile_v else None,
             "imu": self.imu_t0 is not None, "jumps": self.jumps,

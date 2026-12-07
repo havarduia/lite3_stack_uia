@@ -76,6 +76,11 @@ class Maps:
         words = out.split('\n')[0].split()       # ... robot.locate <floor>
         return words[words.index('robot.locate') + 1] if 'robot.locate' in words[:-1] else None
 
+    @property
+    def exploring(self):
+        """Nav2 is up with no floor (nav_start(explore=True)): goals are in the Orin's odom, FAR routes."""
+        return subprocess.run(['pgrep', '-f', 'start_nav2_explore'], capture_output=True).returncode == 0
+
     def _floor(self):
         floor = self.floor
         if floor is None:
@@ -193,7 +198,7 @@ class Maps:
             x, y, yaw_deg, self.lost_why() or 'Nav2 did not finish starting; see /tmp/nav2.log'))
 
     def go_to_point(self, x, y, yaw_deg=None, timeout=ROUTE_TIMEOUT, say=None):
-        """Navigate to a point on the floor map. Returns the action status, as
+        """Navigate to a point on the floor map (exploring: in the Orin's odom). Returns the action status, as
         goto() does; goto_cancel() and estop() end it the same way.
 
         yaw_deg: the heading to end on, in the map's frame; None leaves him
@@ -210,15 +215,18 @@ class Maps:
                 raise Lite3Error('a map point is numbers, not %r' % (v,))
         self._require_standing()
         self._require_battery()
-        self._floor()                       # refuses with no floor loaded
+        explore = self.exploring            # no floor: any point, seen or not; FAR finds the way
+        if not explore:
+            self._floor()                   # refuses with no floor loaded
         why = self.lost_why()
         if why:
             raise Lite3Error('not going: ' + why)
-        c = self.cost_at(x, y, frame='map')
-        if c is None:
-            raise Lite3Error('point (%.2f, %.2f) is outside the map' % (x, y))
-        if c >= LETHAL:
-            raise Lite3Error('point (%.2f, %.2f) is in a wall, an obstacle or off the mapped floor' % (x, y))
+        if not explore:
+            c = self.cost_at(x, y, frame='map')
+            if c is None:
+                raise Lite3Error('point (%.2f, %.2f) is outside the map' % (x, y))
+            if c >= LETHAL:
+                raise Lite3Error('point (%.2f, %.2f) is in a wall, an obstacle or off the mapped floor' % (x, y))
         here = self.map_pose
         status = SUCCEEDED
         if dist(here, (x, y)) >= THERE_M:

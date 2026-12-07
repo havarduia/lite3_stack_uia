@@ -21,13 +21,14 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import yaml
-from aiohttp import ClientSession, web, WSMsgType
+from aiohttp import ClientSession, ClientTimeout, web, WSMsgType
 from lite3 import Lite3Error
 from lite3.camera import mjpeg_command
 from lite3.state import BATTERY_REFUSE, BATTERY_WARN, LYING
 
 from . import protocol as P
 from . import mapmaker
+from .lio_relay import ORIN_PANEL
 from . import places
 from .nav import CANCELED, REPO, SUCCEEDED, clamp, status_text
 from .rviz import height
@@ -157,6 +158,7 @@ class Robot:
         self.mapping = None                     # while Record map runs: {'dist', 't'} of the Orin's run
         self.floor = None                       # the loaded one, for the page: name, origin, cell size, places
         self.target = None                      # the map point he was last sent to
+        self.exploring = False                  # Nav2 up with no floor: FAR routes, the map is drawn live
         from geometry_msgs.msg import PoseStamped
         from nav_msgs.msg import Path
         from sensor_msgs.msg import JointState
@@ -234,7 +236,21 @@ class Robot:
         self.mapping = mapmaker.recording() or {'dist': 0.0, 't': 0}
         return r
 
+    def explore(self, on):
+        """On: a fresh FAST-LIO2 map run from here (as Record map), then Nav2 with FAR and no
+        floor. Off: Nav2 down; the run goes on, for Save (a floor) or Cancel."""
+        if not on:
+            self.bot.nav_stop()
+            return 'explore off: Save the map or Cancel it'
+        if not mapmaker.recording():
+            self.map_record()
+        self.bot.nav_start(explore=True)
+        self.exploring = True
+        return 'exploring: press the map to send him'
+
     def map_save(self, name):
+        if self.bot.nav_running:                # exploring: a stopped run moves the odometry Nav2 drives on
+            self.bot.nav_stop()
         try:
             return mapmaker.save(name)
         finally:
@@ -242,6 +258,8 @@ class Robot:
             self.floors = self.bot.floors()
 
     def map_cancel(self):
+        if self.bot.nav_running:
+            self.bot.nav_stop()
         try:
             return mapmaker.cancel()
         finally:
@@ -357,6 +375,7 @@ class Robot:
             # for the 3D view, in odom: Nav2's goal and path
             'goal': goal, 'plan': plan,
             'floors': self.floors, 'map': self.on_map(), 'mapping': self.mapping,
+            'explore': self.exploring, 'live': self.on_live(),
             'limits': LIMITS,
         }
 
@@ -372,6 +391,17 @@ class Robot:
                     pose=[round(v, 2) for v in p] if p else None,
                     target=self.target if (self.busy or '').startswith('goto map') else None,
                     route=self.plan if going else None)       # Nav2 plans in the map frame on a floor
+
+    def on_live(self):
+        """The live map view's part while a map run records (Record map or exploring), in the
+        run's frame: the Orin's odom, which the tiles (/live/...) are drawn in too."""
+        if self.mapping is None:
+            return None
+        b = self.bot
+        p = b.map_pose if self.exploring else None     # without Nav2 nothing places him: the tiles' pose
+        going = self.exploring and b.goal_active()
+        return {'pose': [round(v, 2) for v in p] if p else None, 'why': b.lost_why() if self.exploring else None,
+                'target': self.target if going else None, 'route': self.plan if going else None}
 
     def _plan_cb(self, m):
         step = max(1, len(m.poses) // PLAN_POINTS)
@@ -408,6 +438,7 @@ class Robot:
         """systemd states and the depth scan, ~1 Hz from a thread."""
         self.services = {'camera': P.camera(), 'voa': P.voa()}
         self.floors = self.bot.floors()
+        self.exploring = self.bot.exploring
         if self.mapping is not None and not (self.busy or '').startswith('map save'):
             self.mapping = mapmaker.recording() or self.mapping    # the Orin's distance and time, ~1 Hz
         name = self.bot.floor
@@ -452,6 +483,7 @@ class Server:
         self.rs_proc = None         # rs_stream.py, running only while watched
         self.rs_stop = None         # pending stop (timer handle)
         self.model_pages = set()    # pages showing the 3D model
+        self.orin = None            # HTTP to the Orin's panel, for the live map
 
     def emit(self, msg):
         """Thread-safe broadcast to every open page."""
@@ -518,6 +550,8 @@ class Server:
         elif k == 'goto':
             r.submit('goto %.1f m' % float(c['m']), r.goto,
                      float(c['m']), float(c.get('deg') or 0))
+        elif k == 'explore':
+            r.submit('explore ' + ('on' if c.get('on') else 'off'), r.explore, bool(c.get('on')))
         elif k == 'floor':
             r.submit('load ' + str(c['floor']), r.bot.load_floor, str(c['floor']))
         elif k == 'map_record':
@@ -570,6 +604,26 @@ class Server:
                                     headers={'Cache-Control': 'no-cache'})
         except Lite3Error:
             return web.Response(status=404)
+
+    async def live(self, request):
+        """The Orin's live map (orin/bin/lio_live.py): its state, a tile, the path walked. Passed
+        through, as a phone on his own wifi cannot reach the Orin."""
+        what = request.match_info['what']
+        if what == 'state':
+            path = '/api/live/state'
+        elif what == 'path.json' or re.fullmatch(r't_-?\d+_-?\d+\.png', what):
+            path = '/maps/live/' + ('' if what == 'path.json' else 'tiles/') + what
+        else:
+            return web.Response(status=404)
+        if self.orin is None:
+            self.orin = ClientSession(timeout=ClientTimeout(total=3))
+        try:
+            async with self.orin.get(ORIN_PANEL + path) as r:
+                return web.Response(status=r.status, body=await r.read(), headers={
+                    'Content-Type': r.headers.get('Content-Type', 'application/octet-stream'),
+                    'Cache-Control': 'no-store' if what == 'state' else 'max-age=60'})
+        except Exception:                       # the Orin is down or busy: the page asks again
+            return web.Response(status=502)
 
     async def stream_front(self, request):
         """The front camera as MJPEG, for a page whose WebRTC did not connect."""
@@ -694,6 +748,7 @@ class Server:
         app.router.add_get('/stream/front', self.stream_front)
         app.router.add_post('/whep/{cam}', self.whep)
         app.router.add_get('/map/{floor}', self.floor_map)
+        app.router.add_get('/live/{what}', self.live)
         app.router.add_static('/lib', os.path.join(STATIC, 'lib'))      # three.js
         app.router.add_static('/model', os.path.join(REPO, 'urdf'))     # lite3.urdf, meshes
         runner = web.AppRunner(app)

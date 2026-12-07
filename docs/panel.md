@@ -20,7 +20,30 @@ the page's video goes to whichever address it was opened at
 phone's wifi subnet, and a phone whose wifi has no internet may send it over
 mobile data. Anyone with the robot's wifi password can drive him this way.
 One self-contained page (phone or laptop, no
-CDN: even its typeface, B612, is embedded) with:
+CDN: even its typeface, Barlow, is embedded) with:
+
+- **the look** (2026-12-07, replacing the October pendant look): "Field kit", rescue
+  equipment rather than a dashboard. Steel greys, one safety orange for what you press and
+  where he is going, green / yellow / red for state only, the E-stop red on yellow. The top
+  says what he is doing in one word ("Exploring", "Walking", "Stopped", "Lying down") with a
+  line under it, plus battery and link. On a phone the map is the first tab and fills the
+  screen; Stop here and the Emergency stop sit in a bar above four tabs (Map, Drive,
+  Cameras, Robot). On a laptop (1100 px and wider) the map is large on the left with
+  everything else beside it. Motion: one orange sweep down the map when it opens, a floor
+  loads or exploring starts; the route marches toward the goal, the goal and he pulse while
+  he is at work, new map tiles fade in. The map redraws continuously only then, and none
+  of it runs with the system's reduce-motion setting;
+- **Explore** (`env/start_nav2_explore.sh`, [far-explore](navigation.md)): one button
+  starts a fresh FAST-LIO2 map run from where he stands (as Record map does) and then Nav2
+  with CMU FAR and no floor. The map then is the run's live top-down map (the Orin's
+  `lio_live.py` tiles, through the panel's `/live/...`, since a phone on his own wifi cannot
+  reach the Orin), with the path walked. Press anywhere, seen or not, and Go here sends him
+  there: FAR routes through the unknown, Nav2 walks its waypoints. Shown: Nav2's route to
+  the current waypoint, a dotted line on to the goal, and how far is left. Stop exploring
+  takes Nav2 down but keeps the run; **Save as floor** turns it into a floor like Record map
+  (Nav2 off first), **Discard** throws it away. GLIM_ext's loop-closed map is saved on the
+  Orin when Nav2 stops (`~/maps/explore_<time>/glim`); the live view is FAST-LIO2's, without
+  loop closures;
 
 - live status (battery, posture, Nav2, camera, heartbeat, sonars, tilt, pose)
   pushed over a WebSocket twice per second, and the depth scan drawn as a
