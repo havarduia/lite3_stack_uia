@@ -171,6 +171,7 @@ def api_record_start():
         log("walk a loop that RETURNS TO THE START - loop closure is the point")
         rec["proc"] = subprocess.Popen(
             ["bash", "-c", ROS + f"exec ros2 bag record -o {bag} "
+                                 f"--qos-profile-overrides-path {BIN}/record_qos.yaml "
                                  f"/livox/lidar /livox/imu"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         rec["bag"] = bag

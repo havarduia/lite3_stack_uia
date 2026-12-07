@@ -17,6 +17,7 @@ IF=${IF:-wlP1p1s0}
 CON=${CON:-student-FoU}     # NetworkManager connection, and the SSID to roam within
 EVERY=${EVERY:-2}            # s between gateway pings
 MISSES=${MISSES:-5}          # missed pings in a row before a full reconnect (~10-15 s)
+DOWN_CHECKS=${DOWN_CHECKS:-15} # checks with the connection not up before bringing it up (~30 s; NM retries first)
 ROAM_QUIET=${ROAM_QUIET:-15} # s after a roam not counted: the lease is re-checked
 ROAM_DBM=${ROAM_DBM:--67}    # weaker than this: look for a better access point (-70 let him reach -93 dBm first, 2026-11-09)
 ROAM_GAIN=${ROAM_GAIN:-8}    # and move only to one this many dB stronger
@@ -37,7 +38,13 @@ reconnect() {
 n=0; t=$SCAN_EVERY; quiet_until=0
 while sleep "$EVERY"; do
   # Idle while the Wi-Fi is off on purpose.
-  nmcli -t -f GENERAL.STATE con show "$CON" 2>/dev/null | grep -q activated || { n=0; continue; }
+  # A handshake that times out on a weak AP reads as a wrong key: NM asks for secrets, nobody answers,
+  # and it gives up for good (2026-12-07, down 20 min). So bring it up ourselves.
+  if ! nmcli -t -f GENERAL.STATE con show "$CON" 2>/dev/null | grep -q activated; then
+    n=$((n+1)); [ "$n" -ge "$DOWN_CHECKS" ] || continue
+    echo "$CON not up for $n checks: reconnecting"
+    reconnect; n=0; sleep 20; continue
+  fi
   gw=$(ip route show default dev "$IF" | awk '{print $3; exit}')
   if [ -n "$gw" ] && ping -c1 -W1 -I "$IF" "$gw" >/dev/null 2>&1; then n=0
   elif [ "$(date +%s)" -ge "$quiet_until" ]; then n=$((n+1)); fi

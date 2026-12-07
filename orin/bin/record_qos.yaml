@@ -1,0 +1,12 @@
+# QoS for the panel's Record button (lidar_web.py). ros2 bag's default queue (~10) lost 62% of /livox/imu while
+# walking on 2026-12-07 (it only got re-sends, 1.28 s late), while FAST-LIO2's queue of 400 got every sample.
+/livox/imu:
+  history: keep_last
+  depth: 2000
+  reliability: reliable
+  durability: volatile
+/livox/lidar:
+  history: keep_last
+  depth: 50
+  reliability: reliable
+  durability: volatile
