@@ -59,6 +59,10 @@ STANDING = 6            # basic state, first number of /robot_state_debug
 STILL = (0.02, 0.02)    # m, rad over the two seconds remembered
 CHECK_S = 5.0
 START_RETRY_S = 30.0    # it needs a few seconds to come up; do not ask again before this
+# basic state 6 comes while the body is still rising (the SDK waits 1 s more), and rising moves no
+# x, y or yaw, so the 2 s of still legs were from lying down: FAST-LIO2 started 1 s before the stand
+# was done and began tilted (2026-11-25). Wait this long in state 6 first.
+STAND_SETTLE_S = 3.0
 
 
 def qmul(a, b):
@@ -210,10 +214,10 @@ def leg_at(legs, when):
     return min(legs, key=lambda g: abs(g[0] - when))[1]
 
 
-def should_start(basic, legs, lio_age):
-    """Start FAST-LIO2 now? Standing, still for the two seconds in `legs`, and
-    no pose from it lately (lio_age: seconds, None = never)."""
-    if basic != STANDING or len(legs) < legs.maxlen:
+def should_start(basic, legs, lio_age, standing_for):
+    """Start FAST-LIO2 now? Standing for STAND_SETTLE_S (standing_for: seconds), still
+    for the two seconds in `legs`, and no pose from it lately (lio_age: seconds, None = never)."""
+    if basic != STANDING or standing_for < STAND_SETTLE_S or len(legs) < legs.maxlen:
         return False
     a, b = legs[0][1], legs[-1][1]
     still = math.hypot(b[0] - a[0], b[1] - a[1]) < STILL[0] and abs(wrap(b[2] - a[2])) < STILL[1]
@@ -302,6 +306,7 @@ def main():
     fuse = Fuse()
     legs = collections.deque(maxlen=LEGS_KEPT)      # (arrival, leg pose)
     state = {'seen': None, 'prev': None, 'using': False, 'basic': None, 'asked': -START_RETRY_S,
+             'stood': None,     # when basic last became STANDING
              'ahead': None,     # this clock minus the Orin's, from the quickest datagram so far
              'behind': 0.0,     # how old the newest pose was when the Orin sent it
              'heard': None,     # when the last usable pose arrived
@@ -383,7 +388,8 @@ def main():
         age = now - state['heard'] if state['heard'] else None
         if state['behind'] > GAP_S and now - box['lio'][0] < CHECK_S:     # and still sending them
             print('lio_relay: FAST-LIO2 is %.0f s behind; its poses are not used' % state['behind'], file=sys.stderr)
-        if now - state['asked'] > START_RETRY_S and should_start(state['basic'], legs, age):
+        standing_for = now - state['stood'] if state['stood'] is not None else 0.0
+        if now - state['asked'] > START_RETRY_S and should_start(state['basic'], legs, age, standing_for):
             state['asked'] = now
             threading.Thread(target=start, daemon=True).start()     # not in the 50 Hz path
 
@@ -392,8 +398,12 @@ def main():
     node.create_subscription(PoseWithCovarianceStamped, '/initialpose', lambda m: place(
         m.pose.pose.position.x, m.pose.pose.position.y, yaw_of((m.pose.pose.orientation.x, m.pose.pose.orientation.y,
                                                                  m.pose.pose.orientation.z, m.pose.pose.orientation.w))), 5)
-    node.create_subscription(Int32MultiArray, '/robot_state_debug',
-                             lambda m: state.__setitem__('basic', m.data[0]), 1)
+    def basic(m):
+        if m.data[0] == STANDING and state['basic'] != STANDING:
+            state['stood'] = time.monotonic()
+        state['basic'] = m.data[0]
+
+    node.create_subscription(Int32MultiArray, '/robot_state_debug', basic, 1)
     node.create_timer(CHECK_S, check)
     threading.Thread(target=read, daemon=True).start()
     try:
@@ -460,11 +470,13 @@ def demo():
     # starting FAST-LIO2: only standing, still, and with nothing coming from it
     still = collections.deque([(i * 0.02, (1.0, 2.0, 0.5)) for i in range(LEGS_KEPT)], maxlen=LEGS_KEPT)
     moving = collections.deque([(i * 0.02, (1.0 + i * 0.01, 2.0, 0.5)) for i in range(LEGS_KEPT)], maxlen=LEGS_KEPT)
-    assert should_start(STANDING, still, None) and should_start(STANDING, still, 3.0)
-    assert not should_start(STANDING, still, 0.1)       # it is running
-    assert not should_start(STANDING, moving, None)     # walking
-    assert not should_start(1, still, None)             # lying down
-    assert not should_start(STANDING, collections.deque(list(still)[:10], maxlen=LEGS_KEPT), None)
+    settled = STAND_SETTLE_S + 1
+    assert should_start(STANDING, still, None, settled) and should_start(STANDING, still, 3.0, settled)
+    assert not should_start(STANDING, still, None, 1.0)  # just stood up: still rising, legs still from lying
+    assert not should_start(STANDING, still, 0.1, settled)       # it is running
+    assert not should_start(STANDING, moving, None, settled)     # walking
+    assert not should_start(1, still, None, settled)             # lying down
+    assert not should_start(STANDING, collections.deque(list(still)[:10], maxlen=LEGS_KEPT), None, settled)
     # 3D fixes: whole ones only, and turned into map -> odom against the odometry of their moment
     d = pack_fix(5.0, 4.9, (5.0, 5.0, 0.4, math.pi / 2), 0.95, 0.9, 0.05, ['x'], (0.01, 0.0004, 0.0001), FIX_OK)
     assert well_formed(d) and not well_formed(d[:-1]) and unpack_fix(d)['weak'] == ['x']
