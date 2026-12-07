@@ -1,6 +1,13 @@
 # Exploring (nav.sh explore): loaded after orin_nav2.yaml and overriding it. No floor map: the global
 # costmap rolls with him and holds only what the lidar has seen; Smac crosses the unknown. It only plans
 # to FAR's next waypoint (a few metres); FAR does the long route (orin_nav.py explore).
+controller_server:
+  ros__parameters:
+    # FAR's waypoints are stops on the way, and the goal's own heading is not used here: arriving at
+    # one must not turn him to some yaw first
+    general_goal_checker:
+      yaw_goal_tolerance: 3.15
+
 planner_server:
   ros__parameters:
     GridBased:

@@ -84,6 +84,11 @@ NOSE_X = 0.35
 RESYNC_S = 5.0                      # a camera stamp this much older than the offset says: perception's clock restarted
 WAYPOINT_MOVE_M = 0.3               # exploring: FAR's waypoint (5 Hz) goes to bt_navigator again once it moved this far
 FAR_RESEND_S = 1.0                  # FAR drops goals until its graph is up: sent again until a waypoint comes
+# FAR's waypoint flips between routes several times a second (2026-12-08: 3-4 m jumps, MPPI swerving with
+# each): a new one is followed once FAR has kept it this long, or at once when the last was reached
+WAYPOINT_HOLD_S = 1.0
+FAR_STOP_M = 0.3                    # a waypoint this near the lidar, away from the goal: FAR's "stop here", no path
+FAR_LOST_S = 10.0                   # FAR without a path this long: the goal ends, no route
 
 
 def base_of(p, q):
@@ -121,6 +126,22 @@ def around(base, xyz):
     c, s = math.cos(base[2]), math.sin(base[2])
     dx, dy = xyz[:, 0] - base[0], xyz[:, 1] - base[1]
     return np.stack([c * dx + s * dy, -s * dx + c * dy], 1)
+
+
+def far_step(w, here, goal, sent, cand, now):
+    """(what to do with FAR's waypoint w, the candidate to keep): 'stop' when FAR lost its path (it then
+    sends where he is, once), 'send' it to bt_navigator, or None: the one being walked to, or a new one
+    not yet kept WAYPOINT_HOLD_S. here: the lidar's position, which FAR uses; cand: (point, first seen)."""
+    near = lambda a, b, d=WAYPOINT_MOVE_M: math.hypot(a[0] - b[0], a[1] - b[1]) < d     # noqa: E731
+    if near(w, here, FAR_STOP_M) and not near(w, goal, 1.0):
+        return 'stop', None
+    if sent is None:
+        return 'send', None
+    if near(w, sent):
+        return None, None
+    if cand is None or not near(w, cand[0]):
+        return None, (w, now)
+    return ('send', None) if now - cand[1] >= WAYPOINT_HOLD_S else (None, cand)
 
 
 def next_step(planned, cleared):
@@ -212,6 +233,7 @@ def main(explore=False):
     clear = node.create_client(ClearEntireCostmap, '/global_costmap/clear_entirely_global_costmap')
     s = {'prev': None, 'stamp': None, 'map_odom': (0.0, 0.0, 0.0) if explore else None, 'z': 0.0,
          'far_at': None, 'far_sent': None, 'sub': None,      # exploring: goal to FAR, last waypoint sent, its handle
+         'far_cand': None, 'far_lost': None, 'lidar': (0.0, 0.0),    # a waypoint not yet kept; FAR without a path since
          'heard': -1e9, 'depth_at': -1e9, 'terrain_at': -1e9, 'ahead': None,
          'sonar_at': [-1e9, -1e9], 'front': math.inf, 'glass': False, 'blind': None,
          # the goal: its number, where, the handle once taken, its status, why refused, when to plan again
@@ -223,7 +245,7 @@ def main(explore=False):
 
     def odom(m):
         p, o = m.pose.pose.position, m.pose.pose.orientation
-        s['z'] = p.z
+        s['z'], s['lidar'] = p.z, (p.x, p.y)
         t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
         x, y, yaw = base_of((p.x, p.y, p.z), (o.x, o.y, o.z, o.w))
         now = (t, x, y, yaw)
@@ -286,6 +308,7 @@ def main(explore=False):
         log.info('goal %d: (%.2f, %.2f, %.0f deg)' % (seq, x, y, math.degrees(yaw)))
         if explore:
             s['status'], s['far_at'], s['far_sent'] = GoalStatus.STATUS_EXECUTING, None, None
+            s['far_cand'], s['far_lost'] = None, None
             to_far()
             status_tick()
         else:
@@ -304,10 +327,22 @@ def main(explore=False):
         if s['status'] != GoalStatus.STATUS_EXECUTING:
             return
         s['far_at'] = None              # FAR has the goal
-        w, last = (m.point.x, m.point.y), s['far_sent']
-        if last is not None and math.hypot(w[0] - last[0], w[1] - last[1]) < WAYPOINT_MOVE_M:
+        w, g = (m.point.x, m.point.y), s['pose'].pose.position
+        step, s['far_cand'] = far_step(w, s['lidar'], (g.x, g.y), s['far_sent'], s['far_cand'], time.monotonic())
+        if step == 'stop':
+            # not a waypoint: walking to it turned him round. Halt and give FAR a while to find a way
+            if s['far_lost'] is None:
+                log.warn('goal %d: FAR lost its path; halted' % s['seq'])
+                s['far_lost'] = time.monotonic()
+            if s['sub'] is not None:
+                s['sub'].cancel_goal_async()
+            s['sub'], s['far_sent'] = None, None
             return
-        s['far_sent'] = w
+        if step is None:
+            return
+        if s['far_lost'] is not None:
+            log.info('goal %d: FAR found a path again' % s['seq'])
+        s['far_sent'], s['far_lost'] = w, None
         x, y = s['prev'][1:3] if s['prev'] else w
         p = PoseStamped()
         p.header.frame_id, p.header.stamp = 'map', node.get_clock().now().to_msg()
@@ -347,6 +382,11 @@ def main(explore=False):
         if s['far_at'] is not None and s['status'] == GoalStatus.STATUS_EXECUTING \
                 and time.monotonic() - s['far_at'] > FAR_RESEND_S:
             to_far()
+        if s['far_lost'] is not None and s['status'] == GoalStatus.STATUS_EXECUTING \
+                and time.monotonic() - s['far_lost'] > FAR_LOST_S:
+            log.warn('goal %d: FAR found no path in %.0f s: no route there' % (s['seq'], FAR_LOST_S))
+            s['status'], s['why'], s['far_lost'] = ABORTED, NO_ROUTE, None
+            status_tick()
 
     def ask(seq, cleared):
         q = ComputePathToPose.Goal()
@@ -567,6 +607,18 @@ def check():
     f['stamp'] = 10.5
     assert map_odom(f, poses) is None            # no own pose of that moment
     assert len(thin([(i * 0.05, 0.0) for i in range(41)])) == 21
+    # FAR's waypoints: the first goes at once; one that flips away and back is not followed; one kept 1 s is;
+    # FAR's "stop here" (his own position) is a stop, but not when he stands at the goal
+    here, goal = (0.0, 0.0), (8.0, 0.0)
+    assert far_step((2.0, 0.0), here, goal, None, None, 0.0) == ('send', None)
+    step, cand = far_step((6.0, -3.0), here, goal, (2.0, 0.0), None, 0.0)
+    assert step is None and cand == ((6.0, -3.0), 0.0)
+    assert far_step((2.1, 0.0), here, goal, (2.0, 0.0), cand, 0.3) == (None, None)
+    step, cand = far_step((6.0, -3.0), here, goal, (2.0, 0.0), None, 0.5)
+    assert far_step((6.0, -3.1), here, goal, (2.0, 0.0), cand, 1.0)[0] is None
+    assert far_step((6.0, -3.1), here, goal, (2.0, 0.0), cand, 1.5)[0] == 'send'
+    assert far_step((0.1, 0.1), here, goal, (2.0, 0.0), None, 2.0)[0] == 'stop'
+    assert far_step((8.1, 0.0), (8.0, 0.1), goal, (8.0, 0.0), None, 2.0)[0] is None
     # under him, at his nose, beside and behind him: dropped; ahead of the nose: kept
     kept = ahead([(0.0, 0.0, 0.2), (0.33, 0.1, 0.2), (0.0, 0.6, 0.2), (-1.0, 0.0, 0.2), (0.4, 0.0, 0.2), (1.0, 1.0, 0.5)])
     assert np.allclose(kept, [[0.4, 0.0, 0.2], [1.0, 1.0, 0.5]]), kept.tolist()
