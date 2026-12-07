@@ -21,7 +21,7 @@ from .lio_relay import wrap
 # The stack runs in its own process group (setsid) and is killed by that
 # group: killing by name misses its children, or reaches the
 # static_transform_publisher the services use. docs/navigation.md.
-NAV_MARKERS = ('start_nav2_map', 'robot.sonar_range', 'robot.orin_nav')
+NAV_MARKERS = ('start_nav2_map', 'start_nav2_explore', 'robot.sonar_range', 'robot.orin_nav')
 # Never kill a group holding one of these. Executables, not words: the
 # launch line itself says launch_realsense:=false.
 NAV_NEVER = ('jetson2motion', 'transfer_ros2', 'start_transfer',
@@ -188,23 +188,27 @@ class Nav:
         self._node.local_grid = None
         return killed
 
-    def nav_start(self, timeout=40.0, floor=None):
-        """Launch Nav2 on a floor's map (load_floor() is the usual way in). Refuses
+    def nav_start(self, timeout=40.0, floor=None, explore=False):
+        """Launch Nav2 on a floor's map (load_floor() is the usual way in), or with
+        explore=True on no map at all: FAR routes into the unknown, goals are in the
+        odom of the start (env/start_nav2_explore.sh). Refuses
         unless the robot is standing and its pose has settled - a costmap built
         across the stand-up pose jump shows a clear path straight into a real
         obstacle."""
-        if floor is None:
+        if floor is None and not explore:
             raise Lite3Error('Nav2 runs on a floor map only: load a floor first (load_floor, or Load on the panel)')
         self._require_standing()
         if not self.pose_settled():
             raise Lite3Error(
                 'pose is still moving; refusing to build a costmap around it. '
                 'Wait for the robot to settle after standing.')
-        place_file.floor_dir(floor)             # a floor that is there, before anything is stopped
+        if not explore:
+            place_file.floor_dir(floor)         # a floor that is there, before anything is stopped
         self.nav_stop()
+        script = ['start_nav2_explore.sh'] if explore else ['start_nav2_map.sh', floor]
         # setsid: a session and process group of its own, for nav_stop().
         with open('/tmp/nav2.log', 'w') as log:
-            subprocess.Popen(['setsid', os.path.join(REPO, 'env', 'start_nav2_map.sh'), floor],
+            subprocess.Popen(['setsid', os.path.join(REPO, 'env', script[0])] + script[1:],
                              stdout=log, stderr=subprocess.STDOUT,
                              stdin=subprocess.DEVNULL)
         if not self._wait(lambda: self.nav_running, timeout):

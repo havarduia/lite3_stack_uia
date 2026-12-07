@@ -16,6 +16,8 @@ Kept cheap: perception is ~75% busy without it. A tf listener (every /tf, 50+ a 
 cost ~0.4 core and starved the panel into "lost on the way" stops (big_walk, 2026-10-28).
 
     python3 -m robot.orin_nav [dry]     started by env/start_nav2_map.sh; dry: no /cmd_vel
+    python3 -m robot.orin_nav explore   started by env/start_nav2_explore.sh: no floor map; FAR on the Orin
+                                        routes, and "the map" is the Orin's odom (its pose -> /localized)
     python3 -m robot.orin_nav check     self-check, no ROS
 """
 import math
@@ -108,7 +110,7 @@ def goal_end(status, cancelling):
     return None
 
 
-def main(dry=False):
+def main(dry=False, explore=False):
     import numpy as np
     import rclpy
     from geometry_msgs.msg import PoseStamped, Twist
@@ -122,10 +124,11 @@ def main(dry=False):
     from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
     from rclpy.serialization import deserialize_message
     from sensor_msgs.msg import PointCloud2, Range
-    from std_msgs.msg import Bool, String
+    from std_msgs.msg import Bool, Float64MultiArray, String
 
     from lite3.robot import take_ready      # imports rclpy: not for check()
     from .stack import ODOM_TOPIC
+    from . import locate
 
     rclpy.init()
     node = rclpy.create_node('orin_nav')
@@ -229,6 +232,7 @@ def main(dry=False):
     latched.reliability, latched.durability = ReliabilityPolicy.RELIABLE, DurabilityPolicy.TRANSIENT_LOCAL
     refused_pub = node.create_publisher(String, '/orin_nav/refused', latched)
     grid_pub = node.create_publisher(OccupancyGrid, '/local_costmap/costmap', latched)
+    loc_pub = node.create_publisher(Float64MultiArray, locate.TOPIC, 1) if explore else None
     ready_pub = node.create_publisher(Bool, '/orin_nav/ready', 2)
     # reliable, as Nav2 publishes it: a best-effort publisher never reaches a reliable subscriber, so
     # bags (bin/run.py) recorded no /cmd_vel at all on mppi_drive2
@@ -258,6 +262,10 @@ def main(dry=False):
     def grid(data):
         _, x, y, yaw, up, ox, oy, res, w, h = COSTMAP.unpack(data[:COSTMAP.size])
         ready_pub.publish(Bool(data=bool(up)))
+        if loc_pub is not None:
+            # exploring, the map is the Orin's odom (identity map -> odom there): his pose in it stands in
+            # for locate.py's, so goal_send() and goto() put goals on it as on a floor
+            loc_pub.publish(Float64MultiArray(data=[float(locate.LOCALIZED), x, y, yaw, 0.0, 0.0, 1.0]))
         if 'base' not in here or len(data) != COSTMAP.size + w * h:
             return
         o = anchor((x, y, yaw), here['base'], (ox, oy))
@@ -367,4 +375,4 @@ def check():
 
 
 if __name__ == '__main__':
-    check() if sys.argv[1:] == ['check'] else main(dry=sys.argv[1:] == ['dry'])
+    check() if sys.argv[1:] == ['check'] else main(dry='dry' in sys.argv[1:], explore='explore' in sys.argv[1:])

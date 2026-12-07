@@ -1,0 +1,64 @@
+diff --git a/modules/mapping/scan_context_loop_detector/src/glim_ext/scan_context_loop_detector.cpp b/modules/mapping/scan_context_loop_detector/src/glim_ext/scan_context_loop_detector.cpp
+index c80064d..010386a 100644
+--- a/modules/mapping/scan_context_loop_detector/src/glim_ext/scan_context_loop_detector.cpp
++++ b/modules/mapping/scan_context_loop_detector/src/glim_ext/scan_context_loop_detector.cpp
+@@ -1,3 +1,4 @@
++#include <chrono>
+ #include <deque>
+ #include <mutex>
+ #include <thread>
+@@ -153,7 +154,8 @@ public:
+         const double heading = std::get<2>(loop_candidate);
+ 
+         // The frame is newer than the latest submap
+-        if (frame_id1 > submaps.back()->odom_frames.back()->id) {
++        // No submap yet (a candidate can come before the first one): wait, .back() on empty crashed
++        if (submaps.empty() || submaps.back()->odom_frames.empty() || frame_id1 > submaps.back()->odom_frames.back()->id) {
+           break;
+         }
+         loop_candidates.pop_front();
+@@ -179,14 +181,31 @@ public:
+           continue;
+         }
+ 
+-        // TODO: should check if it's close to the current estimate?
+-        logger->info("Loop detected!!");
++        // Reject a loop far from where odometry puts the two submaps: ScanContext + GICP accepted
++        // places ~90 m apart, and one such loop tore the map. Drift grows with distance walked, so the
++        // allowance does too. ponytail: odometry-only check, a pairwise-consistency test if this misses some.
++        double travelled = 0.0;
++        for (size_t i = 1; i < submaps.size(); i++) {
++          const int id = submaps[i]->id;
++          if (id > std::min(submap1->id, submap2->id) && id <= std::max(submap1->id, submap2->id)) {
++            travelled += (submaps[i]->T_world_origin.translation() - submaps[i - 1]->T_world_origin.translation()).norm();
++          }
++        }
++        const Eigen::Isometry3d T_est = submap1->T_world_origin.inverse() * submap2->T_world_origin;
++        const double disagreement = (T_est.translation() - T_origin1_origin2.translation()).norm();
++        const double allowed = loop_max_error_base + loop_max_error_per_m * travelled;
++        if (disagreement > allowed) {
++          logger->info("reject loop ({}, {}): {:.1f} m from odometry, allowed {:.1f} m after {:.0f} m walked", submap1->id, submap2->id, disagreement, allowed, travelled);
++          continue;
++        }
++        logger->info("Loop detected!! ({}, {}) {:.1f} m from odometry, allowed {:.1f} m", submap1->id, submap2->id, disagreement, allowed);
+         using gtsam::symbol_shorthand::X;
+         const auto noise_model = gtsam::noiseModel::Isotropic::Precision(6, 1e6);
+         const auto robust_model = gtsam::noiseModel::Robust::Create(gtsam::noiseModel::mEstimator::Huber::Create(1.0), noise_model);
+-        auto factor = gtsam::make_shared<gtsam::BetweenFactor<gtsam::Pose3>>(X(submap1->id), X(submap2->id), gtsam::Pose3(T_origin1_origin2.matrix()), noise_model);
++        auto factor = gtsam::make_shared<gtsam::BetweenFactor<gtsam::Pose3>>(X(submap1->id), X(submap2->id), gtsam::Pose3(T_origin1_origin2.matrix()), robust_model);  // was noise_model: robust_model built but unused, a wrong loop tore the map
+         loop_factors.push_back(factor);
+       }
++      std::this_thread::sleep_for(std::chrono::milliseconds(10));  // was a busy loop: one core at 100%
+     }
+   }
+ 
+@@ -259,6 +278,9 @@ private:
+   std::deque<std::tuple<int, int, double>> loop_candidates;
+ 
+   std::vector<SubMap::ConstPtr> submaps;
++  // Loop vs odometry tolerance: 2 m + 5% of the distance walked between the two submaps
++  const double loop_max_error_base = 2.0;
++  const double loop_max_error_per_m = 0.05;
+ 
+   std::atomic_bool kill_switch;
+   std::thread thread;

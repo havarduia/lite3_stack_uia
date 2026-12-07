@@ -18,7 +18,11 @@ Also, for Nav2 here:
 No command goes back while the camera, the sonars or /terrain_h are stale, and a goal is cancelled when
 perception goes quiet (PERCEPTION_STALE_S): its sonars alone come 20 times a second.
 
+Exploring (nav.sh explore, no floor): map -> odom is the identity, a goal goes to CMU FAR (/goal_point) and
+each of FAR's waypoints to bt_navigator; the goal ends when FAR says it is reached.
+
     python3 orin_nav.py          system python, ROS sourced; started by nav.sh
+    python3 orin_nav.py explore  the same, exploring
     python3 orin_nav.py check    self-check, no ROS
 """
 import collections
@@ -78,6 +82,8 @@ FIX_MATCH_S = 0.05                  # the own pose this near the fix's stamp (FA
 # it and stood stuck ~20 s while it stayed in the camera's memory.
 NOSE_X = 0.35
 RESYNC_S = 5.0                      # a camera stamp this much older than the offset says: perception's clock restarted
+WAYPOINT_MOVE_M = 0.3               # exploring: FAR's waypoint (5 Hz) goes to bt_navigator again once it moved this far
+FAR_RESEND_S = 1.0                  # FAR drops goals until its graph is up: sent again until a waypoint comes
 
 
 def base_of(p, q):
@@ -159,7 +165,7 @@ def cloud(stamp, frame, xyz):
     return c
 
 
-def main():
+def main(explore=False):
     import rclpy
     from action_msgs.msg import GoalStatus
     from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
@@ -170,7 +176,9 @@ def main():
     from rclpy.executors import ExternalShutdownException
     from rclpy.time import Time
     from rclpy.duration import Duration
+    from geometry_msgs.msg import PointStamped
     from sensor_msgs.msg import PointCloud2, Range
+    from std_msgs.msg import Bool
     from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
     rclpy.init()
@@ -202,7 +210,9 @@ def main():
     nav = ActionClient(node, NavigateToPose, 'navigate_to_pose')
     planner = ActionClient(node, ComputePathToPose, 'compute_path_to_pose')
     clear = node.create_client(ClearEntireCostmap, '/global_costmap/clear_entirely_global_costmap')
-    s = {'prev': None, 'stamp': None, 'map_odom': None, 'heard': -1e9, 'depth_at': -1e9, 'terrain_at': -1e9, 'ahead': None,
+    s = {'prev': None, 'stamp': None, 'map_odom': (0.0, 0.0, 0.0) if explore else None, 'z': 0.0,
+         'far_at': None, 'far_sent': None, 'sub': None,      # exploring: goal to FAR, last waypoint sent, its handle
+         'heard': -1e9, 'depth_at': -1e9, 'terrain_at': -1e9, 'ahead': None,
          'sonar_at': [-1e9, -1e9], 'front': math.inf, 'glass': False, 'blind': None,
          # the goal: its number, where, the handle once taken, its status, why refused, when to plan again
          'seq': None, 'pose': None, 'handle': None, 'status': 0, 'why': 0, 'again': None}
@@ -213,6 +223,7 @@ def main():
 
     def odom(m):
         p, o = m.pose.pose.position, m.pose.pose.orientation
+        s['z'] = p.z
         t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
         x, y, yaw = base_of((p.x, p.y, p.z), (o.x, o.y, o.z, o.w))
         now = (t, x, y, yaw)
@@ -233,6 +244,8 @@ def main():
         odom_pub.publish(o2)
 
     def take_fix(f):
+        if explore:
+            return                      # no floor: the map is odom
         if f['state'] == FIX_NO_MAP:
             if s['map_odom'] is not None:
                 log.warn('cloud_locate has no map: no map -> odom')
@@ -271,7 +284,69 @@ def main():
         p.pose.orientation.z, p.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
         s['seq'], s['pose'], s['handle'], s['status'], s['why'], s['again'] = seq, p, None, 0, 0, None
         log.info('goal %d: (%.2f, %.2f, %.0f deg)' % (seq, x, y, math.degrees(yaw)))
-        ask(seq, False)
+        if explore:
+            s['status'], s['far_at'], s['far_sent'] = GoalStatus.STATUS_EXECUTING, None, None
+            to_far()
+            status_tick()
+        else:
+            ask(seq, False)
+
+    # --- exploring: FAR routes, bt_navigator walks to each of its waypoints ----
+
+    def to_far():
+        g = PointStamped()
+        g.header.frame_id, g.header.stamp = 'level', node.get_clock().now().to_msg()    # = odom (terrain_level)
+        g.point.x, g.point.y, g.point.z = s['pose'].pose.position.x, s['pose'].pose.position.y, s['z']
+        far_pub.publish(g)
+        s['far_at'] = time.monotonic()
+
+    def waypoint(m):
+        if s['status'] != GoalStatus.STATUS_EXECUTING:
+            return
+        s['far_at'] = None              # FAR has the goal
+        w, last = (m.point.x, m.point.y), s['far_sent']
+        if last is not None and math.hypot(w[0] - last[0], w[1] - last[1]) < WAYPOINT_MOVE_M:
+            return
+        s['far_sent'] = w
+        x, y = s['prev'][1:3] if s['prev'] else w
+        p = PoseStamped()
+        p.header.frame_id, p.header.stamp = 'map', node.get_clock().now().to_msg()
+        p.pose.position.x, p.pose.position.y = w
+        yaw = math.atan2(w[1] - y, w[0] - x)
+        p.pose.orientation.z, p.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+        g = NavigateToPose.Goal()
+        g.pose = p
+        seq = s['seq']
+        nav.send_goal_async(g).add_done_callback(lambda fut: sub_taken(seq, w, fut.result()))
+
+    def sub_taken(seq, w, handle):
+        if seq != s['seq'] or handle is None or not handle.accepted:
+            if seq == s['seq'] and s['far_sent'] == w:
+                s['far_sent'] = None    # turned down: the next waypoint goes again
+            return
+        if s['status'] != GoalStatus.STATUS_EXECUTING:
+            handle.cancel_goal_async()  # the goal ended while this was on its way
+            return
+        s['sub'] = handle
+
+        def sub_ended(fut):
+            # reached or given up: FAR's next waypoint goes to bt_navigator even if it has not moved
+            if seq == s['seq'] and s['far_sent'] == w:
+                s['far_sent'] = None
+        handle.get_result_async().add_done_callback(sub_ended)
+
+    def reached(m):
+        if m.data and s['status'] == GoalStatus.STATUS_EXECUTING:
+            log.info('goal %d: FAR says reached' % s['seq'])
+            if s['sub'] is not None:
+                s['sub'].cancel_goal_async()
+            s['status'], s['sub'] = SUCCEEDED, None
+            status_tick()
+
+    def far_tick():
+        if s['far_at'] is not None and s['status'] == GoalStatus.STATUS_EXECUTING \
+                and time.monotonic() - s['far_at'] > FAR_RESEND_S:
+            to_far()
 
     def ask(seq, cleared):
         q = ComputePathToPose.Goal()
@@ -320,6 +395,13 @@ def main():
 
     def cancel(seq=None):
         if seq is not None and seq != s['seq']:
+            return
+        if explore:
+            if s['status'] == GoalStatus.STATUS_EXECUTING:
+                if s['sub'] is not None:
+                    s['sub'].cancel_goal_async()
+                s['status'], s['sub'], s['far_at'] = CANCELED, None, None
+                status_tick()
             return
         if s['handle'] is not None and s['status'] == GoalStatus.STATUS_EXECUTING:
             s['handle'].cancel_goal_async()
@@ -454,6 +536,11 @@ def main():
     node.create_subscription(PointCloud2, '/terrain_h', lambda _: s.__setitem__('terrain_at', time.monotonic()), 2,
                              raw=True)
     node.create_timer(0.05, take)               # the ROS calls stay on the spinning thread
+    if explore:
+        far_pub = node.create_publisher(PointStamped, '/goal_point', 1)
+        node.create_subscription(PointStamped, '/way_point', waypoint, 5)
+        node.create_subscription(Bool, '/far_reach_goal_status', reached, 5)
+        node.create_timer(0.2, far_tick)
     node.create_timer(MAP_TF_S, map_tf)
     node.create_timer(STATUS_S, status_tick)
     node.create_timer(0.2, watch)
@@ -517,4 +604,4 @@ def check():
 
 
 if __name__ == '__main__':
-    check() if sys.argv[1:] == ['check'] else main()
+    check() if sys.argv[1:] == ['check'] else main(explore=sys.argv[1:] == ['explore'])

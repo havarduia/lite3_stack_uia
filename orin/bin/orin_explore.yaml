@@ -1,0 +1,19 @@
+# Exploring (nav.sh explore): loaded after orin_nav2.yaml and overriding it. No floor map: the global
+# costmap rolls with him and holds only what the lidar has seen; Smac crosses the unknown. It only plans
+# to FAR's next waypoint (a few metres); FAR does the long route (orin_nav.py explore).
+planner_server:
+  ros__parameters:
+    GridBased:
+      allow_unknown: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      rolling_window: true
+      width: 30
+      height: 30
+      plugins: [terrain_layer, inflation_layer]
+
+lifecycle_manager_orin_nav:
+  ros__parameters:
+    node_names: [planner_server, controller_server, behavior_server, bt_navigator, collision_monitor]
