@@ -97,7 +97,8 @@ def recording():
         s = live('state')
     except (OSError, ValueError):
         return None
-    return {'dist': round(s.get('dist') or 0.0, 1), 't': round(s.get('t') or 0.0)} if s.get('running') else None
+    # the relay's odometry-only run is always going while he stands: only a map run counts
+    return {'dist': round(s.get('dist') or 0.0, 1), 't': round(s.get('t') or 0.0)} if s.get('running') and s.get('map') else None
 
 
 def cancel():
@@ -256,6 +257,7 @@ def check():
 
         try:
             bot = Bot()
+            assert recording() is None, 'an odometry-only run counted as a recording'
             assert 'recording' in start(bot)
             assert bot.stopped and orin['stops'][0]['name'] == 'before-map', orin['stops']  # Nav2 off, old run put away
             assert recording()['dist'] == 0.0
