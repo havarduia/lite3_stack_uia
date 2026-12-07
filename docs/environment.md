@@ -54,6 +54,13 @@ camera: voa on brings the camera up; camera off takes voa down.
 ([Lidar and FAST-LIO2 odometry (robot/lio_relay.py)](lidar.md)). Its header has the install line. `env/lio-send.service` and
 `env/lidar-scan.service` are our copies of two units that run on the Orin.
 
+Time: the Orin runs chrony as the robot's time server (`env/chrony-orin.conf`) and perception
+follows only the Orin (`env/chrony-perception.conf`); install and revert lines are in their
+headers. Before, systemd-timesyncd synced each computer to the internet on its own: a few ms
+apart, and 0.59 s apart on 2026-11-04 when perception's DNS was broken. With no internet the Orin
+serves its own clock, so the two still agree. The motion computer is left on its stock
+timesyncd: nothing we use is stamped there.
+
 ## Measured numbers and calibration
 
 Everything here was measured on the robot. How and when is recorded in these
