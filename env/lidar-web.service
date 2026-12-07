@@ -22,6 +22,9 @@ RestartSec=3
 # A scan or a SLAM run must not be killed just because the panel restarts.
 KillMode=mixed
 TimeoutStopSec=30
+# An out-of-memory kill of one child (a diverged map replay, 2026-12-07) must not stop the panel
+# and everything it started; the default (stop) did.
+OOMPolicy=continue
 
 [Install]
 WantedBy=multi-user.target

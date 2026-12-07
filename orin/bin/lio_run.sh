@@ -17,6 +17,9 @@
 # Takes as long as the walk did. FAST-LIO needs the IMU without gaps: a bag
 # whose recorder dropped /livox/imu samples can make it diverge.
 set -e
+# If memory runs out, the kernel kills this replay first, not live FAST-LIO2 or Nav2: a diverged
+# replay grew to 4.5 GB and the OOM kill took the panel and live odometry with it (2026-12-07).
+echo 1000 > /proc/$$/oom_score_adj
 BAG="${1:?usage: lio-run <bagdir> [--test <dir>]}"
 [ -d "$BAG" ] || { echo "error: no such bag directory: $BAG" >&2; exit 1; }
 BAG=$(realpath "$BAG")
@@ -40,7 +43,18 @@ rm -rf "$LATEST"
 LIVE=$!
 trap 'kill -INT $LIVE 2>/dev/null; wait $LIVE' EXIT
 sleep 4                                    # FAST-LIO up before the first scan
-ros2 bag play "$BAG" --topics /livox/lidar /livox/imu > "$OUT/play.log" 2>&1
+ros2 bag play "$BAG" --topics /livox/lidar /livox/imu > "$OUT/play.log" 2>&1 &
+PLAY=$!
+# A diverged replay only grows (it ran out of memory once): stop it as soon as lio_live.py says so.
+while kill -0 $PLAY 2>/dev/null; do
+  sleep 2
+  if grep -q '"diverged": true' "$OUT/lio_state/state.json" 2>/dev/null; then
+    kill -INT $PLAY; wait $PLAY || true
+    echo "error: FAST-LIO2 diverged on this bag (gaps in /livox/imu?) - stopped; the bag is kept" >&2
+    exit 1
+  fi
+done
+wait $PLAY
 sleep 2
 kill -INT $LIVE; wait $LIVE; trap - EXIT
 [ -n "$TEST" ] && grep "\[lite3\]" "$OUT/lio_state/fastlio.log" | sed 's/.*\[lite3\] /  fastlio: /'
